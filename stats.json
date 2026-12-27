@@ -4,7 +4,7 @@
   "air_quality": {
    "likes": 17,
    "rating": 4.6,
-   "ratings": 57,
+   "ratings": 59,
    "homes": 52
   },
   "av_wall_panel_controls": {
@@ -14,22 +14,22 @@
    "homes": 30
   },
   "birthdays": {
-   "likes": 0,
+   "likes": 1,
    "rating": null,
    "ratings": 1,
    "homes": 5
   },
   "bt_proxy": {
-   "likes": 4,
+   "likes": 5,
    "rating": 4.8,
-   "ratings": 29,
+   "ratings": 31,
    "homes": 39
   },
   "buienradar": {
-   "likes": 13,
+   "likes": 14,
    "rating": 4.2,
-   "ratings": 66,
-   "homes": 56
+   "ratings": 67,
+   "homes": 57
   },
   "cinema": {
    "likes": 2,
@@ -47,7 +47,7 @@
    "likes": 1,
    "rating": 4.4,
    "ratings": 5,
-   "homes": 13
+   "homes": 14
   },
   "creality": {
    "likes": 1,
@@ -64,19 +64,19 @@
   "custom_card": {
    "likes": 44,
    "rating": 4.6,
-   "ratings": 168,
-   "homes": 129
+   "ratings": 169,
+   "homes": 127
   },
   "dwd_rain": {
    "likes": 8,
    "rating": 4.3,
    "ratings": 55,
-   "homes": 40
+   "homes": 39
   },
   "electricity_price": {
    "likes": 9,
    "rating": 4.6,
-   "ratings": 29,
+   "ratings": 30,
    "homes": 34
   },
   "energidata_price": {
@@ -86,7 +86,7 @@
    "homes": 12
   },
   "energy_flow_plus": {
-   "likes": 4,
+   "likes": 5,
    "rating": null,
    "ratings": 1,
    "homes": 4
@@ -100,8 +100,8 @@
   "flip_clock": {
    "likes": 58,
    "rating": 4.6,
-   "ratings": 241,
-   "homes": 137
+   "ratings": 243,
+   "homes": 138
   },
   "guition_relays": {
    "likes": 14,
@@ -117,8 +117,8 @@
   },
   "jellyfin": {
    "likes": 0,
-   "rating": 3.7,
-   "ratings": 3,
+   "rating": 4,
+   "ratings": 4,
    "homes": 13
   },
   "loctek_desk": {
@@ -155,7 +155,7 @@
    "likes": 3,
    "rating": 4.5,
    "ratings": 27,
-   "homes": 34
+   "homes": 35
   },
   "photo_slideshow": {
    "likes": 8,
@@ -203,13 +203,13 @@
    "likes": 7,
    "rating": 4.8,
    "ratings": 8,
-   "homes": 25
+   "homes": 27
   },
   "radio": {
    "likes": 6,
    "rating": 4.7,
-   "ratings": 12,
-   "homes": 23
+   "ratings": 13,
+   "homes": 27
   },
   "samsung_washer": {
    "likes": 0,
@@ -226,20 +226,20 @@
   "screen_camera": {
    "likes": 41,
    "rating": 4.7,
-   "ratings": 181,
-   "homes": 138
+   "ratings": 183,
+   "homes": 140
   },
   "sd_photos": {
    "likes": 3,
    "rating": null,
    "ratings": 2,
-   "homes": 3
+   "homes": 4
   },
   "select_buttons": {
    "likes": 6,
    "rating": 4.5,
    "ratings": 13,
-   "homes": 35
+   "homes": 33
   },
   "status_tile": {
    "likes": 19,
@@ -292,8 +292,8 @@
   "toothbrush": {
    "likes": 5,
    "rating": 4.6,
-   "ratings": 14,
-   "homes": 11
+   "ratings": 15,
+   "homes": 10
   },
   "utility_stats": {
    "likes": 1,
@@ -304,14 +304,14 @@
   "vinyl_deck": {
    "likes": 6,
    "rating": 4.8,
-   "ratings": 21,
-   "homes": 27
+   "ratings": 22,
+   "homes": 28
   },
   "voice_assist": {
    "likes": 25,
    "rating": 4.5,
    "ratings": 84,
-   "homes": 76
+   "homes": 77
   },
   "waste_collection": {
    "likes": 27,
@@ -320,9 +320,9 @@
    "homes": 78
   },
   "waste_overview": {
-   "likes": 13,
+   "likes": 14,
    "rating": 4.6,
-   "ratings": 73,
+   "ratings": 74,
    "homes": 44
   },
   "waze_traveltime": {
