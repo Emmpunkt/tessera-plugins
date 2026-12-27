@@ -1,7 +1,7 @@
 {
  "abi": "d441ed852d4b0a35",
  "builder": "4e1bc79d44fc5810",
- "built": "2026-12-27T18:29:14Z",
+ "built": "2026-12-27T18:30:31Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
@@ -231,6 +231,10 @@
    "1.3.0": {
     "bytes": 38048,
     "sha256": "99ffe1dad66e68931951a2cef681ed1e150c085569c1ffd5c768de5d682aa3b3"
+   },
+   "1.3.1": {
+    "bytes": 38777,
+    "sha256": "8ab9fa2f7589c199ba51d2d1e44c18db7125f8f05ae6b6ca73ac87014700641a"
    }
   },
   "sweden_public_transport": {
@@ -326,7 +330,8 @@
    "0.1.0": "guition_relays draws nothing: no tile, card, top bar item or screensaver."
   },
   "screen_camera": {
-   "0.8.0": "screen_camera needs or brings hardware (camera, camera_sensor): it shows on a screen only."
+   "0.8.0": "screen_camera needs or brings hardware (camera, camera_sensor): it shows on a screen only.",
+   "0.9.0": "screen_camera needs or brings hardware (camera, camera_sensor): it shows on a screen only."
   },
   "sd_photos": {
    "0.2.0": "sd_photos needs or brings hardware (sd_card): it shows on a screen only."
