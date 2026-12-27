@@ -4,7 +4,7 @@
   "air_quality": {
    "likes": 17,
    "rating": 4.6,
-   "ratings": 56,
+   "ratings": 57,
    "homes": 52
   },
   "av_wall_panel_controls": {
@@ -137,7 +137,7 @@
    "likes": 27,
    "rating": 4.8,
    "ratings": 100,
-   "homes": 108
+   "homes": 110
   },
   "ov_departures": {
    "likes": 5,
@@ -226,7 +226,7 @@
   "screen_camera": {
    "likes": 41,
    "rating": 4.7,
-   "ratings": 180,
+   "ratings": 181,
    "homes": 138
   },
   "sd_photos": {
@@ -305,7 +305,7 @@
    "likes": 6,
    "rating": 4.8,
    "ratings": 21,
-   "homes": 26
+   "homes": 27
   },
   "voice_assist": {
    "likes": 25,
@@ -314,7 +314,7 @@
    "homes": 76
   },
   "waste_collection": {
-   "likes": 26,
+   "likes": 27,
    "rating": 4.6,
    "ratings": 113,
    "homes": 78
@@ -322,7 +322,7 @@
   "waste_overview": {
    "likes": 13,
    "rating": 4.6,
-   "ratings": 72,
+   "ratings": 73,
    "homes": 44
   },
   "waze_traveltime": {
@@ -346,7 +346,7 @@
   "world_clock": {
    "likes": 5,
    "rating": 4.7,
-   "ratings": 33,
+   "ratings": 34,
    "homes": 26
   }
  }
