@@ -1,7 +1,7 @@
 {
  "format": 1,
- "generated": "2026-12-26T22:43:32Z",
- "plugin_api": "0.35",
+ "generated": "2026-12-27T10:44:03Z",
+ "plugin_api": "0.36",
  "blocked": [],
  "featured": [
   "ov_departures",
@@ -127,6 +127,11 @@
    "repo": "https://github.com/maxgramser/tessera-plugins",
    "repo_id": 1408945265,
    "path": "plugins/new_music"
+  },
+  "nos_news": {
+   "repo": "https://github.com/maxgramser/tessera-plugins",
+   "repo_id": 1408945265,
+   "path": "plugins/nos_news"
   },
   "ora": {
    "repo": "https://github.com/coolatos/tessera-plugin-ora",
@@ -2416,6 +2421,303 @@
     "en": "# Changelog\n\n## 0.2.0\n- The covers' places in the flow have no block of their own while a cover comes (plugin API 0.17), so no grey bars\n  stand in the flow when the screen fetches its pictures again. Needs a screen with plugin API 0.17.\n\n## 0.1.1\n- A long title on the release's card takes a smaller face instead of being cut, and Play is offered again when the\n  player has not started after twenty seconds.\n\n## 0.1.0\n- First version: the newest albums, EPs and singles of up to eight artists you pick, from Deezer, as a cover flow of\n  their covers that moves on by itself, with \"New\" on a release of the last two weeks. Tap left or right to go back or\n  on, tap the middle cover to open the release with its cover large and play it on a Music Assistant player. Needs a\n  screen with plugin API 0.13. A board without pictures shows a record for each release instead of its cover.\n"
    },
    "image": "store.png"
+  },
+  {
+   "id": "nos_news",
+   "repo": "https://github.com/maxgramser/tessera-plugins",
+   "repo_id": 1408945265,
+   "path": "plugins/nos_news",
+   "label": "tessera",
+   "status": "ok",
+   "release": {
+    "version": "0.1.0",
+    "sha": "d1e6bcf6f559068cdd5a7ffc553f887e3d8f9f57",
+    "date": "2026-12-27"
+   },
+   "manifest": {
+    "id": "nos_news",
+    "version": "0.1.0",
+    "api": "0.36",
+    "icon": "newspaper-variant-outline",
+    "maintainer": "MaxGramser",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "news"
+    ],
+    "requires": {
+     "esphome": "2026.6.2",
+     "psram": true
+    },
+    "boards": "any",
+    "flash_kb": 24,
+    "permissions": {
+     "network": [
+      "feeds.nos.nl",
+      "images.cdn.nos.nl"
+     ]
+    },
+    "attributes": [
+     "cloud"
+    ],
+    "privacy": "https://github.com/MaxGramser/tessera-plugins/blob/main/plugins/nos_news/README.md#what-leaves-your-home",
+    "fetch": [
+     {
+      "id": "news",
+      "url": "https://feeds.nos.nl/{feed}",
+      "format": "feed",
+      "every": "5m",
+      "map": {
+       "items": "$.items[*]",
+       "sort": "-at",
+       "limit": 16,
+       "fields": {
+        "id": "id",
+        "title": {
+         "path": "title",
+         "most": 160
+        },
+        "at": {
+         "path": "date",
+         "as": "epoch"
+        },
+        "photo": {
+         "path": "picture",
+         "as": "url"
+        }
+       }
+      }
+     },
+     {
+      "id": "article",
+      "url": "https://feeds.nos.nl/{from}",
+      "format": "feed",
+      "asked": [
+       "from",
+       "id",
+       "part"
+      ],
+      "every": "5m",
+      "map": {
+       "items": "$.items[*]",
+       "where": {
+        "id": "{id}"
+       },
+       "limit": 1,
+       "fields": {
+        "id": "id",
+        "body": {
+         "path": "body",
+         "as": "pages",
+         "page": "{part}"
+        }
+       }
+      }
+     }
+    ],
+    "tiles": [
+     {
+      "id": "headlines",
+      "name": "tile_name",
+      "icon": "newspaper-variant-outline",
+      "places": [
+       "column"
+      ],
+      "sizes": {
+       "min": "1x1",
+       "max": "4x6"
+      },
+      "memory": 9000,
+      "data": "news",
+      "pictures": 8,
+      "example": "tile_example",
+      "options": [
+       {
+        "id": "feed",
+        "kind": "choice",
+        "label": "opt_feed",
+        "default": "nosnieuwsalgemeen",
+        "choices": [
+         {
+          "value": "nosnieuwsalgemeen",
+          "label": "feed_nosnieuwsalgemeen"
+         },
+         {
+          "value": "nosnieuwsbinnenland",
+          "label": "feed_nosnieuwsbinnenland"
+         },
+         {
+          "value": "nosnieuwsbuitenland",
+          "label": "feed_nosnieuwsbuitenland"
+         },
+         {
+          "value": "nosnieuwspolitiek",
+          "label": "feed_nosnieuwspolitiek"
+         },
+         {
+          "value": "nosnieuwseconomie",
+          "label": "feed_nosnieuwseconomie"
+         },
+         {
+          "value": "nosnieuwstech",
+          "label": "feed_nosnieuwstech"
+         },
+         {
+          "value": "nosnieuwscultuurenmedia",
+          "label": "feed_nosnieuwscultuurenmedia"
+         },
+         {
+          "value": "nosnieuwskoningshuis",
+          "label": "feed_nosnieuwskoningshuis"
+         },
+         {
+          "value": "nosnieuwsopmerkelijk",
+          "label": "feed_nosnieuwsopmerkelijk"
+         },
+         {
+          "value": "nossportalgemeen",
+          "label": "feed_nossportalgemeen"
+         },
+         {
+          "value": "nosvoetbal",
+          "label": "feed_nosvoetbal"
+         },
+         {
+          "value": "nossportwielrennen",
+          "label": "feed_nossportwielrennen"
+         },
+         {
+          "value": "nossportschaatsen",
+          "label": "feed_nossportschaatsen"
+         },
+         {
+          "value": "nossporttennis",
+          "label": "feed_nossporttennis"
+         },
+         {
+          "value": "nossportformule1",
+          "label": "feed_nossportformule1"
+         },
+         {
+          "value": "nieuwsuuralgemeen",
+          "label": "feed_nieuwsuuralgemeen"
+         },
+         {
+          "value": "nosop3",
+          "label": "feed_nosop3"
+         },
+         {
+          "value": "jeugdjournaal",
+          "label": "feed_jeugdjournaal"
+         }
+        ]
+       },
+       {
+        "id": "photos",
+        "kind": "toggle",
+        "label": "opt_photos",
+        "default": true
+       }
+      ]
+     }
+    ],
+    "popups": [
+     {
+      "id": "article",
+      "pictures": 1
+     }
+    ]
+   },
+   "translations": {
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "minutes": "{n} min ago",
+      "now": "Just now",
+      "yesterday": "Yesterday {time}",
+      "loading": "Loading the news",
+      "offline": "The news did not come",
+      "gone": "This article is no longer in the feed.",
+      "failed": "The article did not come. Try again later."
+     },
+     "app": {
+      "name": "NOS news",
+      "summary": "The latest headlines of NOS with their photos, beside your page. Tap one to read the whole article.",
+      "tile_name": "NOS news",
+      "tile_example": "The latest news from the Netherlands and the world",
+      "opt_feed": "News feed",
+      "feed_nosnieuwsalgemeen": "General news",
+      "feed_nosnieuwsbinnenland": "The Netherlands",
+      "feed_nosnieuwsbuitenland": "World",
+      "feed_nosnieuwspolitiek": "Politics",
+      "feed_nosnieuwseconomie": "Economy",
+      "feed_nosnieuwstech": "Tech",
+      "feed_nosnieuwscultuurenmedia": "Culture and media",
+      "feed_nosnieuwskoningshuis": "Royal family",
+      "feed_nosnieuwsopmerkelijk": "Remarkable",
+      "feed_nossportalgemeen": "Sport",
+      "feed_nosvoetbal": "Football",
+      "feed_nossportwielrennen": "Cycling",
+      "feed_nossportschaatsen": "Skating",
+      "feed_nossporttennis": "Tennis",
+      "feed_nossportformule1": "Formula 1",
+      "feed_nieuwsuuralgemeen": "Nieuwsuur",
+      "feed_nosop3": "NOS op 3",
+      "feed_jeugdjournaal": "Jeugdjournaal",
+      "opt_photos": "Photos"
+     }
+    },
+    "nl": {
+     "_meta": {
+      "name": "Nederlands"
+     },
+     "screen": {
+      "minutes": "{n} min geleden",
+      "now": "Zojuist",
+      "yesterday": "Gisteren {time}",
+      "loading": "Nieuws laden",
+      "offline": "Het nieuws kwam niet door",
+      "gone": "Dit artikel staat niet meer in de feed.",
+      "failed": "Het artikel kwam niet door. Probeer het later nog eens."
+     },
+     "app": {
+      "name": "NOS Nieuws",
+      "summary": "De laatste koppen van de NOS met hun foto's, naast je pagina. Tik er een aan en lees het hele artikel.",
+      "tile_name": "NOS Nieuws",
+      "tile_example": "Het laatste nieuws uit binnen- en buitenland",
+      "opt_feed": "Nieuwsfeed",
+      "feed_nosnieuwsalgemeen": "Algemeen nieuws",
+      "feed_nosnieuwsbinnenland": "Binnenland",
+      "feed_nosnieuwsbuitenland": "Buitenland",
+      "feed_nosnieuwspolitiek": "Politiek",
+      "feed_nosnieuwseconomie": "Economie",
+      "feed_nosnieuwstech": "Tech",
+      "feed_nosnieuwscultuurenmedia": "Cultuur en media",
+      "feed_nosnieuwskoningshuis": "Koningshuis",
+      "feed_nosnieuwsopmerkelijk": "Opmerkelijk",
+      "feed_nossportalgemeen": "Sport",
+      "feed_nosvoetbal": "Voetbal",
+      "feed_nossportwielrennen": "Wielrennen",
+      "feed_nossportschaatsen": "Schaatsen",
+      "feed_nossporttennis": "Tennis",
+      "feed_nossportformule1": "Formule 1",
+      "feed_nieuwsuuralgemeen": "Nieuwsuur",
+      "feed_nosop3": "NOS op 3",
+      "feed_jeugdjournaal": "Jeugdjournaal",
+      "opt_photos": "Foto's"
+     }
+    }
+   },
+   "readme": {
+    "en": "# NOS News\n\nThe latest news of the Dutch news service NOS as a feed, in the sidebar of your page. Like a paper you walk past in\nthe morning.\n\n- **A feed.** The newest stories under each other, each with its headline, a small photo and how long ago it came in.\n- **The whole article.** Tap a headline and the article opens over the page, with its photo beside it. Scroll to read\n  on.\n- **Go through it.** The arrows under the feed show older stories; left alone, it goes back to the newest.\n- **It fits the room it has.** A taller tile shows more stories, and every story fits it whole.\n\nThe news is in Dutch, as NOS writes it.\n\n## Set up\n\n1. Add the plugin to a screen in the Tessera app. It needs a screen that is large enough for a sidebar, such as a 7-inch or\n   a 10-inch one.\n2. Turn on the sidebar of a page and put **NOS News** in it. Give it the height you like.\n3. Choose the **News feed**: general news, one subject such as politics, economy or tech, sport or one sport, Nieuwsuur,\n   NOS op 3 or Jeugdjournaal. Put the plugin in the sidebar twice to have two feeds.\n4. Turn the **Photos** off for the headlines alone.\n\n## Good to know\n\n- The news is read again every five minutes while a tile shows.\n- An article that is no longer among the latest twenty says so when you open it.\n- This plugin is not made by NOS and has no tie to it. The articles and photos belong to NOS and their makers; the\n  plugin shows them from NOS's own public feed, for you at home.\n\n## What leaves your home\n\n- To feeds.nos.nl, every five minutes while a tile shows: a request for the feed you chose. Nothing about you or your home.\n- To images.cdn.nos.nl: a request for the photos the screen shows.\n\nThe Tessera app asks these services; the screen itself reaches none of them. NOS sees your home's internet address, as\nwith any website.\n",
+    "nl": "# NOS Nieuws\n\nHet laatste nieuws van de NOS als een feed, in de sidebar van je pagina. Als een krant waar je 's ochtends langsloopt.\n\n- **Een feed.** De nieuwste berichten onder elkaar, elk met zijn kop, een kleine foto en hoelang geleden het binnenkwam.\n- **Het hele artikel.** Tik op een kop en het artikel opent over de pagina, met de foto ernaast. Scroll om verder te\n  lezen.\n- **Blader erdoor.** De pijltjes onder de feed tonen oudere berichten; laat je hem met rust, dan komt het nieuwste terug.\n- **Het past zich aan de ruimte aan.** Een hogere tegel toont meer berichten, en elk bericht past er heel in.\n\n## Instellen\n\n1. Voeg de plugin toe aan een scherm in de Tessera-app. Het scherm moet groot genoeg zijn voor een sidebar, zoals een\n   scherm van 7 of 10 inch.\n2. Zet de sidebar aan op een pagina en zet **NOS Nieuws** erin. Geef hem de hoogte die je wilt.\n3. Kies de **Nieuwsfeed**: algemeen nieuws, één onderwerp zoals politiek, economie of tech, sport of één sport, Nieuwsuur,\n   NOS op 3 of het Jeugdjournaal. Zet de plugin twee keer in de sidebar voor twee feeds.\n4. Zet de **Foto's** uit als je alleen de koppen wilt.\n\n## Goed om te weten\n\n- Het nieuws wordt elke vijf minuten opnieuw gelezen zolang een tegel in beeld is.\n- Een artikel dat niet meer bij de laatste twintig hoort, zegt dat als je het opent.\n- Deze plugin is niet van de NOS en heeft er geen band mee. De artikelen en foto's zijn van de NOS en hun makers; de\n  plugin toont ze uit de openbare feed van de NOS, voor jou thuis.\n\n## Wat je huis verlaat\n\n- Naar feeds.nos.nl, elke vijf minuten zolang een tegel in beeld is: een vraag om de feed die je koos. Niets over jou of je huis.\n- Naar images.cdn.nos.nl: een vraag om de foto's die het scherm toont.\n\nDe Tessera-app vraagt dit; het scherm zelf komt er niet. De NOS ziet het internetadres van je huis, zoals bij elke\nwebsite.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.1.0 - 2026-12-27\n\n- The first version: the latest news of NOS as a feed in the sidebar of a page, and the whole article on a tap.\n  Needs plugin API 0.36.\n",
+    "nl": "# Changelog\n\n## 0.1.0 - 2026-12-27\n\n- De eerste versie: het laatste nieuws van de NOS als feed in de sidebar, en het hele artikel met een tik.\n  Heeft plugin-API 0.36 nodig.\n"
+   }
   },
   {
    "id": "ov_departures",
