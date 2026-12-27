@@ -16,7 +16,9 @@ The news is in Dutch, as NOS writes it.
 1. Add the plugin to a screen in the Tessera app. It needs a screen that is large enough for a sidebar, such as a 7-inch or
    a 10-inch one.
 2. Turn on the sidebar of a page and put **NOS News** in it. Give it the height you like.
-3. Turn the **Photos** off for the headlines alone.
+3. Choose the **News feed**: general news, one subject such as politics, economy or tech, sport or one sport, Nieuwsuur,
+   NOS op 3 or Jeugdjournaal. Put the plugin in the sidebar twice to have two feeds.
+4. Turn the **Photos** off for the headlines alone.
 
 ## Good to know
 
@@ -27,7 +29,7 @@ The news is in Dutch, as NOS writes it.
 
 ## What leaves your home
 
-- To feeds.nos.nl, every five minutes while a tile shows: a request for the feed. Nothing about you or your home.
+- To feeds.nos.nl, every five minutes while a tile shows: a request for the feed you chose. Nothing about you or your home.
 - To images.cdn.nos.nl: a request for the photos the screen shows.
 
 The Tessera app asks these services; the screen itself reaches none of them. NOS sees your home's internet address, as

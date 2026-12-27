@@ -13,7 +13,9 @@ Het laatste nieuws van de NOS als een feed, in de sidebar van je pagina. Als een
 1. Voeg de plugin toe aan een scherm in de Tessera-app. Het scherm moet groot genoeg zijn voor een sidebar, zoals een
    scherm van 7 of 10 inch.
 2. Zet de sidebar aan op een pagina en zet **NOS Nieuws** erin. Geef hem de hoogte die je wilt.
-3. Zet de **Foto's** uit als je alleen de koppen wilt.
+3. Kies de **Nieuwsfeed**: algemeen nieuws, één onderwerp zoals politiek, economie of tech, sport of één sport, Nieuwsuur,
+   NOS op 3 of het Jeugdjournaal. Zet de plugin twee keer in de sidebar voor twee feeds.
+4. Zet de **Foto's** uit als je alleen de koppen wilt.
 
 ## Goed om te weten
 
@@ -24,7 +26,7 @@ Het laatste nieuws van de NOS als een feed, in de sidebar van je pagina. Als een
 
 ## Wat je huis verlaat
 
-- Naar feeds.nos.nl, elke vijf minuten zolang een tegel in beeld is: een vraag om de feed. Niets over jou of je huis.
+- Naar feeds.nos.nl, elke vijf minuten zolang een tegel in beeld is: een vraag om de feed die je koos. Niets over jou of je huis.
 - Naar images.cdn.nos.nl: een vraag om de foto's die het scherm toont.
 
 De Tessera-app vraagt dit; het scherm zelf komt er niet. De NOS ziet het internetadres van je huis, zoals bij elke

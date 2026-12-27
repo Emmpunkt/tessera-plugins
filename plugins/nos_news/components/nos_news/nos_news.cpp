@@ -42,6 +42,7 @@ class HeadlinesTile : public tessera::Tile {
   void create(const tessera::TileContext &c) override {
     w_ = c.width;
     h_ = c.height;
+    snprintf(feed_, sizeof(feed_), "%s", c.options["feed"] | "nosnieuwsalgemeen");
     const bool photos = ui::pictures() && (c.options["photos"] | true);
     for (auto &row : rows_) {
       row.title = ui::text(c.parent, FACE);
@@ -68,6 +69,7 @@ class HeadlinesTile : public tessera::Tile {
       snprintf(s.id, sizeof(s.id), "%s", item["id"] | "");
       snprintf(s.title, sizeof(s.title), "%s", item["title"] | "");
       snprintf(s.photo, sizeof(s.photo), "%s", item["photo"] | "");
+      memcpy(s.feed, feed_, sizeof(s.feed));
       s.at = item["at"] | 0u;
       if (*s.id && *s.title) ++count_;
     }
@@ -117,6 +119,7 @@ class HeadlinesTile : public tessera::Tile {
   NosNews *plugin_;
   Row rows_[ROWS];
   Story stories_[STORIES];
+  char feed_[sizeof(Story::feed)] = "";
   lv_obj_t *said_{}, *pager_{};
   int page_ = 0, first_ = 0, left_ = 0;
   int w_ = 0, h_ = 0, count_ = 0, shown_ = 0, gap_ = 0;
@@ -294,7 +297,7 @@ class ArticlePopup : public tessera::Popup {
   bool asking_ = false;
 
   void next() {
-    asking_ = plugin_->ask(story_.id, part_);
+    asking_ = plugin_->ask(story_, part_);
     if (!asking_) page(false, JsonObjectConst());
   }
 
@@ -336,10 +339,11 @@ void NosNews::read(const Story &wanted) {
                       tessera::PopupWidth::PAGE);
 }
 
-bool NosNews::ask(const char *id, int part) {
+bool NosNews::ask(const Story &story, int part) {
   JsonDocument request;
   request["ask"] = "fetch:article";
-  request["data"]["id"] = id;
+  request["data"]["from"] = story.feed;
+  request["data"]["id"] = story.id;
   request["data"]["part"] = part;
   asked_ = tessera::send(this, request.as<JsonObjectConst>());
   return asked_ != 0;

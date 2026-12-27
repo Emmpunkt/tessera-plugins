@@ -20,9 +20,9 @@ attributes: [cloud]
 privacy: https://github.com/MaxGramser/tessera-plugins/blob/main/plugins/nos_news/README.md#what-leaves-your-home
 
 fetch:
-  # The feed of general news holds its articles whole. The tile gets what it shows of each.
+  # Every feed of nos.nl/feeds with written news holds its articles whole. The tile gets what it shows of each.
   - id: news
-    url: "https://feeds.nos.nl/nosnieuwsalgemeen"
+    url: "https://feeds.nos.nl/{feed}"
     format: feed
     every: 5m
     map:
@@ -36,9 +36,9 @@ fetch:
         photo: { path: picture, as: url }
   # One article, a page of whole paragraphs at a time, from the same answer: asked while someone reads it.
   - id: article
-    url: "https://feeds.nos.nl/nosnieuwsalgemeen"
+    url: "https://feeds.nos.nl/{from}"
     format: feed
-    asked: [id, part]
+    asked: [from, id, part]
     every: 5m
     map:
       items: "$.items[*]"
@@ -59,6 +59,16 @@ tiles:
     pictures: 8
     example: tile_example
     options:
+      - { id: feed, kind: choice, label: opt_feed, default: nosnieuwsalgemeen,
+          choices: [{ value: nosnieuwsalgemeen, label: feed_nosnieuwsalgemeen }, { value: nosnieuwsbinnenland, label: feed_nosnieuwsbinnenland },
+                    { value: nosnieuwsbuitenland, label: feed_nosnieuwsbuitenland }, { value: nosnieuwspolitiek, label: feed_nosnieuwspolitiek },
+                    { value: nosnieuwseconomie, label: feed_nosnieuwseconomie }, { value: nosnieuwstech, label: feed_nosnieuwstech },
+                    { value: nosnieuwscultuurenmedia, label: feed_nosnieuwscultuurenmedia }, { value: nosnieuwskoningshuis, label: feed_nosnieuwskoningshuis },
+                    { value: nosnieuwsopmerkelijk, label: feed_nosnieuwsopmerkelijk }, { value: nossportalgemeen, label: feed_nossportalgemeen },
+                    { value: nosvoetbal, label: feed_nosvoetbal }, { value: nossportwielrennen, label: feed_nossportwielrennen },
+                    { value: nossportschaatsen, label: feed_nossportschaatsen }, { value: nossporttennis, label: feed_nossporttennis },
+                    { value: nossportformule1, label: feed_nossportformule1 }, { value: nieuwsuuralgemeen, label: feed_nieuwsuuralgemeen },
+                    { value: nosop3, label: feed_nosop3 }, { value: jeugdjournaal, label: feed_jeugdjournaal }] }
       - id: photos
         kind: toggle
         label: opt_photos
