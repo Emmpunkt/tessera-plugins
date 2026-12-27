@@ -1,0 +1,19 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {
+    "minutes": "{n} min ago",
+    "now": "Just now",
+    "yesterday": "Yesterday {time}",
+    "loading": "Loading the news",
+    "offline": "The news did not come",
+    "gone": "This article is no longer in the feed.",
+    "failed": "The article did not come. Try again later."
+  },
+  "app": {
+    "name": "NOS news",
+    "summary": "The latest headlines of NOS with their photos, beside your page. Tap one to read the whole article.",
+    "tile_name": "NOS news",
+    "tile_example": "The latest news from the Netherlands and the world",
+    "opt_photos": "Photos"
+  }
+}

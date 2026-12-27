@@ -33,6 +33,7 @@ This repository holds:
 | [Tap sound](plugins/tap_sound) | A short, soft tick on the screen's speaker for every tap. | With a speaker |
 | [Cinema](plugins/cinema) | The films in your country's cinemas, or coming soon, as a cover flow of posters with their rating. | All |
 | [New music](plugins/new_music) | The newest albums and singles of the artists you pick, as a cover flow you can play from. | All |
+| [NOS News](plugins/nos_news) | The latest news of the Dutch NOS as a feed in the sidebar, and the whole article on a tap. | Screens with room for a sidebar (7 inch and up) |
 | [Picture frame](plugins/picture_frame) | A picture on a tile: a person's photo, an image entity, what plays, or any picture at an address. | All |
 | [Guition relays](plugins/guition_relays) | The relays of the Guition 4-inch wallbox base as switches in Home Assistant and on the screen. | Guition 4-inch |
 | [Bluetooth proxy](plugins/bt_proxy) | Home Assistant reaches Bluetooth devices near the screen; shares the radio with Wi-Fi. | With Bluetooth (the ESP32-P4 boards) |
@@ -57,7 +58,7 @@ stays on the commit it was built with: a newer version shows as an update on the
 builds it.
 
 Plugins are new and only in the dev version of the app for now (the app added with `#dev` at the end of the repository
-URL, or a local copy). The plugin API is 0.35 (an older one in the release until the next), and a plugin names the version it was written for. While the API is 0.x
+URL, or a local copy). The plugin API is 0.36 (an older one in the release until the next), and a plugin names the version it was written for. While the API is 0.x
 a minor may still change a name: the core lists the minors that did (only 0.4 so far), a plugin written before one no
 longer builds and says so, and Tessera's own plugins move with it ([docs/FIRMWARE_API.md](docs/FIRMWARE_API.md),
 "Versions").

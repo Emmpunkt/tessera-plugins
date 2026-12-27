@@ -87,7 +87,7 @@ fetch:
       label: [LinePublicNumber, DestinationName50]
 ```
 
-It names `api: "0.7"` and builds on today's core, which offers plugin API 0.35: no minor after 0.7 changed a name
+It names `api: "0.7"` and builds on today's core, which offers plugin API 0.36: no minor after 0.7 changed a name
 ([FIRMWARE_API.md](FIRMWARE_API.md), "Versions"). The fetch is plain `http` because OVapi offers nothing else and the
 fetch carries no secret.
 
@@ -109,7 +109,7 @@ fetch carries no secret.
 |---|---|---|
 | `id` | yes | The plugin's id. Unique in the index, the same as its folder and its component, and never changed. |
 | `version` | yes | Three numbers, `1.0.0`. Raise it for every change that reaches screens, and give it a `## 1.0.0` heading with its lines at the top of `CHANGELOG.md` ([MAKING_A_PLUGIN.md](MAKING_A_PLUGIN.md#the-changelog)). |
-| `api` | yes | The plugin API it was written for, as major and minor in quotes: `"0.8"`; the plugin API 0.35 is the one the core offers now (on Tessera's dev branch; the release has an older one until the next). Without quotes YAML reads a number, which the check refuses. It builds on a core with the same major and at least that minor, unless a minor after its own up to the core's is listed as a break (0.4, where a name changed its meaning; a form a minor takes away, as 0.24 did four, fails in the compiler at its call instead); `tools/check.py` refuses an `api` newer than the core it checks against, and one from before such a minor ([FIRMWARE_API.md](FIRMWARE_API.md), "Versions"). |
+| `api` | yes | The plugin API it was written for, as major and minor in quotes: `"0.8"`; the plugin API 0.36 is the one the core offers now (on Tessera's dev branch; the release has an older one until the next). Without quotes YAML reads a number, which the check refuses. It builds on a core with the same major and at least that minor, unless a minor after its own up to the core's is listed as a break (0.4, where a name changed its meaning; a form a minor takes away, as 0.24 did four, fails in the compiler at its call instead); `tools/check.py` refuses an `api` newer than the core it checks against, and one from before such a minor ([FIRMWARE_API.md](FIRMWARE_API.md), "Versions"). |
 | `icon` | yes | <a id="icon"></a>A Material Design Icons name from Tessera's icon set (`screen_manager/app/tile_icons.py` in the Tessera repository, such as `bus`, `train`, `calendar`, `thermometer`, `lightbulb`). The screen's icon font holds only that set. Tiles and top bar items take it when they name no icon of their own. |
 | `maintainer` | yes | The GitHub name of whoever looks after the plugin, 1 to 39 characters. `tools/check.py` refuses the template's `your-github-name` in any folder but `template/`. |
 | `license` | yes | An SPDX name that goes with AGPL-3.0: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `MPL-2.0`, `LGPL-2.1-or-later`, `LGPL-3.0-or-later`, `GPL-3.0-or-later`, `GPL-3.0-only`, `AGPL-3.0-or-later`, `AGPL-3.0-only`, `Unlicense`, `0BSD`, `CC0-1.0`. |
@@ -276,6 +276,7 @@ At most 8.
 | `name` | yes | Text key: what the library and the inspector call it. |
 | `icon` | no | From Tessera's icon set; the plugin's icon when left out. The editor shows it, and a screen without the plugin draws it on its placeholder. |
 | `sizes` | yes | `{ min: 1x1, max: 2x2 }`, columns x rows, each 1 to 9; `min` is not larger than `max` in either. The editor offers the sizes in between that fit the screen's grid. A rectangle that fills the grid is the whole page, so `max: 3x3` also offers the whole page on a grid of 3 x 3. `full: true` offers the whole page on every grid, beside `min` and `max`; on its own (`sizes: { full: true }`, since API 0.25) the tile only takes the whole page. A new tile starts at the smallest size it takes. |
+| `places` | no | Where on a page the tile may stand (0.36): `[grid]` (the default), `console` (the band at the top) and `column` (the column of widgets of a large screen), in any combination. The editor offers it only there. |
 | `memory` | yes | What one tile costs of the screen's layout memory, a whole number of bytes from 64 to 16384. The screen and the app add it to the layout's budget, and the build refuses a value outside that range too. About 400 for a few labels, 1200 for a list. |
 | `domains` | no | Up to 8 domains of the entity the tile belongs to (0.2), `[calendar]`, as a tap action and an input of kind `entity` name theirs. The inspector offers the entities of those domains, also of a domain Tessera draws no tile for; the tile gets the entity's state, name and `attributes`, again at every change. Its entity id in `TileContext::entity`, for such a domain, needs the firmware after 0.56.0 ([FIRMWARE_API.md](FIRMWARE_API.md), "A tile of an entity"). |
 | `attributes` | no | With `domains`: the attributes the tile gets, at most 16, each a name of `a-z`, `0-9` and `_` of up to 48 characters, not starting with a digit. One named `..._at`, `..._time` or `...date` that holds a moment comes as seconds since 1970. A list comes whole when it fits: texts and numbers, not objects. |
@@ -392,6 +393,7 @@ At most 8. [FETCH.md](FETCH.md) explains them in full.
 | `every` | yes | How old an answer may get: a whole number with `s`, `m`, `h` or `d` (`30s`, `5m`, `1h`, `1d`). At least 30 seconds. |
 | `each` | no | An option with `multiple` of every tile that uses the fetch (0.12): one ask per value, `{<option>}` in the URL being that value, and the answers come together as one list ([FETCH.md](FETCH.md), "Once per value"). Not for a fetch that fills a list of choices. |
 | `asked` | no | (0.27) 1 to 4 names (ids) of values the screen gives when it asks for this fetch itself (`tessera::send` with `"ask": "fetch:<id>"`), each used as a placeholder in the URL or a header and none the id of an input. Such a fetch is no tile's or screensaver's `data` and no option's `options_from`, uses no tile's options, and has no `each` ([FETCH.md](FETCH.md), "A fetch the screen asks for"). |
+| `format` | no | `json` (the default) or `feed` (0.36): RSS or Atom ([FETCH.md](FETCH.md), "A news feed"). |
 | `map` | yes | What of the answer reaches the screen. |
 
 The map's fields, in short ([FETCH.md](FETCH.md), "The map", has them in full):
@@ -739,6 +741,7 @@ These are the fields whose minor the core records:
 | 0.26 | An entity option's `device_class` and `matches`, a tile's `from_device`, an option's `group`, a number's `optional` and `placeholder_from`, and more than 12 options on a tile |
 | 0.27 | `{option.attribute}` and `{option.attribute:decimals}` in a fetch's URL and headers, a fetch's `asked` (and `fetch:<id>` asks of the screen), more than 8 fields in a map, a tile's `fields` or an answer's `fields`, an entity option's `default`, and `popups` |
 | 0.35 | `events`, `actions` |
+| 0.36 | a tile's `places`, a fetch's `format`, a field's `most`, `as: pages` with `page` |
 
 What each minor brought to the C++ is in [FIRMWARE_API.md](FIRMWARE_API.md), "Versions".
 

@@ -1,0 +1,68 @@
+# NOS news: the latest headlines of NOS, with their photos, in the column of widgets of a large screen. A tap opens the
+# whole article over the page.
+id: nos_news
+version: 0.1.0
+api: "0.36"
+icon: newspaper-variant-outline
+maintainer: MaxGramser
+license: MIT
+stage: beta
+topics: [news]
+requires:
+  esphome: 2026.6.2
+  psram: true
+boards: any
+flash_kb: 24
+
+permissions:
+  network: [feeds.nos.nl, images.cdn.nos.nl]
+attributes: [cloud]
+privacy: https://github.com/MaxGramser/tessera-plugins/blob/main/plugins/nos_news/README.md#what-leaves-your-home
+
+fetch:
+  # The feed of general news holds its articles whole. The tile gets what it shows of each.
+  - id: news
+    url: "https://feeds.nos.nl/nosnieuwsalgemeen"
+    format: feed
+    every: 5m
+    map:
+      items: "$.items[*]"
+      sort: -at
+      limit: 16
+      fields:
+        id: id
+        title: { path: title, most: 160 }
+        at: { path: date, as: epoch }
+        photo: { path: picture, as: url }
+  # One article, a page of whole paragraphs at a time, from the same answer: asked while someone reads it.
+  - id: article
+    url: "https://feeds.nos.nl/nosnieuwsalgemeen"
+    format: feed
+    asked: [id, part]
+    every: 5m
+    map:
+      items: "$.items[*]"
+      where: { id: "{id}" }
+      limit: 1
+      fields:
+        id: id
+        body: { path: body, as: pages, page: "{part}" }
+
+tiles:
+  - id: headlines
+    name: tile_name
+    icon: newspaper-variant-outline
+    places: [column]
+    sizes: { min: 1x1, max: 4x6 }
+    memory: 9000
+    data: news
+    pictures: 8
+    example: tile_example
+    options:
+      - id: photos
+        kind: toggle
+        label: opt_photos
+        default: true
+
+popups:
+  - { id: article, pictures: 1 }
