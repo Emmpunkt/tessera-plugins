@@ -22,14 +22,14 @@
   "bt_proxy": {
    "likes": 5,
    "rating": 4.8,
-   "ratings": 31,
+   "ratings": 32,
    "homes": 39
   },
   "buienradar": {
    "likes": 14,
    "rating": 4.2,
    "ratings": 67,
-   "homes": 57
+   "homes": 56
   },
   "cinema": {
    "likes": 2,
@@ -64,8 +64,8 @@
   "custom_card": {
    "likes": 44,
    "rating": 4.6,
-   "ratings": 169,
-   "homes": 127
+   "ratings": 171,
+   "homes": 128
   },
   "dwd_rain": {
    "likes": 8,
@@ -100,8 +100,8 @@
   "flip_clock": {
    "likes": 58,
    "rating": 4.6,
-   "ratings": 243,
-   "homes": 138
+   "ratings": 245,
+   "homes": 139
   },
   "guition_relays": {
    "likes": 14,
@@ -130,14 +130,14 @@
   "new_music": {
    "likes": 9,
    "rating": 4.5,
-   "ratings": 27,
+   "ratings": 28,
    "homes": 38
   },
   "ora": {
-   "likes": 27,
+   "likes": 28,
    "rating": 4.8,
-   "ratings": 100,
-   "homes": 110
+   "ratings": 102,
+   "homes": 111
   },
   "ov_departures": {
    "likes": 5,
@@ -154,8 +154,8 @@
   "photo_clock": {
    "likes": 3,
    "rating": 4.5,
-   "ratings": 27,
-   "homes": 35
+   "ratings": 28,
+   "homes": 36
   },
   "photo_slideshow": {
    "likes": 8,
@@ -202,14 +202,14 @@
   "pv_overview": {
    "likes": 7,
    "rating": 4.8,
-   "ratings": 8,
-   "homes": 27
+   "ratings": 9,
+   "homes": 28
   },
   "radio": {
    "likes": 6,
    "rating": 4.7,
-   "ratings": 13,
-   "homes": 27
+   "ratings": 15,
+   "homes": 29
   },
   "samsung_washer": {
    "likes": 0,
@@ -227,7 +227,7 @@
    "likes": 41,
    "rating": 4.7,
    "ratings": 183,
-   "homes": 140
+   "homes": 139
   },
   "sd_photos": {
    "likes": 3,
@@ -263,7 +263,7 @@
    "likes": 6,
    "rating": 4.3,
    "ratings": 11,
-   "homes": 13
+   "homes": 14
   },
   "tap_sound": {
    "likes": 4,
@@ -286,7 +286,7 @@
   "timers": {
    "likes": 17,
    "rating": 4.7,
-   "ratings": 64,
+   "ratings": 65,
    "homes": 67
   },
   "toothbrush": {
@@ -310,14 +310,14 @@
   "voice_assist": {
    "likes": 25,
    "rating": 4.5,
-   "ratings": 84,
-   "homes": 77
+   "ratings": 85,
+   "homes": 78
   },
   "waste_collection": {
    "likes": 27,
    "rating": 4.6,
    "ratings": 113,
-   "homes": 78
+   "homes": 79
   },
   "waste_overview": {
    "likes": 14,
