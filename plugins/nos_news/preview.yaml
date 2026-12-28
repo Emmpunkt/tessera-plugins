@@ -1,0 +1,83 @@
+# Made-up news, shaped as the app makes it of the feed (docs/FETCH.md, "A news feed"): the articles of NOS are not ours to
+# put in a repository.
+tiles:
+  - tile: headlines
+    name: The feed
+    sizes: [2x5]
+  - tile: headlines
+    name: A lower tile
+    sizes: [2x3]
+  - tile: headlines
+    name: Without photos
+    options: { photos: false }
+    sizes: [2x3]
+  - tile: headlines
+    name: No answer
+    data: { wait: failed }
+    sizes: [2x2]
+
+answers:
+  news:
+    items:
+      - id: "000000000000"
+        title: "Molen draait weer na drie jaar stilstand"
+        text: "De oude molen aan de rand van het dorp draait weer. Vrijwilligers werkten er drie jaar aan, bijna elke zaterdag."
+        date: "{now-12m}"
+        picture: "https://images.cdn.nos.nl/example-0.jpg"
+      - id: "000000000001"
+        title: "Eerste ijs van de winter: schaatsers al vroeg op de baan"
+        text: "Vannacht vroor het hard genoeg voor een dun laagje ijs."
+        date: "{now-48m}"
+        picture: "https://images.cdn.nos.nl/example-1.jpg"
+      - id: "000000000002"
+        title: "Bibliotheek leent voortaan ook gereedschap uit"
+        text: "Wie een boor nodig heeft, kan terecht bij de bibliotheek."
+        date: "{now-2h}"
+        picture: "https://images.cdn.nos.nl/example-2.jpg"
+      - id: "000000000003"
+        title: "Brug blijft langer dicht dan gedacht"
+        text: "De werkzaamheden duren tot het voorjaar."
+        date: "{now-4h}"
+        picture: "https://images.cdn.nos.nl/example-3.jpg"
+      - id: "000000000004"
+        title: "Zeldzame uil gezien in stadspark"
+        text: "Vogelaars kwamen er van ver voor."
+        date: "{now-7h}"
+        picture: "https://images.cdn.nos.nl/example-4.jpg"
+      - id: "000000000005"
+        title: "Bakker wint prijs met brood van oud graan"
+        text: "Het recept is ruim honderd jaar oud."
+        date: "{now-9h}"
+        picture: "https://images.cdn.nos.nl/example-5.jpg"
+  article:
+    items:
+      - id: "000000000000"
+        body:
+          - "De oude molen aan de rand van het dorp draait weer. Vrijwilligers werkten er drie jaar aan, bijna elke zaterdag."
+          - "# Hoe het verder gaat"
+          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+      - id: "000000000001"
+        body:
+          - "Vannacht vroor het hard genoeg voor een dun laagje ijs."
+          - "# Hoe het verder gaat"
+          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+      - id: "000000000002"
+        body:
+          - "Wie een boor nodig heeft, kan terecht bij de bibliotheek."
+          - "# Hoe het verder gaat"
+          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+      - id: "000000000003"
+        body:
+          - "De werkzaamheden duren tot het voorjaar."
+          - "# Hoe het verder gaat"
+          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+      - id: "000000000004"
+        body:
+          - "Vogelaars kwamen er van ver voor."
+          - "# Hoe het verder gaat"
+          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+      - id: "000000000005"
+        body:
+          - "Het recept is ruim honderd jaar oud."
+          - "# Hoe het verder gaat"
+          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."

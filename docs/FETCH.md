@@ -284,6 +284,40 @@ fetch:
     map: { items: "$.data[*]", value: id, label: name }
 ```
 
+## A news feed (0.36)
+
+`format: feed` reads RSS and Atom instead of JSON. The app makes the same shape of every feed, so a map names the same
+fields for each:
+
+| Field of an item | What |
+|---|---|
+| `id` | Twelve characters that stay the same while the article does. |
+| `title` | The headline. |
+| `text` | The first paragraph, as plain text. |
+| `date` | When it was published, for `as: epoch`. |
+| `picture` | The address of its photo, for `as: url`. |
+| `body` | The article, a list of paragraphs; a heading begins with `# `. |
+
+The items are at `$.items[*]`. A text field holds 48 bytes; `most` gives it more, up to 400: `{ path: title, most: 160 }`.
+
+A whole article is too long for one answer. Ask it a page at a time, with an asked fetch and `as: pages`:
+
+```yaml
+  - id: article
+    url: "https://example.org/feed"
+    format: feed
+    asked: [id, part]
+    map:
+      items: "$.items[*]"
+      where: { id: "{id}" }
+      limit: 1
+      fields:
+        body: { path: body, as: pages, page: "{part}" }
+```
+
+`body` is then `{ "page": 0, "pages": 3, "text": [...] }`: whole paragraphs, at most 2000 bytes. The feed is read once per
+`every`, however many pages are asked. A feed may be 512 KB; one with a document type of its own is refused.
+
 ## Size on the screen
 
 A tile's data travels in one message of at most 4 KB, with the rest of the tile and its options. The app keeps the data
