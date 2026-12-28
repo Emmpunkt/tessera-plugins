@@ -50,6 +50,8 @@ import send_layout  # noqa: E402
 import core  # noqa: E402
 import plugin_fetch  # noqa: E402
 import plugins as app_plugins  # noqa: E402
+from plugins.known import read_folder  # noqa: E402
+from plugins.sizes import bounded  # noqa: E402
 import profiles  # noqa: E402
 import propose_grid  # noqa: E402
 
@@ -212,7 +214,7 @@ BENCH_ACTIONS = '''    - action: render_settings
               return;
             }}
             for (auto &w : runtime_tiles::widgets) {{
-              if (!w.plugin || !w.tile || lv_obj_has_flag(w.tile, LV_OBJ_FLAG_HIDDEN)) continue;
+              if (w.drawn != runtime_tiles::Drawn::PLUGIN || !w.tile || lv_obj_has_flag(w.tile, LV_OBJ_FLAG_HIDDEN)) continue;
               Count n; lv_area_t room; lv_obj_get_coords(w.tile, &room);
               for (uint32_t i = 0; i < lv_obj_get_child_count(w.tile); ++i) walk(lv_obj_get_child(w.tile, i), room, n, true);
               overlaps(n);
@@ -309,7 +311,7 @@ def answer_of(entry, ask, result, zone=None):
     if spec:
         result = {name: plugin_fetch.field_value(result, {**field, 'tz': field.get('tz') or zone})
                   for name, field in spec['fields'].items()}
-    return app_plugins.bounded(result)
+    return bounded(result)
 
 
 # Small, middle and large glass (tools/profiles.RENDER_SAMPLE) and one standing up: the screens a bench builds unless it
@@ -1680,7 +1682,7 @@ def build_errors(output):
 def once(args, folder, screens, esphome, watch=None):
     """Build and bench every screen once; returns the number that failed."""
     try:
-        entry = app_plugins.read_folder(folder)
+        entry = read_folder(folder)
     except Exception as error:
         print(f'{folder}: the manifest does not read: {error}', flush=True)
         return len(screens), 0
