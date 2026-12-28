@@ -3,7 +3,7 @@
  "likes": {
   "air_quality": 17,
   "av_wall_panel_controls": 5,
-  "birthdays": 1,
+  "birthdays": 2,
   "bt_proxy": 5,
   "buienradar": 14,
   "cinema": 2,
@@ -31,7 +31,7 @@
   "plane_radar": 15,
   "pollen": 4,
   "pomodoro": 2,
-  "power_origin": 2,
+  "power_origin": 3,
   "printer_monitor": 1,
   "pv_overview": 7,
   "radio": 6,
