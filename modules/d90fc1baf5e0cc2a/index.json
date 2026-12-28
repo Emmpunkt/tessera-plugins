@@ -1,0 +1,345 @@
+{
+ "abi": "d90fc1baf5e0cc2a",
+ "builder": "4e1bc79d44fc5810",
+ "built": "2026-12-28T16:22:52Z",
+ "emscripten": "6.0.10",
+ "format": 1,
+ "modules": {
+  "air_quality": {
+   "0.3.0": {
+    "bytes": 120380,
+    "sha256": "6ee380a0d049fa8a53ac0bd06e2d4391a5ec07a22b28479736974f3a261bef3c"
+   }
+  },
+  "av_wall_panel_controls": {
+   "0.1.2": {
+    "bytes": 62451,
+    "sha256": "60e782aa053951dadc0274591e30e3298f01d93a37363ccc7739a702ddc4dc59"
+   }
+  },
+  "birthdays": {
+   "0.5.1": {
+    "bytes": 80206,
+    "sha256": "a66b52234d961d2d52f35535fcbf4f0386b2bffb3fb5c49ed773c4c71669f647"
+   }
+  },
+  "buienradar": {
+   "0.6.0": {
+    "bytes": 79008,
+    "sha256": "e5eb129077b642774a5a155b76903b5dc6059fb3a7e477a02296e4946f8c3d3f"
+   }
+  },
+  "cinema": {
+   "0.2.0": {
+    "bytes": 42173,
+    "sha256": "40af79f5e154b7e4c3cdfb55b1a2723443b9cdf3dd5ebbb721a926a3bdbdd587"
+   }
+  },
+  "code_lock": {
+   "0.6.0": {
+    "bytes": 38217,
+    "sha256": "dbd5b7eef3d870a2822d8f37b1afb03313c4a8b7a08edb2c36f9301a0f0906ee"
+   }
+  },
+  "countdown": {
+   "1.3.1": {
+    "bytes": 42026,
+    "sha256": "c66ff65041f0e9ae6b3090d8f5b83353eb0d6fd289b641a099d2b2341fc4d557"
+   }
+  },
+  "creality": {
+   "0.1.0": {
+    "bytes": 50435,
+    "sha256": "43a9ad929e14e592d120253640a3b55229aaa32d1671441ff971005c8a11dec6"
+   }
+  },
+  "cronotermostato": {
+   "0.2.5": {
+    "bytes": 214599,
+    "sha256": "60c005cbbe11bed5bc08d7a4c6178bcd7327af7740c4aa8af2188bc27f7b425a"
+   }
+  },
+  "custom_card": {
+   "0.9.1": {
+    "bytes": 83214,
+    "sha256": "f0f968c69c4e6eacbecafe967e522fbcc21bb21bb919789c201e880d5514c1eb"
+   }
+  },
+  "dwd_rain": {
+   "1.2.1": {
+    "bytes": 31295,
+    "sha256": "b92518b552806d8ed2d87bcebccbe48ced92e132aff0154698bf91a0bd8aa233"
+   }
+  },
+  "electricity_price": {
+   "0.14.0": {
+    "bytes": 91538,
+    "sha256": "6996fce4007e3466dd246b9eeb06db38c8571e802d59b3112a515d6b14c86fb4"
+   }
+  },
+  "energidata_price": {
+   "0.6.1": {
+    "bytes": 78986,
+    "sha256": "9d22227137d26c290dcf4883fa2e04700c636d7bed57947b649b38d32305ce97"
+   }
+  },
+  "energy_flow_plus": {
+   "0.9.2": {
+    "bytes": 47030,
+    "sha256": "8fce946254bf6f61bcf8acfa4bd5914e546696979cb8e7bd6acc6ca36b660fa5"
+   }
+  },
+  "film_stasera": {
+   "0.3.0": {
+    "bytes": 57335,
+    "sha256": "bec3e7cc30bef19444a1020eb08615caf6439a86fa716a437ce10e3aed36d9ad"
+   }
+  },
+  "flip_clock": {
+   "0.2.0": {
+    "bytes": 18312,
+    "sha256": "87399a8619fb25d3c1d0836acbedcc1082925e4e931515961054ff0176defcfc"
+   }
+  },
+  "ha_task_list": {
+   "0.4.0": {
+    "bytes": 62186,
+    "sha256": "27cb2f7cf309527f41752003345334b3ef834115910af2352b755a1161752786"
+   }
+  },
+  "jellyfin": {
+   "0.1.3": {
+    "bytes": 78714,
+    "sha256": "85b359ec326e78be6d2158e47c69da25a08e881ecfe8fa6fd36be0becc0bdd21"
+   }
+  },
+  "loctek_desk": {
+   "0.3.1": {
+    "bytes": 43256,
+    "sha256": "8fa32992921c3c23b13744b97c76452a81e61b6cdb3f066e6a94ba2062033bd1"
+   }
+  },
+  "new_music": {
+   "0.2.0": {
+    "bytes": 59497,
+    "sha256": "4f32d15609dcf128af797edac47efb5c7946c60071202c93b4ec630aae739fe3"
+   }
+  },
+  "nos_news": {
+   "0.1.0": {
+    "bytes": 45403,
+    "sha256": "044df82cc03128656e8c38887b978c8dd7d085259bbf564c68d9d562a9adf352"
+   }
+  },
+  "ora": {
+   "1.1.1": {
+    "bytes": 46007,
+    "sha256": "498e4af3538c3d2a97609b13a341a762c3ddd57aa3b822b81c1f461752be8b06"
+   }
+  },
+  "ov_departures": {
+   "1.2.4": {
+    "bytes": 41147,
+    "sha256": "7a3e078fad80e64d14acc014951ba974b1f44a65a0886b84d4bd7671e1e6b686"
+   }
+  },
+  "pentair_pool": {
+   "0.3.0": {
+    "bytes": 76767,
+    "sha256": "03d6c47c44da77ee4458b2c64e0a06a30f60d3c03fb0c59122abd68e63e798d9"
+   }
+  },
+  "photo_clock": {
+   "0.1.0": {
+    "bytes": 11867,
+    "sha256": "aba9d5066629cdbe9730bcb8d1b8d29911265c4e03a36ed26035288080829eaf"
+   }
+  },
+  "photo_slideshow": {
+   "0.5.0": {
+    "bytes": 44464,
+    "sha256": "8cc63f59972a84485547ee46bd739ff4ad792bcef0e6c1af785b850d39acfdc6"
+   }
+  },
+  "picture_frame": {
+   "0.2.0": {
+    "bytes": 18136,
+    "sha256": "785f28a0551c9c13f42a433bd613a72716af32b8e0a99f2d93ddddf0dac25b1e"
+   }
+  },
+  "plane_radar": {
+   "0.4.0": {
+    "bytes": 96965,
+    "sha256": "d6b800996f620ceb18afa81143eac0e3697a8d98b96b058733dcc5e962fa0a63"
+   }
+  },
+  "pollen": {
+   "1.2.4": {
+    "bytes": 66221,
+    "sha256": "122737d64a20407c5f69d0b3064e3f9342b1bd6b5a2d11846bea5c3eb7620aa3"
+   }
+  },
+  "pomodoro": {
+   "0.2.0": {
+    "bytes": 58757,
+    "sha256": "ada7243f33669d032981cb1969dc3061d54a608e9f65de49511a7f76da80e186"
+   }
+  },
+  "power_origin": {
+   "0.11.0": {
+    "bytes": 180777,
+    "sha256": "59346bafbff51a98bf3baa4030c3993866adcd1839a9392a4099b24fd14a2bdb"
+   }
+  },
+  "printer_monitor": {
+   "0.2.0": {
+    "bytes": 41859,
+    "sha256": "999cff88b273680fd9e930e652d7f7d1a92a4bed5b9de8aaf0a0d1bc39df18c8"
+   }
+  },
+  "pv_overview": {
+   "0.5.1": {
+    "bytes": 41666,
+    "sha256": "6abcd88e3e6aa183bb29a4c910ef7d64d82a08b32909f31389b27d4dca62881f"
+   }
+  },
+  "radio": {
+   "0.1.1": {
+    "bytes": 31813,
+    "sha256": "1dab6b80a905484d2714bcd6b8bb79f1a5d454b8181d48e86070fb21964d92f0"
+   }
+  },
+  "samsung_washer": {
+   "0.1.1": {
+    "bytes": 101843,
+    "sha256": "d4e0f8cf288d836a7d050c4a2e5b276a07cc54a4a6c3e1df25773dfa8b9ffb69"
+   }
+  },
+  "scmt": {
+   "1.1.0": {
+    "bytes": 63213,
+    "sha256": "3a0b7d3438c683a6e374aea0b1cad9dd3ae9a5eb46d34ebf026ccb69d87cc16d"
+   }
+  },
+  "select_buttons": {
+   "0.1.1": {
+    "bytes": 32655,
+    "sha256": "acc0a54bd0a0dd1adcffb543529de594944c7fb916daeca56c608112733a56c3"
+   }
+  },
+  "status_tile": {
+   "1.3.1": {
+    "bytes": 38753,
+    "sha256": "6db0820f0b4915ad6430fdfb2593450daf00953cc71fd4cc2fb2778774f092f2"
+   }
+  },
+  "sweden_public_transport": {
+   "0.3.0": {
+    "bytes": 58743,
+    "sha256": "7f65ad5ed074d4882663f7c9ac688e2d3455b5a3cb7b2948d394f1eff8905eb8"
+   }
+  },
+  "swiss_departures": {
+   "1.1.0": {
+    "bytes": 102265,
+    "sha256": "33b77897a3264188fb123b1a5d38e28fd4d2ff901280c2e3455c5f5b9672e7dc"
+   }
+  },
+  "tankerkoenig": {
+   "1.2.0": {
+    "bytes": 75420,
+    "sha256": "307a4d166efcea6337cb1a9397eea484480ce33653f88fff9cab31518c9abf11"
+   }
+  },
+  "textline": {
+   "0.2.1": {
+    "bytes": 25973,
+    "sha256": "2ac924f1c06415898d2fa1500d4ddd994825f641e31d9cd8ba46ca6e56425e7a"
+   }
+  },
+  "thermo_dial": {
+   "0.4.0": {
+    "bytes": 77510,
+    "sha256": "01d24ad4f7f404249e1498ca1037639a9a2e5342a7d57fae4d7d4a60ca1e7d6a"
+   }
+  },
+  "timers": {
+   "0.4.0": {
+    "bytes": 68079,
+    "sha256": "299c3b82317906d51e1cb86696ae662df73c9038b4bfc9391ee56859ff21dd8d"
+   }
+  },
+  "toothbrush": {
+   "0.4.0": {
+    "bytes": 57916,
+    "sha256": "7b6226f359e68a741701ff60bd8fd861b371453a2fe2c0817efb2a5a89acf8fe"
+   }
+  },
+  "utility_stats": {
+   "0.2.1": {
+    "bytes": 59366,
+    "sha256": "7e0013199b1342d263db1fb2e0ecf6a522bf314d60793601ed5e837500d87594"
+   }
+  },
+  "vinyl_deck": {
+   "0.1.0": {
+    "bytes": 21906,
+    "sha256": "b7a115108865bd25772e149f046954cd193b0e11a8b80c232d899023be9a24d5"
+   }
+  },
+  "waste_collection": {
+   "1.0.7": {
+    "bytes": 67114,
+    "sha256": "1ed786a4c0062ae044d34d75bee9aa699dd6aaf6a5591ffd93549dee14ea25a7"
+   }
+  },
+  "waste_overview": {
+   "1.3.1": {
+    "bytes": 55063,
+    "sha256": "99894f6545889f375aa851bd9629959c3a40c402cec37d7ac3a0802105a6e234"
+   }
+  },
+  "waze_traveltime": {
+   "0.2.2": {
+    "bytes": 70078,
+    "sha256": "4947a7f85c0fdac9f08abb440b63025a18458baf4faae232445dc9616b9c57f2"
+   }
+  },
+  "weather_warnings": {
+   "1.4.3": {
+    "bytes": 53867,
+    "sha256": "966592d29f69825d66b530838948f2fb2ce0c3a11360b0f3562c42b28c562c96"
+   }
+  },
+  "world_clock": {
+   "0.4.0": {
+    "bytes": 56015,
+    "sha256": "d27351a4d8eccf61741cfc4201541267f31c8e5ca5bf0bb18773b25528b9fb4e"
+   }
+  }
+ },
+ "skipped": {
+  "bt_proxy": {
+   "0.2.0": "bt_proxy needs or brings hardware (bluetooth): it shows on a screen only."
+  },
+  "guition_relays": {
+   "0.1.0": "guition_relays draws nothing: no tile, card, top bar item or screensaver."
+  },
+  "screen_camera": {
+   "0.9.0": "screen_camera needs or brings hardware (camera, camera_sensor): it shows on a screen only."
+  },
+  "sd_photos": {
+   "0.2.0": "sd_photos needs or brings hardware (sd_card): it shows on a screen only."
+  },
+  "tap_sound": {
+   "0.2.1": "tap_sound needs or brings hardware (speaker): it shows on a screen only."
+  },
+  "voice_assist": {
+   "0.6.0": "voice_assist needs or brings hardware (media_player, microphone, speaker): it shows on a screen only."
+  },
+  "wifi_qr": {
+   "0.1.1": "wifi_qr: plugin.yaml: lvgl has no stand-in in the preview."
+  }
+ },
+ "tessera": "c600ae4af5ed8055273967d5c20c6131e89cac86"
+}
