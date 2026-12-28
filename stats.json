@@ -52,7 +52,7 @@
   "creality": {
    "likes": 1,
    "rating": 4.8,
-   "ratings": 5,
+   "ratings": 6,
    "homes": 7
   },
   "cronotermostato": {
@@ -62,9 +62,9 @@
    "homes": 2
   },
   "custom_card": {
-   "likes": 44,
+   "likes": 45,
    "rating": 4.6,
-   "ratings": 171,
+   "ratings": 172,
    "homes": 128
   },
   "dwd_rain": {
@@ -100,7 +100,7 @@
   "flip_clock": {
    "likes": 58,
    "rating": 4.6,
-   "ratings": 245,
+   "ratings": 248,
    "homes": 139
   },
   "guition_relays": {
@@ -136,7 +136,7 @@
   "ora": {
    "likes": 28,
    "rating": 4.8,
-   "ratings": 102,
+   "ratings": 103,
    "homes": 111
   },
   "ov_departures": {
@@ -165,15 +165,15 @@
   },
   "picture_frame": {
    "likes": 7,
-   "rating": 4.6,
-   "ratings": 26,
+   "rating": 4.5,
+   "ratings": 28,
    "homes": 33
   },
   "plane_radar": {
    "likes": 15,
    "rating": 4.4,
-   "ratings": 66,
-   "homes": 50
+   "ratings": 67,
+   "homes": 51
   },
   "pollen": {
    "likes": 4,
@@ -203,7 +203,7 @@
    "likes": 7,
    "rating": 4.8,
    "ratings": 9,
-   "homes": 28
+   "homes": 29
   },
   "radio": {
    "likes": 6,
@@ -275,7 +275,7 @@
    "likes": 0,
    "rating": null,
    "ratings": 1,
-   "homes": 6
+   "homes": 7
   },
   "thermo_dial": {
    "likes": 22,
@@ -286,7 +286,7 @@
   "timers": {
    "likes": 17,
    "rating": 4.7,
-   "ratings": 65,
+   "ratings": 66,
    "homes": 67
   },
   "toothbrush": {
@@ -316,13 +316,13 @@
   "waste_collection": {
    "likes": 27,
    "rating": 4.6,
-   "ratings": 113,
+   "ratings": 114,
    "homes": 79
   },
   "waste_overview": {
    "likes": 14,
-   "rating": 4.6,
-   "ratings": 74,
+   "rating": 4.7,
+   "ratings": 75,
    "homes": 44
   },
   "waze_traveltime": {
