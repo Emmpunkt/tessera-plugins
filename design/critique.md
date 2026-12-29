@@ -24,7 +24,8 @@ else was right:
    thing: more than `ui::mm(3)` is a fault.
 5. Is the empty room in one place? Air of the same width around everything looks lost; air between two groups looks calm.
 6. On the largest tile: are the hero and the drawing larger than on the tile half its size? Is there a corner of 25 % or more
-   with nothing? Then the size was scaled and not designed.
+   with nothing, or an empty band between two parts? Then the size was scaled and not designed: make the first thing larger or
+   give it a picture, until it takes the room. Never push the last line to the foot to hide the hole.
 7. Do left edges line up, over the whole tile? Count them: one, two with columns.
 
 **The words**
