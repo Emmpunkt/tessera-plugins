@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <memory>
 #include <string>
 #include "esphome/components/smart_display/plugin_api.h"
 #include "lvgl_private.h"  // lv_image_cache_drop, which LVGL keeps out of lvgl.h
@@ -117,14 +118,16 @@ class Mask {
   Mask(const Mask &) = delete;
   Mask &operator=(const Mask &) = delete;
   ~Mask() { drop(); }
-  static int most() { return ui::pictures() ? 4 * 1024 * 1024 : 16 * 1024; }
+  // The largest one there is room for. A board without PSRAM has 16 KB for all the masks of a plugin together: Wi-Fi lives
+  // in the same memory. A mask past that is not made, so ask before you draw with it, and have a plain form ready.
+  static int most() { return ui::pictures() ? 4 * 1024 * 1024 : 16 * 1024 - held_; }
   int width() const { return w_; }
   int height() const { return h_; }
   uint8_t *open(int w, int h) {
     drop();
     if (w < 1 || h < 1 || w * h > most()) return nullptr;
     pixels_ = static_cast<uint8_t *>(roomy::allocate(size_t(w) * h));
-    if (pixels_) w_ = w, h_ = h;
+    if (pixels_) w_ = w, h_ = h, held_ += w * h;
     return pixels_;
   }
   // shade(x, y) of the middle of each pixel, 0 to 1.
@@ -158,16 +161,18 @@ class Mask {
     }
   }
   void draw(const Pen &pen, int x, int y, lv_color_t c) { draw(pen, x, y, c, c); }
-
- private:
-  static constexpr int BANDS = 24;
   void drop() {
     if (!pixels_) return;
+    held_ -= w_ * h_;
     for (auto &b : band_) lv_image_cache_drop(&b);
     roomy::release(pixels_);
     pixels_ = nullptr;
     w_ = h_ = 0;
   }
+
+ private:
+  static constexpr int BANDS = 24;
+  static inline int held_ = 0;
   uint8_t *pixels_ = nullptr;
   int w_ = 0, h_ = 0;
   lv_image_dsc_t band_[BANDS]{};
@@ -191,7 +196,7 @@ class BigWord : public Drawing {
   void tint(Hue top, Hue foot) { tinted_ = true, top_ = top, foot_ = foot; }
   // As large as it goes in this room; what is seen of it is width() by height().
   void fit(const std::string &line, int w, int h) {
-    line_ = line;
+    line_.assign(line.data(), line.size());
     float scale = 0;
     for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE}) {
       if (!ui::covers(line, f)) continue;
@@ -200,16 +205,17 @@ class BigWord : public Drawing {
       scale = std::min(w / (x2_ - x1_), h / (y2_ - y1_));
       if (scale >= 1) break;
     }
+    mask_.drop();
     const float limit = std::sqrt(float(Mask::most()) / ((x2_ - x1_) * (y2_ - y1_)));
     scale = std::min(scale, limit * 0.94f);
     // A font of the largest digits is drawn as it is: enlarging that costs more memory than it brings.
-    if (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS)) return plain(w, h);
+    if (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS)) return plain(line, w, h);
     is_label_ = false;
     if (label_) ui::show(label_, false);
     show(true);
     w_ = std::max(1, int(std::ceil((x2_ - x1_) * scale)));
     h_ = std::max(1, int(std::ceil((y2_ - y1_) * scale)));
-    enlarge(scale);
+    if (!enlarge(scale)) return plain(line, w, h);  // no room for it now: the screen's own letters, never a restart
     again();
   }
   int width() const { return w_; }
@@ -233,18 +239,19 @@ class BigWord : public Drawing {
   // AIR: empty pixels round the small letters, for what reads past them; PAST: round the large ones, for the soft edge and
   // the foot of a round letter, which reach a little further than what is measured.
   static constexpr int AIR = 5, PAST = 2;
-  void plain(int w, int h) {
+  void plain(const std::string &line, int w, int h) {
+    mask_.drop();
     is_label_ = true;
     show(false);
     if (!label_) label_ = ui::label(parent_, Font::VALUE, role_);
     ui::show(label_, true);
     Font face = Font::BODY;
     for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE, Font::HEADLINE, Font::BODY_LARGE, Font::TITLE, Font::BODY})
-      if (ui::covers(line_, f) && ui::text_width(line_, f) <= w && ui::cap_height(f) <= h) { face = f; break; }
+      if (ui::covers(line, f) && ui::text_width(line, f) <= w && ui::cap_height(f) <= h) { face = f; break; }
     ui::set_font(label_, face);
     if (tinted_) ui::set_color(label_, foot_);
-    ui::set_text(label_, line_);
-    w_ = std::min(w, ui::text_width(line_, face));
+    ui::set_text(label_, line);
+    w_ = std::min(w, ui::text_width(line, face));
     h_ = ui::cap_height(face);
   }
   // Every letter of the word with the place of its own pixels, in its font's size; the baseline is y = 0.
@@ -272,13 +279,21 @@ class BigWord : public Drawing {
     });
     if (x2_ <= x1_ || y2_ <= y1_) x1_ = y1_ = 0, x2_ = y2_ = 1;
   }
-  void enlarge(float scale) {
-    const int sw = int(x2_ - x1_) + 2 * AIR, sh = int(y2_ - y1_) + 2 * AIR;
-    tessera::List<uint8_t> small(size_t(sw) * sh, 0);
+  // False when there is no memory for it. The room it works in is one piece, asked for once and given back at the end.
+  bool enlarge(float scale) {
+    const int sw = int(x2_ - x1_) + 2 * AIR, sh = int(y2_ - y1_) + 2 * AIR, wide = w_ + 2 * PAST, high = h_ + 2 * PAST;
+    const size_t cells = size_t(sw) * sh, taken = wide * (sizeof(Taps) + 4 * sizeof(float));
+    std::unique_ptr<uint8_t, void (*)(void *)> work(static_cast<uint8_t *>(roomy::allocate(taken + 2 * cells)), roomy::release);
+    if (!work) return false;
+    Taps *across = reinterpret_cast<Taps *>(work.get());
+    float *rows = reinterpret_cast<float *>(across + wide);
+    uint8_t *small = work.get() + taken, *far = small + cells;
+    std::fill_n(small, cells, 0);
+    bool whole = true;
     letters([&](lv_font_glyph_dsc_t &g, int x, int y) {
-      if (!g.box_w || !g.box_h) return;
+      if (!whole || !g.box_w || !g.box_h) return;
       lv_draw_buf_t *buf = lv_draw_buf_create(g.box_w, g.box_h, LV_COLOR_FORMAT_A8, LV_STRIDE_AUTO);
-      if (!buf) return;
+      if (!buf) return void(whole = false);
       if (lv_font_get_glyph_bitmap(&g, buf)) {
         const int stride = lv_draw_buf_width_to_stride(g.box_w, LV_COLOR_FORMAT_A8);
         for (int j = 0; j < g.box_h; ++j)
@@ -289,34 +304,31 @@ class BigWord : public Drawing {
       }
       lv_draw_buf_destroy(buf);
     });
-    const int wide = w_ + 2 * PAST, high = h_ + 2 * PAST;
-    uint8_t *out = mask_.open(wide, high);
-    if (!out) return;
-    const tessera::List<float> far = distances(small, sw, sh);
+    uint8_t *out = whole ? mask_.open(wide, high) : nullptr;
+    if (!out) return false;
+    distances(small, far, sw, sh);
     // A cubic B-spline over the distances, across and then down, and the edge where they pass zero, one pixel soft.
-    struct Taps { int first; float weight[4]; };
     const auto taps = [scale](int at, int most) {
       const float s = (at - PAST + 0.5f) / scale + AIR - 0.5f, t = s - std::floor(s), u = 1 - t;
       return Taps{std::clamp(int(std::floor(s)) - 1, 0, most - 4),
                   {u * u * u / 6, (3 * t * t * t - 6 * t * t + 4) / 6, (3 * u * u * u - 6 * u * u + 4) / 6, t * t * t / 6}};
     };
-    tessera::List<Taps> across(wide);
     for (int x = 0; x < wide; ++x) across[x] = taps(x, sw);
-    tessera::List<float> rows(size_t(wide) * 4);
     int held[4] = {-1, -1, -1, -1};
     for (int y = 0; y < high; ++y) {
       const Taps down = taps(y, sh);
       const float *line[4];
       for (int k = 0; k < 4; ++k) {
         const int from = down.first + k, slot = from & 3;
-        float *row = &rows[size_t(slot) * wide];
+        float *row = rows + size_t(slot) * wide;
         line[k] = row;
         if (held[slot] == from) continue;
         held[slot] = from;
         for (int x = 0; x < wide; ++x) {
           const Taps &t = across[x];
-          const float *d = &far[size_t(from) * sw + t.first];
-          row[x] = t.weight[0] * d[0] + t.weight[1] * d[1] + t.weight[2] * d[2] + t.weight[3] * d[3];
+          const size_t at = size_t(from) * sw + t.first;
+          row[x] = 0;
+          for (int i = 0; i < 4; ++i) row[x] += t.weight[i] * (small[at + i] >= 128 ? far[at + i] : -int(far[at + i])) / STEPS;
         }
       }
       for (int x = 0; x < wide; ++x) {
@@ -324,14 +336,15 @@ class BigWord : public Drawing {
         *out++ = uint8_t(std::clamp(d * scale + 0.5f, 0.0f, 1.0f) * 255);
       }
     }
+    return true;
   }
-  // How far each pixel's middle is from the letter's edge, inside positive, in pixels, up to 3: from how much of the
+  // How far each pixel's middle is from the letter's edge, in steps of 1/85 pixel, up to 3 pixels: from how much of the
   // pixels on the edge the letter covers, and which way it leans there. An edge drawn from its own coverage shows every
   // step of the small letter when it is enlarged; one drawn from the distance to it is as smooth as the letter was.
-  static tessera::List<float> distances(const tessera::List<uint8_t> &small, int w, int h) {
+  static constexpr int REACH = 3, STEPS = 255 / REACH;
+  static void distances(const uint8_t *small, uint8_t *far, int w, int h) {
     const auto cover = [&](int x, int y) { return small[size_t(std::clamp(y, 0, h - 1)) * w + std::clamp(x, 0, w - 1)] / 255.0f; };
-    struct Edge { int16_t x, y; float dx, dy; };
-    tessera::List<Edge> edges;
+    std::fill_n(far, size_t(w) * h, uint8_t(255));
     for (int y = 0; y < h; ++y)
       for (int x = 0; x < w; ++x) {
         const float v = cover(x, y);
@@ -344,25 +357,21 @@ class BigWord : public Drawing {
         // Where a straight edge of this slope lies in a pixel that is covered so far.
         const float a = std::max(std::fabs(gx), std::fabs(gy)) / long_, b = std::min(std::fabs(gx), std::fabs(gy)) / long_, part = 0.5f * b / a;
         const float off = v < part ? 0.5f * (a + b) - std::sqrt(2 * a * b * v) : v < 1 - part ? (0.5f - v) * a : -0.5f * (a + b) + std::sqrt(2 * a * b * (1 - v));
-        edges.push_back({int16_t(x), int16_t(y), gx / long_ * off, gy / long_ * off});
+        const float ex = x + gx / long_ * off, ey = y + gy / long_ * off;
+        for (int py = std::max(0, y - REACH); py <= std::min(h - 1, y + REACH); ++py)
+          for (int px = std::max(0, x - REACH); px <= std::min(w - 1, x + REACH); ++px) {
+            uint8_t &to = far[size_t(py) * w + px];
+            const float dx = ex - px, dy = ey - py, away = std::sqrt(dx * dx + dy * dy) * STEPS;
+            if (away < to) to = uint8_t(away + 0.5f);
+          }
       }
-    constexpr int REACH = 3;
-    tessera::List<float> far(size_t(w) * h, float(REACH * REACH));
-    for (const Edge &e : edges)
-      for (int y = std::max(0, e.y - REACH); y <= std::min(h - 1, e.y + REACH); ++y)
-        for (int x = std::max(0, e.x - REACH); x <= std::min(w - 1, e.x + REACH); ++x) {
-          const float dx = e.x + e.dx - x, dy = e.y + e.dy - y;
-          float &to = far[size_t(y) * w + x];
-          to = std::min(to, dx * dx + dy * dy);
-        }
-    for (int i = 0; i < w * h; ++i) far[i] = small[i] >= 128 ? std::sqrt(far[i]) : -std::sqrt(far[i]);
-    return far;
   }
+  struct Taps { int first; float weight[4]; };
   lv_obj_t *parent_{}, *label_{};
   theme::Role role_ = theme::INK, drawn_ = theme::INK;
   bool tinted_ = false, is_label_ = false;
   Hue top_ = Hue::INK, foot_ = Hue::INK;
-  std::string line_;
+  tessera::Text line_;
   Font face_ = Font::VALUE;
   int w_ = 0, h_ = 0;
   float x1_ = 0, y1_ = 0, x2_ = 0, y2_ = 0;

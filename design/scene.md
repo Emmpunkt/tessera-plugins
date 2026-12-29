@@ -67,7 +67,11 @@ pixel by pixel) and `BigWord` (a word larger than the largest font; never for a 
 One object paints everything, so it costs the screen no more than a label: a room with a handler of `LV_EVENT_DRAW_MAIN`, and in it
 discs, strokes and arcs in whole pixels. What has soft shades (a moon, a cloud, water) is worked out pixel by pixel **once**, in
 `create()`, as how much of one colour each pixel takes; then a change between light and dark is only another colour. Never work a
-picture out in `on_tick`. A board without PSRAM has room for one of 16 KB: 128 by 128 pixels, enough for the CYD's largest.
+picture out in `on_tick`. A board without PSRAM (the CYD) has 16 KB for all
+the masks of a plugin together, 128 by 128 pixels: Wi-Fi lives in the same memory. `pen.h` refuses what goes past it, so there a thing
+has one mask, its largest soft shape, and the rest of it is discs, strokes and columns of plain colour, which cost nothing.
+Look at the CYD's pictures for a part that is missing. Never keep or make a buffer of your own there without a check for `nullptr`: a
+`tessera::List` that finds no memory restarts the screen.
 
 ## When you were given one sentence
 
