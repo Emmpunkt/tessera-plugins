@@ -43,6 +43,10 @@ and true beats a clever one that needs a word of explanation.
 - **What is still to come is fainter** (`GraphLook::now`).
 - **As many bars as can be told apart**: at least `ui::mm(2)` each. A cell shows the six hours around now, not 24 hairs.
 - **A list's numbers share a right edge**, their units said once.
+- **The news is the clearest part at every size.** What the drawing is there to say (the jam on the road, the rain in the hour) keeps
+  its size when the tile gets smaller; the rest gives way. A small tile has a simpler drawing: fewer bends, fewer bars, one marker.
+- **It keeps its shape.** A route, an arc or a wave squeezed into a high, narrow room becomes a needle. Give it the full width
+  under the words instead, and let what stands on it (a plane, a sun) shrink with it.
 - **The drawing is large or it is not there.** Under `ui::mm(5)` high a graph is a scratch.
 
 ## Colour
