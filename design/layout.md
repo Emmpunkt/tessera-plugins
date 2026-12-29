@@ -34,11 +34,14 @@ Words over the drawing, which takes everything that is left and the whole width.
 
 ```
 Bitcoin                +4.2%      name in TITLE; at the right at most one short thing
-$66,214                           hero: up to 22 % of the height, never over 3/4 of the width
+$66,214                           hero: about a quarter of the height, never over 3/4 of the width
 
         ____/\_/                  drawing: at least 40 % of the height
   _/\__/
 ```
+
+A narrow tile twice as high as wide (a page standing up) has room left over a round or square drawing: the drawing keeps the
+foot and the width, and the answer in words, large, takes the room over it.
 
 ## Page: the whole page, or a large tile of a 10-inch screen
 
@@ -90,5 +93,5 @@ ui::put(advice_, 0, -1);                          // or: this part's foot on the
 | Rows, captions on a page | `BODY_LARGE` |
 | Quiet words | `BODY` in `MUTED` |
 
-`DIGITS` and larger hold digits and `- . , ° %` alone, the clocks' digits not even those: put a currency or a unit in
-`ui::set_value`'s `unit`. On a 10-inch page nothing is smaller than `BODY_LARGE` but the words under a drawing.
+The digit fonts hold digits and `- . , :` alone (`DIGITS` also `° %`): put a currency or a unit in `ui::set_value`'s `unit`,
+and `ui::fit` finds the largest that holds the number. On a 10-inch page nothing is smaller than `BODY_LARGE` but the words under a drawing.

@@ -19,6 +19,20 @@ name without a legend is the wrong one.
 | A thing with a face: a film, an album, a team, a photo | `ui::picture`, as large as it goes | an icon |
 | One number, nothing else | The number, huge, and a sentence | a card with an icon, a title and a box |
 
+## The drawing only this tile could have
+
+The table gives a good tile. A tile people ask about goes one step further: the data takes the shape of the thing itself, and
+every part of that shape is still a value.
+
+- The five sessions of a race weekend are the five lights over the start: one lights up for each that is over, and all five
+  are red when the race begins.
+- The moon is the moon, lit as far as it is tonight. The tide is water, standing as high as it stands now.
+- The days until the holiday are the pages still on the calendar, the boxes still in the round of the postman.
+
+Test it: change the data, and the drawing changes with it. Cover the words, and somebody still guesses the subject. If only
+the second is true it is a decoration, and it goes. If you find no such shape, take the table's; a plain line that is large
+and true beats a clever one that needs a word of explanation.
+
 ## Drawing well
 
 - **The scale is honest and says nothing.** Bars start at zero. A line runs from its lowest to its highest, and only a page
