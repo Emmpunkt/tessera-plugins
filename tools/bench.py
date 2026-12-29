@@ -1534,6 +1534,14 @@ class Bench(run.Run):
         # Without --window the screen draws in no window at all (SDL's dummy driver): nothing pops up on the desk, and a
         # computer without a display (a CI runner) benches as well.
         env = os.environ if self.args.window else {**os.environ, 'SDL_VIDEODRIVER': 'dummy', 'SDL_RENDER_DRIVER': 'software'}
+        # The port was free before the build, minutes ago. Another bench may have its screen on it now, and this one would
+        # photograph that one's plugin.
+        for _ in range(600):
+            if run.free(self.item.port):
+                break
+            await asyncio.sleep(1)
+        else:
+            raise RuntimeError(f"port {self.item.port} stays in use: another bench runs this board")
         self.process = run.subprocess.Popen([str(self.build.program)], stdout=log, stderr=run.subprocess.STDOUT,
                                             cwd=self.build.work, env=env)
         try:
