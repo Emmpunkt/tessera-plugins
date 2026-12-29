@@ -1,4 +1,4 @@
-# The firmware API (plugin API 0.37)
+# The firmware API (plugin API 0.38)
 
 A plugin's code runs on the screen as an ESPHome component. It talks to Tessera's core through one header:
 
@@ -9,8 +9,8 @@ A plugin's code runs on the screen as an ESPHome component. It talks to Tessera'
 The header lives in the Tessera repository at `components/smart_display/plugin_api.h`; it is the reference, and this
 page explains it. Everything is in namespace `tessera`.
 
-A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.37"` for the parts those
-brought; the plugin API 0.37 is the one the core offers now (on Tessera's dev branch; the release has 0.32 until the next). Which cores a plugin builds on is under "Versions" at the end of this page.
+A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.38"` for the parts those
+brought; the plugin API 0.38 is the one the core offers now (on Tessera's dev branch; the release has 0.32 until the next). Which cores a plugin builds on is under "Versions" at the end of this page.
 
 A plugin adds to the screen in a few kinds of parts: tiles on a page, cards over the page, tap actions for Tessera's own
 tiles, items in the top bar, rows on the settings page, (0.14) screensavers, which the screen shows over the whole
@@ -135,6 +135,7 @@ A change of the tile's size or options makes a new object: `create()` never has 
 | `width`, `height` | Its size in pixels, the card's padding already off. |
 | `columns`, `rows` | The grid cells the tile covers (1x1, 2x1, ...). |
 | `full` | The tile is the whole page (0.25): `columns` and `rows` are then the screen's grid. |
+| `backdrop` | The scenery behind a tile that takes the page over (0.38), empty for any other: test it with `if (c.backdrop)` ("Taking the page over"). |
 | `place` | Where on the page it stands (0.36): `Place::GRID`, `Place::CONSOLE` or `Place::COLUMN` ("The column of a page"). |
 | `name` | The name the tile got in the editor, `""` for none. Valid during `create()` only: copy it. |
 | `entity` | The Home Assistant entity the tile belongs to (a manifest tile with `domains`), `""` for none. Copy it. An entity of a domain Tessera draws no tile for needs the firmware after 0.56.0 ("A tile of an entity"). |
@@ -342,6 +343,68 @@ void on_tap() override {
 ```
 
 Go back to the first page by yourself after a while without a tap: a tile is read by whoever walks past next.
+
+## Taking the page over (0.38)
+
+A tile over the whole page can let its drawing run on to every edge of the glass, behind the top bar and the page
+buttons. It looks as if the plugin has the whole screen; it does not. The page is two zones, and you decide what goes
+where by one question: **would anyone miss it if a bar lay over it?**
+
+```
+ +--------------------------------------------+
+ | / / / / / /  top bar  / / / / / / / / / /  |   BACKDROP   c.backdrop.room, the whole glass
+ | / +------------------------------------+ / |   Scenery. May be covered, is never touched.
+ | / |                                    | / |   Lines that run on, a sky, a photo, a colour.
+ | / |            SAFE AREA               | / |
+ | / |            c.parent                | / |   SAFE AREA   c.parent, c.width x c.height
+ | / |                                    | / |   Everything that means something or takes a
+ | / |                                    | / |   finger. Nothing of the screen lies over it.
+ | / +------------------------------------+ / |
+ | / / / / / /  <  page dots  >  / / / / / /  |
+ +--------------------------------------------+
+```
+
+| Would anyone miss it? | It goes in | Such as |
+|---|---|---|
+| Yes: it is read | `c.parent` | Words, numbers, a legend, a compass letter, a scale |
+| Yes: it is tapped | `c.parent` | Keys (`ui::takes_taps`), a list, a marker or an aircraft that opens something |
+| Yes: it is what the tile is about | `c.parent` | The radar up to its range, a chart's line, the sun of a sun clock |
+| No: it only carries on | `c.backdrop.room` | Rings and lines past the edge, a gradient, clouds, stars, the rest of a photo or a map |
+
+**Four rules.**
+
+1. **Finish the tile first.** Draw it in `c.parent` as if there were no backdrop; it must be complete that way. A person
+   can leave Takeover off, and a small board (4 MB, such as the CYD) always does.
+2. **Then let it run on.** With `if (c.backdrop)`, move the lines and grounds that may go on to `c.backdrop.room`, and
+   leave out the tile's own opaque ground, which would cover them. Never a word, never a key: the core takes the touch
+   off everything in the backdrop, and the bench warns of words there.
+3. **One drawing, two zones.** `c.parent`'s 0, 0 is `c.backdrop.x`, `c.backdrop.y` in the backdrop, so a line that starts
+   in one goes on in the other without a seam.
+4. **Leave the bars alone.** The core reads the drawing behind the top bar and the page buttons and gives their words
+   the ink that reads there, dark or light, for each bar. Only where neither does (a photo, bright and dark side by side)
+   it lets your drawing go away into the dark towards that edge, under light words. Do not darken the edges for them, and
+   draw no title or clock of your own. A quiet, even edge looks best: let detail fade out.
+
+```cpp
+void create(const tessera::TileContext &c) override {
+  ui::set_card_color(tessera::CardColor::INSTRUMENT);     // the backdrop has this colour too
+  const int cx = c.width / 2, cy = c.height / 2, d = std::min(c.width, c.height);
+
+  // Scenery: rings, on the backdrop when there is one, else in the tile.
+  lv_obj_t *ground = c.backdrop ? c.backdrop.room : c.parent;
+  const int gx = c.backdrop.x + cx, gy = c.backdrop.y + cy;   // 0, 0 without a backdrop
+  for (int i = 1; i <= (c.backdrop ? 9 : 3); ++i) ring(ground, gx, gy, d * i / 3);
+
+  // What it says: always in the tile.
+  range_ = ui::label(c.parent, Font::BODY, theme::INSTRUMENT_MUTED);
+  marker_ = ui::label(c.parent, Font::ICON_SMALL, theme::INSTRUMENT_INK);
+}
+```
+
+The manifest says that the tile can (`sizes: { full: true, takeover: true }`); the person switches it on in the tile's
+panel, under Whole page. `sizes: [takeover]` in `preview.yaml` shows it on the bench, and beside its picture stands
+`tile-...-zones.png`: the same page with the safe area in a green line and the backdrop hatched. Look at that one: if
+anything under the hatching would be missed, it is in the wrong zone. `plugins/plane_radar` is the example.
 
 ## A card
 
@@ -1250,7 +1313,7 @@ readout by it, so the pictures, a video and whatever reads the frames all stand 
 
 ## Versions
 
-A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.37"`; the plugin API 0.37 is the one the core offers now (on Tessera's dev branch; the release has 0.32 until the next). When a
+A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.38"`; the plugin API 0.38 is the one the core offers now (on Tessera's dev branch; the release has 0.32 until the next). When a
 screen is built, `smart_display.register_plugin()` compares it with the core's and stops the build with one sentence
 when it does not fit. A plugin fits a core when all three hold:
 
@@ -1321,6 +1384,7 @@ brought:
 | 0.35 | Events and actions for Home Assistant's automations: `tessera::emit` and `Plugin::on_action` ("Automations"). |
 | 0.36 | A tile in a page's column or console: `TileContext::place`; `PopupWidth::PAGE`, a popup to read; `ui::scroller`, a room a finger scrolls; `ui::pager`, the screen's own chevrons and dots under a list on a tile ("The column of a page"). |
 | 0.37 | `tessera::backlight(plugin, awake, standby)`: the brightness follows the light in the room, from a plugin that measures it. `tools/check.py` refuses it in a plugin of an older `api`. |
+| 0.38 | A tile over the whole page that takes the page over: `TileContext::backdrop`, the scenery behind the bars ("Taking the page over"). |
 
 A minor of the app's or the manifest's side only still counts: a plugin that uses what it brought needs an app that
 knows it ([MANIFEST.md](MANIFEST.md), "Which minor brought a field").

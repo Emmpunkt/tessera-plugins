@@ -16,6 +16,7 @@ namespace ui = tessera::ui;
 // ---------------------------------------------------------------------------------------------------------------------
 
 constexpr int MOST = 16;                 // the fetch's `limit`
+constexpr int RINGS = 10;                // the range is the third; a face larger than its circle draws on beyond it
 constexpr uint32_t AIRPLANE = 0xF001D;   // mdi:airplane, drawn pointing north-east
 constexpr float PI = 3.14159265f;
 
@@ -172,9 +173,10 @@ static std::string worded(const std::string &value, const char *unit) {
 // The radar's face: a dark disc (the instrument roles, dark in both looks) with two rings, a cross, north, the place in
 // its middle, and an airplane for every aircraft turned along its course. The one it is about glows, with its name.
 struct Scope {
-  lv_obj_t *disc{}, *ring[3]{}, *cross[2]{}, *north{}, *home{}, *range{}, *plane[MOST]{}, *dot[MOST]{}, *tag{};
+  lv_obj_t *disc{}, *ring[RINGS]{}, *cross[2]{}, *north{}, *home{}, *range{}, *plane[MOST]{}, *dot[MOST]{}, *tag{};
   int size = 0, glyph = 0, pip = 0;
   int w = 0, h = 0, cx = 0, cy = 0;   // the face and its middle, the place: a disc's or a whole tile's
+  bool over = false;   // its lines run on behind the bars, over a page it took over
   bool tags = false;   // the name beside the chosen one
   bool dots = false;   // a small disc: every aircraft a dot, the chosen one its airplane
 
@@ -182,24 +184,36 @@ struct Scope {
   // the room's shorter side, the cross from edge to edge, north and the range in the top corners.
   // `below`: the height a card lying at the bottom takes; the middle moves up by half of it, so the card lies over the
   // outer ring and not over the aircraft near the place.
-  void make_full(lv_obj_t *parent, int w_, int h_, int below = 0) {
-    const int d = std::min(w_, h_);
+  // `back`: the scenery of a tile that takes the page over. All the radar has to say stays in the room, the range whole
+  // above the card, so every aircraft in range is seen and can be tapped; its lines alone run on, to the glass's edges.
+  void make_full(lv_obj_t *parent, int w_, int h_, int below, const tessera::Backdrop &back) {
+    const int d = back ? std::min(w_, h_ - below) : std::min(w_, h_);
     make(parent, 0, 0, d);
-    w = w_, h = h_, cx = w_ / 2, cy = below ? std::max(d / 3, (h_ - below) / 2) : h_ / 2;
+    over = bool(back);
+    w = w_, h = h_, cx = w / 2, cy = below ? std::max(d / 3, (h - below) / 2) : h / 2;
     box(disc, 0, 0, w, h);
     lv_obj_set_style_radius(disc, 0, 0);
+    if (over) lv_obj_set_style_bg_opa(disc, LV_OPA_TRANSP, 0);
     const int line = std::max(1, ui::px(1));
-    box(cross[0], 0, cy, w, line);
-    box(cross[1], cx, 0, line, h);
-    for (int i = 0; i < 3; ++i) {
+    // What the lines are drawn on, its size, and the place in it.
+    lv_obj_t *ground = over ? back.room : disc;
+    const int gw = over ? back.width : w, gh = over ? back.height : h, gx = back.x + cx, gy = back.y + cy;
+    for (lv_obj_t *part : {cross[0], cross[1], ring[0], ring[1]}) if (over) lv_obj_set_parent(part, ground);
+    box(cross[0], 0, gy, gw, line);
+    box(cross[1], gx, 0, line, gh);
+    // Rings a third of the range apart: the third is the range, and those beyond it fade out over the scenery.
+    const float far = 2 * hypotf(std::max(gx, gw - gx), std::max(gy, gh - gy));
+    for (int i = 0; i < (over ? RINGS : 3); ++i) {
+      const int r = d * (i + 1) / 3 - (i == 2 ? 2 * line : 0);
+      if (i > 2 && r >= far) break;
       if (!ring[i]) {
-        ring[i] = ui::block(disc, theme::INSTRUMENT);
+        ring[i] = ui::block(ground, theme::INSTRUMENT);
         lv_obj_set_style_bg_opa(ring[i], LV_OPA_TRANSP, 0);
         lv_obj_set_style_border_width(ring[i], line, 0);
         lv_obj_set_style_radius(ring[i], LV_RADIUS_CIRCLE, 0);
       }
-      const int r = d * (i + 1) / 3 - (i == 2 ? 2 * line : 0);
-      box(ring[i], cx - r / 2, cy - r / 2, r, r);
+      if (i > 2) lv_obj_set_style_border_opa(ring[i], std::max(60, 255 - 45 * (i - 2)), 0);
+      box(ring[i], gx - r / 2, gy - r / 2, r, r);
     }
     const int hd = std::max(4, ui::px(6));
     box(home, cx - hd / 2, cy - hd / 2, hd, hd);
@@ -207,10 +221,10 @@ struct Scope {
     if (north) box(north, cx - lv_obj_get_style_width(north, LV_PART_MAIN) / 2, m / 2, lv_obj_get_style_width(north, LV_PART_MAIN), lh(Font::BODY));
     if (range) {
       lv_obj_set_style_text_align(range, LV_TEXT_ALIGN_RIGHT, 0);
-      box(range, w / 2, m / 2, w / 2 - m, lh(Font::BODY));
+      box(range, w / 2, m / 2, w - w / 2 - m, lh(Font::BODY));
     }
-    // Behind the aircraft: the outer ring, then the cross.
-    lv_obj_move_background(ring[2]);
+    // Behind the aircraft: the rings, then the cross.
+    for (int i = 2; i < RINGS; ++i) if (ring[i]) lv_obj_move_background(ring[i]);
     for (auto *l : cross) lv_obj_move_background(l);
     paint_colours();
   }
@@ -831,7 +845,7 @@ class RadarTile : public tessera::Tile {
     ui::set_card_color(full_ ? tessera::CardColor::INSTRUMENT : tessera::CardColor::NONE);
     if (full_) {
       const bool sheet = overhead_ && W >= ui::px(150) && H >= ui::px(150);
-      scope_.make_full(c.parent, W, H, sheet ? Sheet::room() : 0);
+      scope_.make_full(c.parent, W, H, sheet ? Sheet::room() : 0, c.backdrop);
       sx_ = sy_ = 0;
       if (sheet) sheet_.make(c.parent, W, H);
       return;

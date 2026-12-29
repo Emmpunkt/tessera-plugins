@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-29
+
+- The radar can take the page over: as a tile over the whole page, switch on Takeover and its face runs on behind the top bar and the page buttons, to every edge of the glass. Swiping, the page buttons and the top bar work as ever. Needs plugin API 0.38.
+
 ## 0.4.0 - 2026-11-15
 
 - The radar can be the whole tile, and is at first: its face reaches every edge, dark in both looks, and what flies over you lies on a card at the bottom, as a map's card does (where it flies, its flight, how far and how high), where the tile is large enough. A tap on an aircraft or on the card opens it, anywhere else the card with the whole sky. The radar with its details, as before, is the other choice of the new View setting. Needs plugin API 0.28. The photo comes at last: its address reached the screen cut at 48 characters, so planespotters answered "not found".
