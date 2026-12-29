@@ -8,7 +8,7 @@ tiles:
   - tile: radar
     name: Whole page
     options: { place: zone.office, range: "13", within: "5" }
-    sizes: [full]
+    sizes: [takeover, full]
   - tile: radar
     name: Overhead
     options: { place: zone.office, range: "13", within: "5" }

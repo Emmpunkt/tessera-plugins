@@ -5,8 +5,8 @@ De vliegtuigen die nu rond je huis in de lucht zijn, op een radar, met foto en r
 - **Een radar die donker blijft**, in de lichte en de donkere stand, met een ring op een derde en twee derde van het
   bereik, het noorden boven en je huis in het midden. Elk toestel is een vliegtuigje in zijn vliegrichting; het
   dichtstbijzijnde licht op, met zijn naam ernaast.
-- **Ze bewegen.** Elke 30 seconden komen de posities binnen, en daartussen schuift het scherm elk toestel elke seconde
-  langs zijn koers op, met zijn eigen snelheid.
+- **Ze bewegen.** Elke minuut komen de posities binnen (elke drie minuten als de radar tien minuten in beeld is), en
+  daartussen schuift het scherm elk toestel elke seconde langs zijn koers op, met zijn eigen snelheid.
 - **Hoe groter de tegel, hoe meer hij zegt.** Eén vak toont de radar en het dichtstbijzijnde toestel. Grotere tegels
   geven zijn route, afstand, hoogte en snelheid, en zijn foto als er plek is.
 - **Tik voor de hele lucht.** De kaart toont de radar groot en een lijst van de toestellen, dichtstbij eerst. Tik op
@@ -20,6 +20,16 @@ De vliegtuigen die nu rond je huis in de lucht zijn, op een radar, met foto en r
 3. Hij staat bij je huis (de zone Thuis van Home Assistant), tenzij je in de instellingen van de tegel een andere
    **Plek** kiest: een zone, of een persoon of tracker die beweegt, zodat de radar meegaat.
 4. Kies het **Bereik** (10, 25 of 50 km) en de **Eenheden**: metrisch (km, m, km/h) of luchtvaart (nm, ft, kt).
+
+## Als er geen vliegtuigen staan
+
+| Er staat | Dat betekent |
+|---|---|
+| Vliegtuigen ophalen | Het eerste antwoord is onderweg. |
+| Geen vliegtuigen | Alles werkt, en er vliegt nu niets binnen je bereik. |
+| Nu geen gegevens | De vliegtuigdienst antwoordt niet, of je huis heeft zijn 500 vragen van die dag op. De radar blijft het vanzelf proberen. |
+| Geen verbinding | De Tessera-app in Home Assistant antwoordt niet. Draait die? |
+| Kies een plek | De tegel heeft geen plek met een positie. Kies er een in de instellingen. |
 
 ## Waar de gegevens vandaan komen
 
@@ -35,8 +45,8 @@ vliegt; op een bijzondere dag kan het een andere zijn.
 
 ## Wat je huis verlaat
 
-- Naar adsb.lol, elke 30 seconden zolang een tegel in beeld is: de positie van je plek afgerond op twee decimalen,
-  ongeveer een kilometer, en het bereik. Verder niets.
+- Naar adsb.lol, elke één tot drie minuten, alleen zolang een radar in beeld is op een scherm dat wakker is: de
+  positie van je plek afgerond op twee decimalen, ongeveer een kilometer, en het bereik. Verder niets.
 - Naar planespotters.net en adsbdb, voor het toestel dat een tegel, de kaart of een pop-up toont: zijn
   transpondercode en vluchtnummer. Je plek gaat daar niet heen.
 

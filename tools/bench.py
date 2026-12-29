@@ -119,9 +119,13 @@ BENCH_ACTIONS = '''    - action: render_settings
             }};
             // A screensaver stands on the black glass, or on the step's own picture under a clear glass (`backdrop`),
             // which the screensaver darkens or which the saver lays a shade over: the ground is the glass's black there.
+            // A tile that takes the page over (plugin API 0.38) stands on its backdrop.
+            lv_obj_t *backdrop = nullptr;
             auto ground = [&](lv_obj_t *o) {{
-              for (lv_obj_t *p = lv_obj_get_parent(o); p; p = lv_obj_get_parent(p))
+              lv_obj_t *page = backdrop ? lv_obj_get_parent(lv_obj_get_parent(backdrop)) : nullptr;
+              for (lv_obj_t *p = lv_obj_get_parent(o); p && p != page; p = lv_obj_get_parent(p))
                 if (lv_obj_get_style_bg_opa(p, LV_PART_MAIN) >= LV_OPA_80) return lv_obj_get_style_bg_color(p, LV_PART_MAIN);
+              if (backdrop) return lv_obj_get_style_bg_color(backdrop, LV_PART_MAIN);
               return theme::color(saver ? theme::CAMERA_PAGE : theme::PAGE);
             }};
             std::function<void(lv_obj_t *, const lv_area_t &, Count &, bool)> walk = [&](lv_obj_t *o, const lv_area_t &room, Count &n, bool own) {{
@@ -216,6 +220,26 @@ BENCH_ACTIONS = '''    - action: render_settings
             for (auto &w : runtime_tiles::widgets) {{
               if (w.drawn != runtime_tiles::Drawn::PLUGIN || !w.tile || lv_obj_has_flag(w.tile, LV_OBJ_FLAG_HIDDEN)) continue;
               Count n; lv_area_t room; lv_obj_get_coords(w.tile, &room);
+            #ifdef SD_MOD_TAKEOVER
+              backdrop = plugin_host::backdrop(w);
+              // Words are never scenery: they belong in the safe area (docs/FIRMWARE_API.md, "Taking the page over").
+              // An icon (a character of the private use areas) may be: a cloud, a star.
+              std::function<void(lv_obj_t *)> scenery = [&](lv_obj_t *o) {{
+                if (lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) return;
+                if (lv_obj_check_type(o, &lv_label_class)) {{
+                  const std::string text = lv_label_get_text(o);
+                  if (std::any_of(text.begin(), text.end(), [](char c) {{ return std::isalnum((unsigned char) c); }})) {{
+                    ++n.outside; n.notes += "words in the backdrop[" + text.substr(0, 24) + "];";
+                  }}
+                }}
+                for (uint32_t i = 0; i < lv_obj_get_child_count(o); ++i) scenery(lv_obj_get_child(o, i));
+              }};
+              if (backdrop) {{
+                scenery(backdrop);
+                lv_area_t safe; lv_obj_get_content_coords(w.tile, &safe);
+                ESP_LOGI("render", "safe tile=%u %d %d %d %d", (unsigned) w.index, (int) safe.x1, (int) safe.y1, (int) safe.x2, (int) safe.y2);
+              }}
+            #endif
               for (uint32_t i = 0; i < lv_obj_get_child_count(w.tile); ++i) walk(lv_obj_get_child(w.tile, i), room, n, true);
               overlaps(n);
               ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d notes=%s",
@@ -223,6 +247,31 @@ BENCH_ACTIONS = '''    - action: render_settings
             }}
             ESP_LOGI("render", "audit end");
 '''
+
+SAFE = re.compile(r'safe tile=(\d+) (\d+) (\d+) (\d+) (\d+)')
+
+
+def zones(image, safe):
+    """A page a tile took over with its two zones drawn on it (docs/FIRMWARE_API.md, "Taking the page over"): the safe
+    area as it is, in a green line, and the backdrop around it hatched. Whatever is hatched may be missed."""
+    from PIL import Image, ImageDraw
+    scale = 2
+    out = image.convert('RGB').resize((image.width * scale, image.height * scale))
+    x1, y1, x2, y2 = (n * scale for n in (safe[0], safe[1], safe[2] + 1, safe[3] + 1))
+    hatch = Image.new('RGBA', out.size, (255, 90, 60, 46))
+    pen = ImageDraw.Draw(hatch)
+    for x in range(-out.height, out.width, 28):
+        pen.line([(x, out.height), (x + out.height, 0)], fill=(255, 90, 60, 150), width=3)
+    pen.rectangle((x1, y1, x2, y2), fill=(0, 0, 0, 0), outline=(60, 220, 120, 255), width=4)
+    out.paste(hatch, (0, 0), hatch)
+    pen = ImageDraw.Draw(out)
+    for words, at, ground in (('SAFE AREA: context.parent', (x1 + 8, y2 - 34), (20, 110, 60)),
+                              ('BACKDROP: scenery only', (8, 8), (170, 50, 25))):
+        box = pen.textbbox(at, words, font_size=20)
+        pen.rectangle((box[0] - 6, box[1] - 5, box[2] + 6, box[3] + 5), fill=ground)
+        pen.text(at, words, fill='white', font_size=20)
+    return out
+
 
 def has_psram(tree, item):
     """Whether the board has PSRAM: a `psram:` block somewhere in the packages its file includes."""
@@ -602,7 +651,7 @@ def examples_of(entry, spec):
                              '(docs/PREVIEW.md, "A tap further")')
         out.append({**example, 'key': f'{i + 1}-{SHOWN.sub("-", name.lower()).strip("-") or kind["id"]}',
                     'name': name, 'kind': kind,
-                    'spans': [s for s in (example.get('sizes') or spans(kind))] + (['full'] if kind.get('full') else [])})
+                    'spans': example.get('sizes') or [*spans(kind), *(s for s in ('full', 'takeover') if kind.get(s))]})
     return out
 
 
@@ -612,7 +661,7 @@ def layout_of(entry, examples, grid):
     wanted, left = [], []
     for example in examples:
         for span in example['spans']:
-            name = 'full' if span == 'full' else size_name(*(int(n) for n in span.split('x')), grid, example['kind'].get('full'))
+            name = 'full' if span in ('full', 'takeover') else size_name(*(int(n) for n in span.split('x')), grid, example['kind'].get('full'))
             if not name:
                 left.append((example, span))
                 continue
@@ -648,6 +697,10 @@ async def messages(app, compiled, origins, spec, now):
         if isinstance(app.fetcher, SampleFetcher):
             app.fetcher.answers = moments({**(spec.get('answers') or {}), **(example.get('answers') or {})}, zone, now)
         message = await app.tile_message(i, tile)
+        # A tile over the whole page takes the page over by itself (0.38); the bench shows both, each by its span.
+        message['o'].pop('takeover', None)
+        if (origins.get(i) or (None, ''))[1] == 'takeover':
+            message['o']['takeover'] = True
         if 'data' in example:   # what the screen gets, as it is: a state the map cannot reach (a "wait")
             message['x'] = moments(example['data'], zone, now)
         out.append(message)
@@ -1140,6 +1193,7 @@ class Bench(run.Run):
                 image = await self.render(shot, keep=False)
                 image.save(out / f'{shot}.png')
                 view['pages'].append({'file': f'{shot}.png', 'theme': theme, 'page': page + 1})
+                over = []   # the tiles on it that take the page over, and their pictures
                 for i, tile in enumerate(compiled):
                     if grid.page_of(tile['slot']) != page:
                         continue
@@ -1151,7 +1205,7 @@ class Bench(run.Run):
                     top = area[1] if top is None else min(top, area[1])
                     example, span = origins[i]
                     file = f'tile-{example["key"]}-{span}-{theme}.png'
-                    pad = 3
+                    pad = max(image.size) if span == 'takeover' else 3   # a tile that takes the page over is the page
                     image.crop((max(0, area[0] - pad), max(0, area[1] - pad), min(image.width, area[2] + pad + 1),
                                 min(image.height, area[3] + pad + 1))).save(out / file)
                     entry = next((t for t in view['tiles'] if t['index'] == i), None)
@@ -1160,9 +1214,16 @@ class Bench(run.Run):
                                  'size': tile['options'].get('size'), 'px': [area[2] - area[0] + 1, area[3] - area[1] + 1]}
                         view['tiles'].append(entry)
                     entry[theme] = file
+                    if span == 'takeover' and theme == 'light':
+                        over.append((i, file))
                 names = {i: f'{o[0]["name"]} {o[1]}' for i, o in origins.items() if o}
                 on = '' if own else f'the {grid.columns} x {grid.rows} grid, '
+                start = len(self.lines)
                 self.faults(await self.audit(), f'{on}page {page + 1}, {theme}', names)
+                for i, file in over:
+                    area = next((SAFE.search(l).groups()[1:] for l in self.lines[start:] if f'safe tile={i} ' in l), None)
+                    if area:
+                        zones(image, [int(n) for n in area]).save(out / file.replace('-light.png', '-zones.png'))
                 if page == 0 and theme == 'light':
                     for item in self.entry.manifest['bar_items']:
                         start = len(self.lines)

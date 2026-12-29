@@ -163,7 +163,7 @@ tiles:                         # the tiles to show; each at every size it offers
   - tile: next                 # a tile id of the manifest
     name: Centraal Station     # the name a person gives it (default: the tile's name)
     options: { stop: "30005002", walk: 3 }   # its options, as the inspector sets them
-    sizes: [1x1, 3x2]          # optional; `full` is the whole page, which many people give one large tile
+    sizes: [1x1, 3x2]          # optional; `full` is the whole page, which many people give one large tile; `takeover` that page taken over
   - tile: next
     name: No departures
     options: { stop: "30005002" }
@@ -345,6 +345,7 @@ the bench names its page "Home", so the item shows.
 | cut with dots | The text is longer than the room on the smallest screen or the finest grid. Take a smaller font there (`ui::text_width`), or a shorter text. |
 | with a character its font lacks | `Font::DIGITS` with a letter, or a sign the screen's fonts do not carry. Test with `ui::covers(text, Font::DIGITS)` and step down to `VALUE`. |
 | outside its area | A position or size worked out from a fixed number instead of `TileContext`'s `width` and `height` (a saver's: `SaverContext`'s). |
+| words in the backdrop | A tile that takes the page over drew words outside its safe area, where a bar may lie over them. Make that label in `context.parent` (FIRMWARE_API.md, "Taking the page over"). |
 | the screen does not name it in its hello | The manifest names a saver the code does not register with `add_saver`, or under another id. |
 | over another part | Two parts on one place: a number under a bar, two lines on top of each other. Only what shows counts: a part its parent cuts off (LVGL clips a child to its parent) lies nowhere there, so the two halves of a split-flap card, each showing half of its digits, are no fault. On a short tile (the finest grid, `--grid max`) something has to give way: a line, then the name. A card's top bar is the core's: its back key and title lie on its capsule, and the bench does not count them (it does check the title's words, cut with dots on a small screen when the card's name is long). |
 | lower than its letters | A label given less height than its font's line: its letters are cut off. Take its height from `ui::line_height`, or a smaller font. |

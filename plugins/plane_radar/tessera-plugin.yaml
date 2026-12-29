@@ -2,8 +2,8 @@
 # The place is an entity of Home Assistant (your home zone unless you choose another); its position, rounded to about a
 # kilometre, is what the position service gets. The details of one aircraft are asked when the screen shows it.
 id: plane_radar
-version: 0.4.0
-api: "0.28"
+version: 0.5.1
+api: "0.38"
 icon: airplane
 maintainer: MaxGramser
 license: MIT
@@ -16,16 +16,19 @@ flash_kb: 48
 
 permissions:
   network: [api.adsb.lol, api.planespotters.net, t.plnspttrs.net, api.adsbdb.com]
-  # The screen asks these itself, for the aircraft it shows (a fetch the screen asks for, plugin API 0.27).
+  # The screen asks for all of it itself, for what it shows (a fetch the screen asks for, plugin API 0.27).
 attributes: [cloud]
 privacy: https://github.com/MaxGramser/tessera-plugins/blob/main/plugins/plane_radar/README.md#what-leaves-your-home
 
 fetch:
   # The aircraft within the range of the place, nearest first: adsb.lol's live ADS-B positions, the range in nautical
-  # miles. The place goes rounded to two decimals (about a kilometre).
+  # miles. The place goes rounded to two decimals (about a kilometre). The screen asks, and only for a radar on a lit
+  # glass: the service allows 500 questions a day for one home. `every` lets screens that ask in the same turn (plane_radar.h,
+  # TURN) share one answer.
   - id: sky
-    url: "https://api.adsb.lol/v2/point/{place.latitude:2}/{place.longitude:2}/{range}"
-    every: 30s
+    url: "https://api.adsb.lol/v2/point/{lat}/{lon}/{range}"
+    asked: [lat, lon, range]
+    every: 45s
     map:
       items: "$.ac[*]"
       sort: dst
@@ -76,9 +79,8 @@ tiles:
   - id: radar
     name: tile_name
     icon: airplane
-    sizes: { min: 1x1, max: 4x4 }
+    sizes: { min: 1x1, max: 4x4, full: true, takeover: true }
     memory: 600
-    data: sky
     pictures: 1
     example: tile_example
     options:

@@ -16,7 +16,7 @@ plugin is done.
    carries out the plugin's `fetch` (JSON from a web service) with its own code.
 4. A tile of a plugin is `plugin:<plugin id>.<tile id>` in a screen's layout. The core gives it a card's drawing area
    while its page is on the glass, hands it the data the app sent (`on_state`), and ticks it once a second (`on_tick`).
-5. The plugin API is 0.37 on Tessera's dev branch; the release has 0.32. A manifest names the lowest minor whose
+5. The plugin API is 0.38 now (this branch's Tessera: main goes with the release, dev with Tessera's dev). A manifest names the lowest minor whose
    parts it uses: `api: "0.8"`, `"0.9"` for `Font::DIGITS`, `ui::covers`, `Tone::GOOD`, `ui::set_fill` and
    `ui::tone_color`, `"0.10"` for pictures on a tile, `ui::text` and `tap_point()`, `"0.11"` for `on_press` and
    `on_step`, `"0.12"` for options that keep lists (`multiple`, `search`), a fetch with `each` or `{name|,}`,
@@ -39,7 +39,8 @@ plugin is done.
    `PLAYING`, `MUTED` and `ON_OFF`, and `Popup::on_state`, and `"0.33"` for the SD card (`tessera::sd`, the address
    `sd:/...`), and `"0.34"` for a photo that dissolves into the next (`ui::dissolve`), and `"0.36"` for a tile in a page's column or
    console (`places`, `TileContext::place`), a popup to read (`PopupWidth::PAGE`), a room that scrolls (`ui::scroller`) and
-   a news feed (`format: feed`, `as: pages`, `most`), and `"0.37"` for a brightness that follows the room (`tessera::backlight`). A plugin builds on a core with the
+   a news feed (`format: feed`, `as: pages`, `most`), `"0.37"` for a brightness that follows the room
+   (`tessera::backlight`), and `"0.38"` for a tile that takes the page over (`takeover`, `TileContext::backdrop`). A plugin builds on a core with the
    same major and at least its minor, unless a minor after its own is listed as a break: while the major is 0 a name may
    change its meaning, and the core lists those minors (only 0.4 so far); a form a minor takes away fails in the
    compiler at its call instead. So a plugin of 0.7 builds on a core of 0.24, one of 0.3
@@ -55,6 +56,7 @@ plugin is done.
 | Data from a web service | A `fetch` the app carries out, mapped to fields | docs/FETCH.md |
 | News of a site (RSS or Atom), and a whole article a page at a time | A `fetch` with `format: feed` (0.36) | docs/FETCH.md, "A news feed" |
 | Data Home Assistant already has (a sensor, a calendar, prices in attributes) | A tile of an entity: `domains`, `attributes`, `fields`, `has_attributes` | docs/MANIFEST.md, "Tiles" |
+| A drawing over the whole screen, behind the top bar and the page buttons (a radar, a sky, a photo) | `sizes: { full: true, takeover: true }` and `TileContext::backdrop` (0.38) | docs/FIRMWARE_API.md, "Taking the page over" |
 | Pictures on a tile (posters, a photo, a logo) | `ui::picture` and `ui::set_picture` with the tile's `pictures` in the manifest; the app fetches them from a host of `permissions.network` or from Home Assistant | docs/FIRMWARE_API.md, "Pictures on a tile" |
 | Photos or files on the SD card in the screen | `tessera::sd` (0.33) with `requires.features: [sd_card]`, and `sd:/...` for `ui::set_picture` | docs/FIRMWARE_API.md, "The SD card" |
 | A key that changes a value of an entity and shows it at once (on and off, play, a setpoint, an option, a volume) | `tessera::wish` (0.31 on tiles, cards and popups), painted from `on_state` | docs/FIRMWARE_API.md, "Values a finger changes" |
@@ -176,6 +178,12 @@ pictures, every board), [`plugins/vinyl_deck/`](plugins/vinyl_deck) (a face of t
     tick when a value sits at the edge.
   - **Only the screen's characters.** The fonts hold letters, digits, common signs and Tessera's icons; an arrow or
     another symbol shows as a square. Say it in words of the screen's language.
+- **A tile that takes the page over** (0.38) has two zones, and one question decides: would anyone miss it if a bar lay
+  over it? **Yes: `context.parent`**, the safe area, for every word, number, key, marker and what the tile is about.
+  **No: `context.backdrop.room`**, scenery, for lines that run on, a sky, a photo, a colour. The tile is complete without the
+  backdrop; the backdrop takes no touch; the bars pick their own ink on your drawing, so never dim the edges for them.
+  Look at the bench's `tile-...-zones.png`: nothing that matters lies under the hatching (docs/FIRMWARE_API.md, "Taking the
+  page over").
 - **Memory inside the chip is scarce** (since API 0.10): keep texts and lists a tile holds as `tessera::Text` and
   `tessera::List`, which take PSRAM; a `std::string` member stays in the memory Wi-Fi needs (docs/FIRMWARE_API.md,
   "Memory").

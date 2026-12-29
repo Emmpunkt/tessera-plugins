@@ -5,8 +5,8 @@ The aircraft in the sky around your home right now, on a radar, with the nearest
 - **A radar that stays dark** in the light look and the dark one, with a ring at a third and two thirds of the range,
   north at the top and your home in the middle. Every aircraft is an airplane turned along its course; the nearest
   glows, with its name beside it.
-- **They move.** Positions come every 30 seconds, and in between the screen moves each aircraft along its course at its
-  own speed, every second.
+- **They move.** Positions come every minute (every three once the radar has been in view for ten minutes), and in
+  between the screen moves each aircraft along its course at its own speed, every second.
 - **The larger the tile, the more it says.** One cell shows the radar and the nearest aircraft. Larger tiles add its
   route, its distance, altitude and speed, and its photo where there is room.
 - **A tap opens the sky.** The card shows the radar large and a list of the aircraft, nearest first. A tap on one, on
@@ -19,6 +19,16 @@ The aircraft in the sky around your home right now, on a radar, with the nearest
 3. It stands at your home (Home Assistant's Home zone) unless you choose another **Place** in the tile's settings: a
    zone, or a person or tracker that moves, so the radar goes with them.
 4. Choose the **Range** (10, 25 or 50 km) and the **Units**: metric (km, m, km/h) or aviation (nm, ft, kt).
+
+## When it shows no aircraft
+
+| It says | It means |
+|---|---|
+| Getting aircraft | The first answer is on its way. |
+| No aircraft | Everything works, and nothing flies within your range right now. |
+| No data for now | The aircraft service does not answer, or your home asked it more than its 500 questions of the day. The radar keeps trying by itself. |
+| No connection | The Tessera app in Home Assistant does not answer. Is it running? |
+| Choose a place | The tile has no place with a position. Choose one in its settings. |
 
 ## Where the data comes from
 
@@ -34,8 +44,8 @@ usually flies; on a special day it can be another.
 
 ## What leaves your home
 
-- To adsb.lol, every 30 seconds while a tile shows: your place's position rounded to two decimals, about a kilometre,
-  and the range. Nothing else.
+- To adsb.lol, every one to three minutes, only while a radar is in view on a screen that is awake: your place's
+  position rounded to two decimals, about a kilometre, and the range. Nothing else.
 - To planespotters.net and adsbdb, for the aircraft a tile, the card or a popup shows: its transponder code and its
   flight number. Your place does not go there.
 
