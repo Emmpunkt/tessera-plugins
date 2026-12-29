@@ -217,6 +217,9 @@ time_zone: Europe/Amsterdam    # the zone of the moments below (default Europe/A
   five minutes as text (`2026-10-11T15:20:00`), `"{now-1d}"` a day ago, `"{epoch+2h}"` in two hours as seconds since
   1970 (a number when it is the whole value). Units: `s`, `m`, `h`, `d`.
 - A tile's `data:` gives what the screen gets as it is, past the map: `data: { wait: failed }` shows its failed state.
+  It works for a tile without a fetch too: name the same tile twice, each with its own `data:`, to see its other moment.
+- A screen has eight pages. Three tiles at five sizes do not fit; the summary says which were left out ("the pages are
+  full"), and `--tile <id>` shows those by themselves.
 - **A fetch that reads an entity's attribute** (plugin API 0.27, `{place.latitude}` in its URL, [FETCH.md](FETCH.md),
   "An attribute of an entity a person chooses"): the bench fills it in from `states`, for the entity the tile example's
   `options` choose for that option, or the option's `default` when they choose none (`zone.home`). An entity or an
@@ -346,7 +349,7 @@ the bench names its page "Home", so the item shows.
 | cut with dots | The text is longer than the room on the smallest screen or the finest grid. Take a smaller font there (`ui::text_width`), or a shorter text. |
 | with a character its font lacks | `Font::DIGITS` with a letter, or a sign the screen's fonts do not carry. Test with `ui::covers(text, Font::DIGITS)` and step down to `VALUE`. |
 | outside its area | A position or size worked out from a fixed number instead of `TileContext`'s `width` and `height` (a saver's: `SaverContext`'s). |
-| in the card's margin | A word above the top of the tile's room, under its foot or past its sides, by the number of pixels the note says. Place it with `ui::put` from 0 to `height`; never with a negative position to win room: take a smaller font or say less. |
+| in the card's margin | A word above the top of the tile's room, under its foot or past its sides, by the number of pixels the note says. A digit counts from where it is seen, without the air its font keeps beside it. Place it with `ui::put` from 0 to `height`; never with a negative position to win room: take a smaller font or say less. |
 | words in the backdrop | A tile that takes the page over drew words outside its safe area, where a bar may lie over them. Make that label in `context.parent` (FIRMWARE_API.md, "Taking the page over"). |
 | the screen does not name it in its hello | The manifest names a saver the code does not register with `add_saver`, or under another id. |
 | over another part | Two parts on one place: a number under a bar, two lines on top of each other. Only what shows counts: a part its parent cuts off (LVGL clips a child to its parent) lies nowhere there, so the two halves of a split-flap card, each showing half of its digits, are no fault. On a short tile (the finest grid, `--grid max`) something has to give way: a line, then the name. A card's top bar is the core's: its back key and title lie on its capsule, and the bench does not count them (it does check the title's words, cut with dots on a small screen when the card's name is long). |

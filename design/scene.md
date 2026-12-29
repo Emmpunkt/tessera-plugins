@@ -70,6 +70,8 @@ discs, strokes and arcs in whole pixels. What has soft shades (a moon, a cloud, 
 picture out in `on_tick`. A board without PSRAM (the CYD) has 16 KB for all
 the masks of a plugin together, 128 by 128 pixels: Wi-Fi lives in the same memory. `pen.h` refuses what goes past it, so there a thing
 has one mask, its largest soft shape, and the rest of it is discs, strokes and columns of plain colour, which cost nothing.
+Such columns shade an upright round thing (a glass, a mug, a pot, a trunk): fill it in strips of a few pixels, each a little darker
+towards the sides, with one light strip where the light falls.
 Look at the CYD's pictures for a part that is missing. Do not let LVGL stretch or turn a mask to save memory (`scale_x`,
 `rotation`): one of this kind comes out as noise. A soft glow round a disc is a few rings of `Pen`'s arcs, each a little fainter. Never keep or make a buffer of your own there without a check for `nullptr`: a
 `tessera::List` that finds no memory restarts the screen.

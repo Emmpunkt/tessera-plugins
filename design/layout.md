@@ -49,6 +49,10 @@ $66,214                           hero: about a quarter of the height, never ove
 A narrow tile twice as high as wide (a page standing up) has room left over a round or square drawing: the drawing keeps the
 foot and the width, and the answer in words, large, takes the room over it.
 
+A page nearly as wide as high (the 4-inch) has two ways, and one thing decides. A tall thing (a glass, a person, a plant) stands
+at the right over the whole height, words at the left. A wide or round one keeps the foot, words over it. Never a small thing in the
+middle with words on every side.
+
 ## Page: the whole page, or a large tile of a 10-inch screen
 
 As tall, then in this order while there is room: words under the drawing (hours, days), facts at the foot (at most four, a
