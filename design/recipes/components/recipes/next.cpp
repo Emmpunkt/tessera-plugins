@@ -21,7 +21,7 @@ class Next : public tessera::Tile {
     w_ = c.width;
     h_ = c.height;
     form_ = h_ < ui::mm(14)                       ? CELL
-            : h_ < ui::mm(24)                       ? STANDING
+            : h_ < ui::mm(24) && (w_ < ui::mm(34) || w_ >= ui::mm(55)) ? STANDING
             : h_ >= ui::mm(48) && w_ >= ui::mm(50) ? PAGE
                                                     : TALL;
     const bool large = w_ >= ui::mm(40) && form_ >= TALL;
@@ -50,7 +50,7 @@ class Next : public tessera::Tile {
         return rows(0, w_, h_);
       }
       case STANDING: {
-        const bool two = w_ >= ui::mm(40);
+        const bool two = w_ >= ui::mm(55);
         const int left = two ? w_ * 44 / 100 : w_, x = two ? left + ui::mm(5) : 0;
         head(0, left, disc / 2, false);
         size_wait(left, h_ - disc - ui::mm(3));

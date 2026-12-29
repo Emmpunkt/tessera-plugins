@@ -2,7 +2,7 @@
 //
 //   lowest     a cell of a 2.8-inch screen: the number as high as the tile, its word and the scale beside it
 //   flat       the name, the number with its word, the scale on the foot; with the width, what to do about it at the right
-//   tall       a ring with the reading in it; lying down, the words beside it
+//   tall       a ring with the reading in it; lying down, the words beside it; standing with room, over it
 #include "recipes.h"
 
 namespace esphome::recipes {
@@ -26,7 +26,8 @@ class Gauge : public tessera::Tile {
     word_ = ui::label(c.parent, tall_ ? Font::BODY_LARGE : Font::TITLE, tall_ ? theme::MUTED : theme::INK);
     low_ = h_ < ui::mm(10);
     if (!tall_ && !low_ && w_ >= ui::mm(40)) advice_ = ui::label(c.parent, Font::BODY, theme::MUTED);
-    if (tall_ && w_ > h_ * 14 / 10) advice_ = ui::text(c.parent, Font::BODY_LARGE, theme::MUTED);
+    over_ = tall_ && h_ - w_ * 885 / 1000 >= ui::mm(22);
+    if (tall_ && (over_ || w_ > h_ * 14 / 10)) advice_ = ui::text(c.parent, Font::BODY_LARGE, theme::MUTED);
   }
 
   void on_state(JsonObjectConst) override {
@@ -37,7 +38,7 @@ class Gauge : public tessera::Tile {
     if (low_) return low(reading, share);
     if (!tall_) return flat(reading, share);
     ui::set_ring(ring_, share);
-    const bool beside = advice_ != nullptr;
+    const bool beside = advice_ && !over_;
     const int top = beside ? 0 : ui::cap_height(Font::TITLE) + ui::mm(3);
     const int side = std::min(beside ? w_ / 2 : w_, (h_ - top) * 113 / 100);
     lv_obj_set_size(ring_, side, side * 885 / 1000);
@@ -47,7 +48,16 @@ class Gauge : public tessera::Tile {
     ui::set_value(number_, reading);
     // The number on the circle's own middle, the word where the ring is open.
     lv_obj_set_pos(number_, (side - ui::value_width(reading, "", face)) / 2, (side - ui::cap_height(face)) / 2);
-    if (beside) {
+    if (over_) {
+      // The ring keeps the foot and the full width; what it means has the room over it.
+      ui::set_font(word_, ui::fit("High", w_, ui::mm(9)));
+      ui::set_color(word_, theme::INK);
+      ui::set_text(advice_, "Cover up until 16:00");
+      int y = ui::put(name_, 0, 0, w_);
+      ui::set_color(name_, theme::MUTED);
+      y = ui::put(word_, 0, y + ui::mm(3), w_);
+      ui::put(advice_, 0, y + ui::mm(2) + ui::px(3), w_);
+    } else if (beside) {
       const int x = side + ui::mm(5), wide = w_ - x;
       ui::set_text(advice_, "Cover up\nuntil 16:00");  // broken here: LVGL would break the time at its colon
       const int lines = 2 * ui::line_height(Font::BODY_LARGE);
@@ -102,7 +112,7 @@ class Gauge : public tessera::Tile {
 
   const tessera::Plugin *plugin_;
   int w_ = 0, h_ = 0;
-  bool tall_ = false, low_ = false;
+  bool tall_ = false, low_ = false, over_ = false;
   lv_obj_t *ring_{}, *scale_{}, *name_{}, *number_{}, *word_{}, *advice_{};
 };
 

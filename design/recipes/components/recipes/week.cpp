@@ -1,5 +1,5 @@
 // A row for each day, its range on one scale: a week's temperatures, tides, opening hours. The bars line up, so the eye
-// reads the week before it reads a number.
+// reads the week before it reads a number. A whole page has room for the answer too: the warmest day, large.
 #include "recipes.h"
 
 namespace esphome::recipes {
@@ -17,8 +17,18 @@ class Week : public tessera::Tile {
     h_ = c.height;
     face_ = w_ >= ui::mm(45) ? Font::BODY_LARGE : Font::BODY;
     name_ = ui::label(c.parent, Font::TITLE);
-    const int head = ui::cap_height(Font::TITLE) + ui::mm(2);
-    rows_ = std::clamp((h_ - head) / std::max(ui::mm(5), ui::line_height(face_) + ui::px(4)), 1, MOST);
+    head_ = ui::cap_height(Font::TITLE) + ui::mm(3);
+    if (h_ >= ui::mm(60)) {
+      best_ = ui::value(c.parent, Font::DIGITS);
+      said_ = ui::label(c.parent, Font::BODY_LARGE, theme::MUTED);
+      ui::set_value_font(best_, ui::fit("26\xC2\xB0", w_ / 2, h_ * 18 / 100));
+      ui::set_value(best_, "26\xC2\xB0");
+      ui::set_text(said_, "Friday, the warmest day");
+      const int y = ui::put(best_, 0, head_);
+      head_ = ui::put(said_, 0, y + ui::mm(2) + ui::px(3), w_) + ui::mm(6);
+    }
+    const int cap = ui::cap_height(face_), least = std::max(ui::mm(5), ui::line_height(face_) + ui::px(4));
+    rows_ = std::clamp(1 + (h_ - head_ - cap) / least, 1, MOST);
     for (int i = 0; i < rows_; ++i) {
       day_[i] = ui::label(c.parent, face_, theme::INK);
       low_[i] = ui::label(c.parent, face_, theme::MUTED);
@@ -32,11 +42,11 @@ class Week : public tessera::Tile {
     static const int LOW[] = {11, 9, 12, 14, 13, 10, 8}, HIGH[] = {19, 17, 22, 26, 24, 18, 15};
     ui::set_text(name_, "This week");
     ui::put(name_, 0, 0, w_);
-    const int head = ui::cap_height(Font::TITLE) + ui::mm(2), cap = ui::cap_height(face_);
-    // The last row's words stand on the tile's foot, the first as far under the name as the rows are apart, or nearly.
-    const int pitch = rows_ > 1 ? (h_ - head - cap - ui::px(4)) / (rows_ - 1) : 0;
+    const int cap = ui::cap_height(face_);
+    // The first row under the head, the last one's words on the tile's foot, the rest evenly between.
+    const int pitch = rows_ > 1 ? (h_ - head_ - cap) / (rows_ - 1) : 0;
     const int day = ui::text_width("Today", face_) + ui::mm(3), number = ui::text_width("26\xC2\xB0", face_), gap = ui::mm(2);
-    const int thick = std::max(ui::px(6), ui::mm(1));
+    const int thick = std::clamp(pitch / 5, std::max(ui::px(6), ui::mm(1)), ui::mm(2));
     for (int i = 0; i < rows_; ++i) {
       const int y = h_ - cap - (rows_ - 1 - i) * pitch, middle = y + cap / 2;
       const std::string low = std::to_string(LOW[i]) + "\xC2\xB0", high = std::to_string(HIGH[i]) + "\xC2\xB0";
@@ -56,9 +66,9 @@ class Week : public tessera::Tile {
  private:
   static constexpr int MOST = 7;
   const tessera::Plugin *plugin_;
-  int w_ = 0, h_ = 0, rows_ = 0;
+  int w_ = 0, h_ = 0, rows_ = 0, head_ = 0;
   Font face_ = Font::BODY;
-  lv_obj_t *name_{}, *day_[MOST]{}, *low_[MOST]{}, *high_[MOST]{}, *bar_[MOST]{};
+  lv_obj_t *name_{}, *best_{}, *said_{}, *day_[MOST]{}, *low_[MOST]{}, *high_[MOST]{}, *bar_[MOST]{};
 };
 
 tessera::Tile *week(const tessera::Plugin *plugin) { return new Week(plugin); }
