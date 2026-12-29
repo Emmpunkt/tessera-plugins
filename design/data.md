@@ -33,6 +33,10 @@ name without a legend is the wrong one.
 
 ## Colour
 
+**The dark face is for what gives light**: stars, a radar, the lamps over a start. `ui::set_card_color(CardColor::INSTRUMENT)`, and the
+words and lines on it turn light by themselves. Beside white tiles it is the loudest thing on the page, so a price, a list or a
+reading stays on the plain card, and never two dark tiles from one plugin.
+
 One `Hue` for the drawing. Choose it for what the thing is (water blue, sun orange, growth green, night indigo) and keep it at
 every size. A hue may change with the state (a price that falls: red), and then a word or a sign says the same (`-4.2%`): not
 everybody sees the colour. `ui::set_card_color` colours the whole card for the one moment that asks for attention, and the

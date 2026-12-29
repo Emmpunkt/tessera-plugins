@@ -20,7 +20,7 @@ class Week : public tessera::Tile {
     const int head = ui::cap_height(Font::TITLE) + ui::mm(2);
     rows_ = std::clamp((h_ - head) / std::max(ui::mm(5), ui::line_height(face_) + ui::px(4)), 1, MOST);
     for (int i = 0; i < rows_; ++i) {
-      day_[i] = ui::label(c.parent, face_, i ? theme::INK : theme::INK);
+      day_[i] = ui::label(c.parent, face_, theme::INK);
       low_[i] = ui::label(c.parent, face_, theme::MUTED);
       high_[i] = ui::label(c.parent, face_);
       bar_[i] = ui::level(c.parent, Hue::ORANGE);
@@ -32,11 +32,13 @@ class Week : public tessera::Tile {
     static const int LOW[] = {11, 9, 12, 14, 13, 10, 8}, HIGH[] = {19, 17, 22, 26, 24, 18, 15};
     ui::set_text(name_, "This week");
     ui::put(name_, 0, 0, w_);
-    const int head = ui::cap_height(Font::TITLE) + ui::mm(2), pitch = (h_ - head) / rows_;
+    const int head = ui::cap_height(Font::TITLE) + ui::mm(2), cap = ui::cap_height(face_);
+    // The last row's words stand on the tile's foot, the first as far under the name as the rows are apart, or nearly.
+    const int pitch = rows_ > 1 ? (h_ - head - cap - ui::px(4)) / (rows_ - 1) : 0;
     const int day = ui::text_width("Today", face_) + ui::mm(3), number = ui::text_width("26\xC2\xB0", face_), gap = ui::mm(2);
     const int thick = std::max(ui::px(6), ui::mm(1));
     for (int i = 0; i < rows_; ++i) {
-      const int middle = head + pitch * i + pitch / 2, y = middle - ui::cap_height(face_) / 2;
+      const int y = h_ - cap - (rows_ - 1 - i) * pitch, middle = y + cap / 2;
       const std::string low = std::to_string(LOW[i]) + "\xC2\xB0", high = std::to_string(HIGH[i]) + "\xC2\xB0";
       ui::set_text(day_[i], DAY[i]);
       ui::set_text(low_[i], low);

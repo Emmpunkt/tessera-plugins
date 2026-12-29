@@ -30,17 +30,17 @@ class Hours : public tessera::Tile {
     constexpr int NOW = 14;
     const std::string price = "0.12", unit = "\xE2\x82\xAC";  // the euro sign, before the number
     ui::set_text(name_, "Power now");
-    ui::set_text(advice_, w_ >= ui::mm(40) ? "Cheap until 16:00" : "Until 16:00");
     // A cell shows the hours that count; more room, more of the day.
     const int most = std::clamp(w_ / (tall_ ? ui::mm(2) : ui::mm(4)), 6, 24), from = std::clamp(NOW - most / 4, 0, 24 - most);
     ui::set_bars(bars_, {DAY + from, size_t(most)}, {.now = NOW - from});
     if (!tall_) return flat(price, unit);
+    say(w_);
     // With the width for it the sentence stands beside the name, and the bars get its line.
     const int said = ui::text_width("Cheap until 16:00", Font::TITLE);
     const bool beside = w_ >= ui::mm(40) && !page_ && said + ui::text_width("Power now", Font::TITLE) + ui::mm(6) < w_;
     int y = ui::put(name_, 0, 0, beside ? w_ - said - ui::mm(3) : w_);
     if (beside) ui::put(advice_, w_ - said, 0, said + 1);
-    const Font face = ui::fit(price, w_ / 2, h_ * 22 / 100, unit);
+    const Font face = ui::fit(price, w_ * 3 / 4, h_ * 24 / 100, unit);
     ui::set_value_font(price_, face);
     ui::set_value(price_, price, unit, true);
     y = ui::put(price_, 0, y + ui::mm(2) + ui::px(2));
@@ -60,7 +60,7 @@ class Hours : public tessera::Tile {
     int step = 3;
     while (most / step >= room) step += 3;
     int at = 0;
-    for (int hour = from; hour < from + most && at < 6; ++hour) {
+    for (int hour = from; hour < from + most && at < 8; ++hour) {
       if (hour % step) continue;
       const std::string text = std::to_string(hour) + ":00";
       const auto bar = ui::bar_span(bars_, hour - from);
@@ -71,6 +71,12 @@ class Hours : public tessera::Tile {
   }
 
  private:
+  // The whole sentence where it fits, else the half that says what to do.
+  void say(int width) {
+    const bool whole = ui::text_width("Cheap until 16:00", page_ ? Font::BODY_LARGE : Font::BODY) < width;
+    ui::set_text(advice_, whole ? "Cheap until 16:00" : "Until 16:00");
+  }
+
   void flat(const std::string &price, const std::string &unit) {
     const bool roomy = h_ >= ui::mm(10);
     const int text = std::max(w_ * (w_ > 3 * h_ ? 34 : 50) / 100, std::max(ui::value_width(price, unit, Font::HEADLINE), ui::text_width("Power now", Font::BODY) + 1)), gap = ui::mm(2);
@@ -81,6 +87,7 @@ class Hours : public tessera::Tile {
     ui::put(name_, 0, 0, text);
     ui::put(price_, 0, h_ - foot - ui::cap_height(face));
     ui::show(advice_, roomy);
+    say(text);
     if (roomy) ui::put(advice_, 0, -1, text);
     lv_obj_set_size(bars_, w_ - text - gap, h_);
     lv_obj_set_pos(bars_, text + gap, 0);
@@ -89,7 +96,7 @@ class Hours : public tessera::Tile {
   const tessera::Plugin *plugin_;
   int w_ = 0, h_ = 0;
   bool tall_ = false, page_ = false;
-  lv_obj_t *bars_{}, *name_{}, *price_{}, *advice_{}, *hour_[6]{};
+  lv_obj_t *bars_{}, *name_{}, *price_{}, *advice_{}, *hour_[8]{};
 };
 
 tessera::Tile *hours(const tessera::Plugin *plugin) { return new Hours(plugin); }

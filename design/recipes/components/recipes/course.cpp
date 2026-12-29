@@ -77,7 +77,7 @@ class Course : public tessera::Tile {
     const int change = ui::text_width("+8.2%", Font::TITLE);
     ui::put(name_, 0, 0, w_ - change - ui::mm(2));
     int y = ui::put(change_, w_ - change, 0, change + 1);
-    const Font face = ui::fit(price, w_ * 3 / 4, h_ * 22 / 100, "$");
+    const Font face = ui::fit(price, w_ * 3 / 4, h_ * 24 / 100, "$");
     ui::set_value_font(price_, face);
     ui::set_value(price_, price, "$", true);
     y = ui::put(price_, 0, y + ui::mm(2) + ui::px(2)) + ui::mm(2);

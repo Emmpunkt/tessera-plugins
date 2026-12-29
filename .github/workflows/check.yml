@@ -26,6 +26,11 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python3 tools/check.py
+      - name: The guide names nothing the plugin API does not have
+        run: |
+          git clone -q --depth 1 --branch "$TESSERA_REF" --filter=blob:none --sparse https://github.com/MaxGramser/homeassistant_espscreen.git /tmp/tessera
+          git -C /tmp/tessera sparse-checkout set components/smart_display
+          python3 tools/check_guide.py /tmp/tessera
       - name: Community entries of this pull request
         if: github.event_name == 'pull_request'
         env:

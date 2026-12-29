@@ -1070,8 +1070,9 @@ of sizes.
 
 | Font | Used for |
 |---|---|
-| `DIGITS_PAGE` (0.29) | The digits of Tessera's bedside clock: the largest the whole page takes for `00:00` (212 px on a 4.3-inch, 478 on a 10-inch). On a board where that is not a fifth larger than `DIGITS_LARGE` (the CYD, the 4-inch boards, every board with 4 MB of flash) it is `DIGITS_LARGE` itself. Only `0`-`9` and `:`. |
-| `DIGITS_LARGE` (0.29) | The digits of Tessera's flip clock: two of them fill half the page's width (73 px on a CYD, about 150 on a 4-inch, 270 on a 10-inch). Only `0`-`9` and `:`. |
+| `DIGITS_PAGE` (0.29) | The digits of Tessera's bedside clock: the largest the whole page takes for `00:00` (212 px on a 4.3-inch, 478 on a 10-inch). On a board where that is not a fifth larger than `DIGITS_LARGE` (the CYD, the 4-inch boards, every board with 4 MB of flash) it is `DIGITS_LARGE` itself. Only `0`-`9`, `:`, `-` and, since 0.39, `.` and `,`. |
+| `DIGITS_LARGE` (0.29) | The digits of Tessera's flip clock: two of them fill half the page's width (73 px on a CYD, about 150 on a 4-inch, 270 on a 10-inch). The same characters. |
+| `DIGITS_CARD` (0.39) | The step between: the digits of Tessera's clock tile, as high as a card of two cells takes (about 125 px on a 4-inch, 145 on a 10-inch). On a board with 4 MB of flash it is `DIGITS` itself. The same characters. |
 | `DIGITS` (0.9) | The digits of a climate card's setpoint (64 px on the standard look, 40 on the compact). Only `0`-`9`, `-`, `.`, `,`, `°` and `%`: take it where `ui::covers(value, Font::DIGITS)`, else step down to `VALUE`. It is a font every screen has already, so it costs no flash. |
 | `VALUE` | The big number of a card. |
 | `HEADLINE` | Large words. |
@@ -1082,12 +1083,12 @@ of sizes.
 | `ICON_LARGE` (0.39) | An icon as the tile's own picture (64 px on the standard look). A 4 MB board has only the weather and the common ones in it: ask `ui::covers(ui::icon(code), Font::ICON_LARGE)`. |
 
 A clock as large as its tile (0.29): the time in the largest of the clocks' digits that fits, then `DIGITS` or `VALUE`.
-`DIGITS_LARGE` and `DIGITS_PAGE` hold digits and the colon alone, so a 12-hour clock writes its AM or PM in a label of
+The large digits hold no letters, so a 12-hour clock writes its AM or PM in a label of
 its own (`BODY`, `TITLE`).
 
 ```cpp
 void fit_time(lv_obj_t *label, const std::string &time, int width, int height) {
-  for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS, Font::VALUE})
+  for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE})
     if (ui::covers(time, f) && ui::text_width(time, f) <= width && ui::line_height(f) <= height) {
       ui::set_font(label, f);
       break;
@@ -1107,7 +1108,7 @@ screen's look. The ones a tile needs most:
 | `theme::ON_ACCENT` | Text on the accent. |
 | `theme::CARD`, `theme::RAISED`, `theme::LINE`, `theme::TRACK` | Surfaces and lines inside a card. |
 | `theme::MARK_GREEN`, `MARK_AMBER`, `MARK_BLUE`, `MARK_PURPLE` | The four colours of the Tessera mark, the same in light and dark: for a dot or a block that names a kind (a bin, a line). |
-| `theme::INSTRUMENT`, `INSTRUMENT_LINE`, `INSTRUMENT_INK`, `INSTRUMENT_MUTED`, `INSTRUMENT_GLOW` (0.27) | An instrument's face that stays dark in both looks: a radar, a night sky, a dial. Its ground, the lines on it (rings, a grid), its words, its quieter words and the one thing it lights. Draw everything on the ground with these, never with `INK` or `CARD`, which follow the look. |
+| `theme::INSTRUMENT`, `INSTRUMENT_LINE`, `INSTRUMENT_INK`, `INSTRUMENT_MUTED`, `INSTRUMENT_GLOW` (0.27) | An instrument's face that stays dark in both looks: a radar, a night sky, a dial. Its ground, the lines on it (rings, a grid), its words, its quieter words and the one thing it lights. On a card that is `CardColor::INSTRUMENT` you name none of them (0.39): `INK`, `MUTED`, `LINE`, `TRACK`, a tone and a hue take the instrument's inks there by themselves, and keep the card's on a light panel over it. Name one only for a colour LVGL takes from you (`ui::color`), and `INSTRUMENT_GLOW` for the one thing that is lit. |
 
 A part can take a colour by what it means, in both looks: a tone (`tessera::Tone`). `GOOD` (0.9) is Home Assistant's
 green, `BUSY` its amber, `ALERT` its red, `ACCENT` the look's accent, each made readable on the card. A label takes it
@@ -1171,7 +1172,7 @@ void on_state(JsonObjectConst data) override {
 
 | Function | What |
 |---|---|
-| `ui::set_card_color(CardColor)` | The card of the tile in whose call this is: `RED`, `ORANGE`, `YELLOW`, `GREEN`, `MINT`, `BLUE`, `PURPLE`, `PINK` or `GRAY`, the colours a person can give any tile in the editor. `CardColor::NONE` gives the card back to what the person chose there. `CardColor::INSTRUMENT` (0.28) is the ground of the instrument roles, dark in both looks: a tile that is a radar, a night sky or a clock face edge to edge, drawn with `theme::INSTRUMENT_INK` and its kin. |
+| `ui::set_card_color(CardColor)` | The card of the tile in whose call this is: `RED`, `ORANGE`, `YELLOW`, `GREEN`, `MINT`, `BLUE`, `PURPLE`, `PINK` or `GRAY`, the colours a person can give any tile in the editor. `CardColor::NONE` gives the card back to what the person chose there. `CardColor::INSTRUMENT` (0.28) is the ground of the instrument roles, dark in both looks: a tile that is a radar, a night sky or a clock face edge to edge. Its words and lines take the instrument's inks by themselves (0.39). |
 | `ui::card_color()` | The colour of the card under the tile as it is drawn now: the tile's own, else the person's, else the plain card; the page's colour for a tile whose background the person set to None. For parts that have to go with the card. |
 | `ui::card_color(CardColor)` | A named card colour as this look draws it, anywhere: for a panel on a card over the page that wears the colour its tile wears. |
 

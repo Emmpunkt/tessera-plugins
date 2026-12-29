@@ -1,5 +1,10 @@
-// What comes first, and what comes after it: a train, a match, a parcel, a bin. The first is the tile; the rest are quiet
-// rows under it, as many as fit whole.
+// What comes first, and what comes after it: a train, a match, a parcel, a bin. How long still is the hero, or the thing
+// itself where there is no room for both; what comes after are quiet rows, as many as fit whole.
+//
+//   cell       the badge, what and when; with the width, how long still at the right
+//   standing   what and when at the top, how long still large on the foot; with the width, the rows at the right
+//   tall       what and when with how long still at the right, the rows under them
+//   page       how long still as large as it goes, what and when under it, the rows to the foot
 #include "recipes.h"
 
 namespace esphome::recipes {
@@ -15,61 +20,104 @@ class Next : public tessera::Tile {
   void create(const tessera::TileContext &c) override {
     w_ = c.width;
     h_ = c.height;
-    tall_ = h_ >= ui::mm(24);
+    form_ = h_ < ui::mm(14)                       ? CELL
+            : h_ < ui::mm(24)                       ? STANDING
+            : h_ >= ui::mm(48) && w_ >= ui::mm(50) ? PAGE
+                                                    : TALL;
+    const bool large = w_ >= ui::mm(40) && form_ >= TALL;
+    name_ = large ? Font::HEADLINE : Font::TITLE;
+    quiet_ = large ? Font::BODY_LARGE : Font::BODY;
     badge_ = ui::badge(c.parent, 0xF00ED, Hue::INDIGO, h_ < ui::mm(10));
-    title_ = ui::label(c.parent, tall_ && w_ >= ui::mm(40) ? Font::HEADLINE : Font::TITLE);
-    when_ = ui::label(c.parent, tall_ && w_ >= ui::mm(40) ? Font::BODY_LARGE : Font::BODY, theme::MUTED);
+    title_ = ui::label(c.parent, name_);
+    when_ = ui::label(c.parent, quiet_, theme::MUTED);
     wait_ = ui::value(c.parent, Font::VALUE);
-    if (!tall_) return;
-    const int head = lv_obj_get_style_height(badge_, LV_PART_MAIN) + ui::mm(3);
-    face_ = w_ >= ui::mm(34) ? Font::BODY_LARGE : Font::BODY;  // a narrow tile keeps its words whole
-    // As many rows as fit whole; they share the room, so the last one ends on the tile's foot and none is left over.
-    rows_ = std::clamp((h_ - head) / std::max(ui::mm(7), ui::line_height(face_) + ui::mm(2)), 0, MOST);
-    row_ = rows_ ? (h_ - head) / rows_ : 0;
-    for (int i = 0; i < rows_; ++i) {
+    row_face_ = w_ >= ui::mm(34) ? Font::BODY_LARGE : Font::BODY;  // a narrow tile keeps its words whole
+    for (int i = 0; i < MOST; ++i) {
       rule_[i] = ui::block(c.parent, theme::LINE);
-      what_[i] = ui::label(c.parent, face_);
-      at_[i] = ui::label(c.parent, face_, theme::MUTED);
+      what_[i] = ui::label(c.parent, row_face_);
+      at_[i] = ui::label(c.parent, row_face_, theme::MUTED);
     }
   }
 
   void on_state(JsonObjectConst) override {
-    static const char *const WHAT[] = {"Dentist", "Football practice", "Dinner with Eva", "Bins out", "Train to Utrecht", "Piano lesson", "Haircut", "Parents' evening"};
-    static const char *const WHEN[] = {"14:30", "16:15", "19:00", "20:00", "Wed 8:04", "Wed 16:00", "Thu 9:30", "Thu 19:30"};
     ui::set_text(title_, WHAT[0]);
     ui::set_text(when_, "Today at 14:30");
-    const int disc = lv_obj_get_style_height(badge_, LV_PART_MAIN), x = disc + ui::mm(2);
-    const bool counts = w_ >= ui::mm(34);
-    const int wait = counts ? ui::value_width("25", "min", Font::VALUE) : 0, words = w_ - x - (counts ? wait + ui::mm(3) : 0);
-    const int block = ui::cap_height(tall_ && w_ >= ui::mm(40) ? Font::HEADLINE : Font::TITLE) + ui::mm(1) + ui::px(3) +
-                      ui::cap_height(Font::BODY);
-    const int middle = tall_ ? disc / 2 : h_ / 2;
-    lv_obj_set_pos(badge_, 0, middle - disc / 2);
-    const int y = ui::put(title_, x, middle - block / 2, words);
-    ui::put(when_, x, y + ui::mm(1) + ui::px(3), words);
-    if (counts) {
-      ui::set_value(wait_, "25", "min");
-      ui::put(wait_, w_ - wait, middle - ui::cap_height(Font::VALUE) / 2);
-    } else lv_obj_add_flag(wait_, LV_OBJ_FLAG_HIDDEN);
-    // The rows stand at the foot, so the last one ends on the tile's own edge.
-    for (int i = 0; i < rows_; ++i) {
-      const int top = h_ - (rows_ - i) * row_, wide = ui::text_width(WHEN[i + 1], face_);
-      lv_obj_set_size(rule_[i], w_, 1);
-      lv_obj_set_pos(rule_[i], 0, top);
-      ui::set_text(what_[i], WHAT[i + 1]);
-      ui::set_text(at_[i], WHEN[i + 1]);
-      const int line = top + (row_ - ui::cap_height(face_)) / 2;
-      ui::put(what_[i], 0, line, w_ - wide - ui::mm(2));
-      ui::put(at_[i], w_ - wide, line, wide + 1);
+    ui::set_value(wait_, "25", "min");
+    const int disc = lv_obj_get_style_height(badge_, LV_PART_MAIN);
+    switch (form_) {
+      case CELL: {
+        head(0, w_, h_ / 2, w_ >= ui::mm(34));
+        return rows(0, w_, h_);
+      }
+      case STANDING: {
+        const bool two = w_ >= ui::mm(40);
+        const int left = two ? w_ * 44 / 100 : w_, x = two ? left + ui::mm(5) : 0;
+        head(0, left, disc / 2, false);
+        size_wait(left, h_ - disc - ui::mm(3));
+        ui::put(wait_, 0, -1);
+        return rows(x, w_ - x, two ? 0 : h_, false);
+      }
+      case TALL:
+        head(0, w_, disc / 2, w_ >= ui::mm(34));
+        return rows(0, w_, disc + ui::mm(3));
+      case PAGE: {
+        size_wait(w_ - disc - ui::mm(4), h_ * 24 / 100);
+        int y = ui::put(wait_, 0, 0);
+        lv_obj_set_pos(badge_, w_ - disc, 0);
+        y = ui::put(title_, 0, y + ui::mm(3), w_);
+        y = ui::put(when_, 0, y + ui::mm(1) + ui::px(3), w_);
+        return rows(0, w_, y + ui::mm(4));
+      }
     }
   }
 
  private:
+  enum Form : uint8_t { CELL, STANDING, TALL, PAGE };
   static constexpr int MOST = 7;
+  static constexpr const char *WHAT[] = {"Dentist", "Football practice", "Dinner with Eva", "Bins out", "Train to Utrecht", "Piano lesson", "Haircut", "Parents' evening"};
+  static constexpr const char *WHEN[] = {"14:30", "16:15", "19:00", "20:00", "Wed 8:04", "Wed 16:00", "Thu 9:30", "Thu 19:30"};
+
+  // The badge with what and when beside it, around the line `middle`; how long still at the right edge when `counts`.
+  void head(int x, int w, int middle, bool counts) {
+    const int disc = lv_obj_get_style_height(badge_, LV_PART_MAIN), text = x + disc + ui::mm(2), gap = ui::mm(1) + ui::px(3);
+    const int wait = counts ? ui::value_width("25", "min", Font::VALUE) : 0;
+    const int words = x + w - text - (counts ? wait + ui::mm(3) : 0);
+    lv_obj_set_pos(badge_, x, middle - disc / 2);
+    const int y = ui::put(title_, text, middle - (ui::cap_height(name_) + gap + ui::cap_height(quiet_)) / 2, words);
+    ui::put(when_, text, y + gap, words);
+    ui::show(wait_, counts || form_ != CELL);
+    if (counts) ui::put(wait_, x + w - wait, middle - ui::cap_height(Font::VALUE) / 2);
+  }
+
+  void size_wait(int w, int h) { ui::set_value_font(wait_, ui::fit("25", w, h, "min")); }
+
+  // Rows from `top` to the foot: as many as fit whole, sharing the room, the last one's words on the tile's foot. `ruled`
+  // puts a hairline over the first too, where something stands above it.
+  void rows(int x, int w, int top, bool ruled = true) {
+    const int cap = ui::cap_height(row_face_), least = std::max(ui::mm(7), ui::line_height(row_face_) + ui::mm(2));
+    const int room = h_ - top;
+    const int n = std::clamp(ruled ? (room + (least - cap) / 2) / least : (room + least - cap) / least, 0, MOST);
+    const int pitch = n < 2 ? least : ruled ? (2 * room - cap) / (2 * n - 1) : (room - cap) / (n - 1);
+    for (int i = 0; i < MOST; ++i) {
+      const bool there = i < n, line = there && (ruled || i);
+      ui::show(rule_[i], line);
+      ui::show(what_[i], there);
+      ui::show(at_[i], there);
+      if (!there) continue;
+      const int y = h_ - cap - (n - 1 - i) * pitch, wide = ui::text_width(WHEN[i + 1], row_face_);
+      lv_obj_set_size(rule_[i], w, 1);
+      lv_obj_set_pos(rule_[i], x, y - (pitch - cap) / 2);
+      ui::set_text(what_[i], WHAT[i + 1]);
+      ui::set_text(at_[i], WHEN[i + 1]);
+      ui::put(what_[i], x, y, w - wide - ui::mm(2));
+      ui::put(at_[i], x + w - wide, y, wide + 1);
+    }
+  }
+
   const tessera::Plugin *plugin_;
-  int w_ = 0, h_ = 0, row_ = 0, rows_ = 0;
-  bool tall_ = false;
-  Font face_ = Font::BODY;
+  int w_ = 0, h_ = 0;
+  Form form_ = CELL;
+  Font name_ = Font::TITLE, quiet_ = Font::BODY, row_face_ = Font::BODY;
   lv_obj_t *badge_{}, *title_{}, *when_{}, *wait_{}, *rule_[MOST]{}, *what_[MOST]{}, *at_[MOST]{};
 };
 

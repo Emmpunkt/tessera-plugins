@@ -133,7 +133,8 @@ BENCH_ACTIONS = '''    - action: render_settings
               ++n.objects;
               lv_area_t a; lv_obj_get_coords(o, &a);
               const bool label = lv_obj_check_type(o, &lv_label_class);
-              const std::string text = label ? lv_label_get_text(o) : "";
+              std::string text = label ? lv_label_get_text(o) : "";
+              for (char &c : text) if (c == '\\n') c = ' ';  // a break by hand is no character, and a finding is one line
               auto note = [&](const char *what) {{
                 if (n.notes.size() < 160) n.notes += std::string(what) + (text.empty() ? "" : "[" + text.substr(0, 24) + "]") + ";";
               }};

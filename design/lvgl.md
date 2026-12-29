@@ -18,6 +18,7 @@ draw something of your own.
 | Transparent words (`text_opa`) | A role: `theme::MUTED`, which has enough contrast in both looks. Nothing is fainter than that |
 | Icons from two families or in five sizes | `Font::ICON` and `ICON_SMALL`, the screen's own |
 | Everything `LV_ALIGN_CENTER` | The left edge |
+| "16:00" broken over two lines after its colon | LVGL breaks a wrapped text at `: . , ; -` too. A line with a time or a number in it is one line that fits, or broken by you with `\n` |
 | Text cut with dots | Shorter words, a smaller font by `ui::fit`, or `ui::marquee` for a name that is not yours |
 
 ## The margin is sacred

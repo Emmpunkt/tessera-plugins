@@ -84,7 +84,7 @@ ui::put(advice_, 0, -1);                          // or: this part's foot on the
 
 | Role | Font |
 |---|---|
-| Hero, a number | `ui::fit`: `DIGITS_PAGE`, `DIGITS_LARGE`, `DIGITS`, `VALUE`, `HEADLINE` |
+| Hero, a number | `ui::fit`: `DIGITS_PAGE`, `DIGITS_LARGE`, `DIGITS_CARD`, `DIGITS`, `VALUE`, `HEADLINE` |
 | Hero, a word | `VALUE`, `HEADLINE`; `TITLE` on the smallest cell |
 | Name of the tile | `TITLE` in `INK` on a tall tile, `BODY` in `MUTED` on a flat one |
 | Rows, captions on a page | `BODY_LARGE` |

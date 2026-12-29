@@ -40,7 +40,7 @@ Low          High          Opened        at most four facts, on equal columns, o
 
 - A key is at least `ui::mm(9)` high, better 11, with `ui::takes_taps`, and `ui::mm(2)` from the next.
 - **One key is the main one**: a filled block in the hue or `theme::ACCENT`, its words on it. The others are quiet:
-  `theme::ICON_BG` with words in `theme::INK`. Two loud keys are none.
+  `theme::TRACK` with words in `theme::INK`. Two loud keys are none.
 - Its words are what it does: "Start", "Skip this one". Not "OK", not "Submit".
 - Keys stand at the foot, where the thumb is, the main one at the right or alone over the full width.
 - A choice of two to four is one track (a block in `theme::TRACK`, fully round) with the chosen one a block in `theme::CARD` in it;
