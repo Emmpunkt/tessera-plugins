@@ -28,6 +28,9 @@ else was right:
    give it a picture, until it takes the room. Never push the last line to the foot to hide the hole.
 7. Do left edges line up, over the whole tile? Count them: one, two with columns.
 
+   Now the same on the **smallest** screen and in 1x1, 2x1 and 1x2: could the hero be a size larger without touching anything? Then it
+   must be. Nearly every first version fails here.
+
 **The words**
 8. Count the sizes of type (three) and the inks (two and a hue).
 9. Is anything cut with dots, with the longest real name? Shorten the words, take a smaller font, or give it a second line.
@@ -38,6 +41,9 @@ else was right:
 12. Is it the first thing you see after the hero? Does it have at least 40 % of a tall tile?
 13. Is there a line, a box, a legend, a number or a colour on it that carries nothing?
 14. Can you tell this moment from the rest?
+    And could a guest say what the drawing means without you? What goes up is good or more, what is flat is even, what goes down is bad or
+    less. If two different things look the same at this size (a draw and a loss, five equal pills), take a simpler mark: a disc, a ring.
+    Is anything cut off by the edge of the room, or do two words under it touch? Look at the foot of every small picture.
 
 **The set**
 15. Put it beside Tessera's own tiles on the page picture. Which one looks cheaper? Why?

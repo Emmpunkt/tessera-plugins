@@ -24,6 +24,12 @@ Until 16:00     ██████
   the drawing says the rest.
 - No room for a drawing beside the words? Then the hero alone, as large as it goes, is better than both small.
 
+- **Work the hero out last and give it all that is left.** First the quiet words and the drawing get their least room, then
+  `ui::fit(number, all the width beside the drawing, all the height between the words, unit)`. Never choose its font by hand and never
+  hand `fit` a share "to be safe": a hero with empty room over or beside it, more than half its own height, is too small. This is what
+  goes wrong most in a cell, a wide cell and a standing tile.
+- **A score, a time or a range is one number.** "2-1" large says it at once; a 2 in one corner and a 1 in the other is a riddle.
+
 - **A wide cell has two sides.** With words at the left and nothing at the right it is a small tile that was stretched. The
   right side takes the drawing, or the answer to the second question (how long still, set as a number on the right edge), or
   what comes after it. Nothing to put there? Then the hero takes the width: a size larger, over more of it.
