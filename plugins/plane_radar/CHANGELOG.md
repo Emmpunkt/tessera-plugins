@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 - 2026-12-29
+
+- The radar no longer runs out of aircraft halfway the day. The free service it asks, adsb.lol, now allows 500 questions a day for one home, and the radar used them up by asking every 30 seconds, also when nobody looked. It now asks only while it is in view on a screen that is awake: every minute at first, every three minutes once it has been in view for ten minutes. In between, every aircraft moves on along its course as before.
+- Over the whole page the radar comes into view sooner: the rings beyond your range are fine dots now, which take far less drawing than whole circles.
+- An empty radar says why. "Getting aircraft": the first answer is on its way. "No aircraft": nothing flies within your range. "No data for now": the aircraft service does not answer. "No connection": the Tessera app does not answer. All of these but the second read "Looking up" before.
+- Radars with different places or ranges each ask for themselves; with the same place and range, all your screens share one answer.
+
 ## 0.5.0 - 2026-12-29
 
 - The radar takes the page over: as a tile over the whole page its face runs on behind the top bar and the page buttons, to every edge of the glass. Switch it off with Takeover in the tile's settings. Swiping, the page buttons and the top bar work as ever. Needs plugin API 0.38.

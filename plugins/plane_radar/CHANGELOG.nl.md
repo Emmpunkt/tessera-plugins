@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.1 - 2026-12-29
+
+- De radar zit niet meer halverwege de dag zonder vliegtuigen. De gratis dienst erachter, adsb.lol, staat nu 500 vragen per dag per huis toe, en die gingen op doordat de radar elke 30 seconden vroeg, ook als niemand keek. Hij vraagt nu alleen als hij in beeld is op een scherm dat wakker is: eerst elke minuut, en elke drie minuten als hij tien minuten in beeld is. Daartussen vliegt elk toestel verder langs zijn koers, zoals voorheen.
+- Over de hele pagina komt de radar sneller in beeld: de ringen buiten je bereik zijn nu fijne stippen, en die kosten veel minder tekenwerk dan hele cirkels.
+- Een lege radar zegt waarom hij leeg is. "Vliegtuigen ophalen": het eerste antwoord is onderweg. "Geen vliegtuigen": er vliegt niets binnen je bereik. "Nu geen gegevens": de vliegtuigdienst antwoordt niet. "Geen verbinding": de Tessera-app antwoordt niet. Voorheen stond er bij alles behalve het tweede "Zoeken".
+- Radars met een andere plek of een ander bereik vragen elk voor zich; met dezelfde plek en hetzelfde bereik delen al je schermen één antwoord.
+
+## 0.5.0 - 2026-12-29
+
+- De radar neemt de pagina over: als tegel over de hele pagina loopt hij door achter de bovenbalk en de paginaknoppen, tot elke rand van het glas. Uitzetten kan met Takeover in de instellingen van de tegel. Vegen, de paginaknoppen en de bovenbalk werken zoals altijd. Vraagt plugin-API 0.38.
+
 ## 0.4.0 - 2026-11-15
 
 - De radar kan de hele tegel zijn, en is dat eerst: het vlak loopt tot elke rand, donker in beide standen, en wat boven je vliegt ligt op een kaartje onderaan, zoals bij een kaart (waar het heen gaat, de vlucht, hoe ver en hoe hoog), waar de tegel groot genoeg is. Een tik op een toestel of op het kaartje opent het, elders de kaart met de hele lucht. De radar met details, zoals eerst, is de andere keuze van de nieuwe instelling Weergave. Vraagt plugin-API 0.28. De foto komt nu echt: het adres kwam afgekapt op 48 tekens bij het scherm, waardoor planespotters "niet gevonden" antwoordde.

@@ -15,98 +15,37 @@ namespace ui = tessera::ui;
 // The sky: the aircraft of the tile's data, where they are now, and how to say their numbers
 // ---------------------------------------------------------------------------------------------------------------------
 
-constexpr int MOST = 16;                 // the fetch's `limit`
 constexpr int RINGS = 10;                // the range is the third; a face larger than its circle draws on beyond it
 constexpr uint32_t AIRPLANE = 0xF001D;   // mdi:airplane, drawn pointing north-east
-constexpr float PI = 3.14159265f;
-
-struct Plane {
-  char hex[8] = "", flight[10] = "", reg[10] = "", type[6] = "";
-  float lat = 0, lon = 0, gs = 0, track = 0, rate = 0;
-  int alt = 0;          // feet
-  bool ground = false, moving = false;
-  // Where it is now, from the place: east and north in nautical miles, its distance and bearing.
-  float east = 0, north = 0, dist = 0, bearing = 0;
-};
 
 static void copy_trim(char *out, size_t size, const char *in) {
   snprintf(out, size, "%s", in ? in : "");
   for (size_t n = strlen(out); n && out[n - 1] == ' '; --n) out[n - 1] = 0;
 }
 
-struct Sky {
-  Plane p[MOST];
-  int n = 0;
-  float lat0 = 0, lon0 = 0;
-  bool placed = false;      // the place has a position
-  bool waiting = true;      // no answer yet
-  bool stale = false;
-  uint32_t at = 0;          // when the positions were heard, on the screen's clock
-
-  void read(JsonObjectConst data) {
-    JsonObjectConst place = data["entities"]["place"]["attributes"];
-    placed = place["latitude"].is<float>() && place["longitude"].is<float>();
-    if (placed) lat0 = place["latitude"].as<float>(), lon0 = place["longitude"].as<float>();
-    const char *wait = data["wait"] | "";
-    stale = data["stale"] | false;
-    JsonArrayConst items = data["items"];
-    waiting = *wait && items.isNull();
-    if (items.isNull()) return;
-    n = 0;
-    for (JsonObjectConst it : items) {
-      if (n >= MOST) break;
-      Plane &q = p[n];
-      q = Plane();
-      copy_trim(q.hex, sizeof(q.hex), it["hex"] | "");
-      copy_trim(q.flight, sizeof(q.flight), it["flight"] | "");
-      copy_trim(q.reg, sizeof(q.reg), it["reg"] | "");
-      copy_trim(q.type, sizeof(q.type), it["type"] | "");
-      if (!it["lat"].is<float>() || !it["lon"].is<float>() || !*q.hex) continue;
-      q.lat = it["lat"].as<float>(), q.lon = it["lon"].as<float>();
-      q.gs = it["gs"] | 0.0f, q.track = it["track"] | 0.0f, q.rate = it["rate"] | 0.0f;
-      const char *alt = it["alt"] | "";
-      // What stands on the ground (an aircraft at its gate, a car of the airport) is no part of the sky.
-      if (!strcmp(alt, "ground") || !*alt) continue;
-      q.ground = false;
-      q.alt = q.ground ? 0 : atoi(alt);
-      q.moving = !q.ground && q.gs > 30;
-      ++n;
-    }
-    at = tessera::epoch();
+void Sky::read(JsonArrayConst items) {
+  n = 0;
+  for (JsonObjectConst it : items) {
+    if (n >= MOST) break;
+    Plane &q = p[n];
+    q = Plane();
+    copy_trim(q.hex, sizeof(q.hex), it["hex"] | "");
+    copy_trim(q.flight, sizeof(q.flight), it["flight"] | "");
+    copy_trim(q.reg, sizeof(q.reg), it["reg"] | "");
+    copy_trim(q.type, sizeof(q.type), it["type"] | "");
+    if (!it["lat"].is<float>() || !it["lon"].is<float>() || !*q.hex) continue;
+    q.lat = it["lat"].as<float>(), q.lon = it["lon"].as<float>();
+    q.gs = it["gs"] | 0.0f, q.track = it["track"] | 0.0f, q.rate = it["rate"] | 0.0f;
+    const char *alt = it["alt"] | "";
+    // What stands on the ground (an aircraft at its gate, a car of the airport) is no part of the sky.
+    if (!strcmp(alt, "ground") || !*alt) continue;
+    q.ground = false;
+    q.alt = q.ground ? 0 : atoi(alt);
+    q.moving = !q.ground && q.gs > 30;
+    ++n;
   }
-
-  // Every aircraft moved along its course for the seconds since it was heard (at most a minute), and where it then is.
-  void now(uint32_t epoch) {
-    const float dt = at && epoch > at ? std::min<float>(60, epoch - at) : 0;
-    const float k = std::cos(lat0 * PI / 180);
-    for (int i = 0; i < n; ++i) {
-      Plane &q = p[i];
-      float lat = q.lat, lon = q.lon;
-      if (q.moving && dt > 0) {
-        const float miles = q.gs * dt / 3600, rad = q.track * PI / 180;
-        lat += miles * std::cos(rad) / 60;
-        lon += miles * std::sin(rad) / (60 * std::max(0.1f, k));
-      }
-      q.east = (lon - lon0) * 60 * k;
-      q.north = (lat - lat0) * 60;
-      q.dist = std::sqrt(q.east * q.east + q.north * q.north);
-      q.bearing = std::fmod(std::atan2(q.east, q.north) * 180 / PI + 360, 360);
-    }
-  }
-
-  // The aircraft a part shows when nobody chose one: the nearest in the air, else the nearest; -1 for none.
-  int nearest() const {
-    int best = -1;
-    for (int i = 0; i < n; ++i)
-      if (best < 0 || (p[i].ground == p[best].ground ? p[i].dist < p[best].dist : !p[i].ground)) best = i;
-    return best;
-  }
-  int find(const char *hex) const {
-    for (int i = 0; i < n; ++i)
-      if (!strcmp(p[i].hex, hex)) return i;
-    return -1;
-  }
-};
+  at = tessera::epoch();
+}
 
 // The numbers in the tile's units: metric (km, m, km/h, m/s) or aviation (nm, ft, kt, ft/min).
 struct Units {
@@ -172,6 +111,37 @@ static std::string worded(const std::string &value, const char *unit) {
 
 // The radar's face: a dark disc (the instrument roles, dark in both looks) with two rings, a cross, north, the place in
 // its middle, and an airplane for every aircraft turned along its course. The one it is about glows, with its name.
+// A ring beyond the range, as small dots. LVGL works through every pixel within a circle's box to draw its line, and
+// these are as large as the glass: four of them as borders were five times the work of all the rest of the page, and
+// the page came late. Only the dots on the part being drawn are drawn. Their colour is the object's border's.
+constexpr int DOTS_APART = 9;
+
+static void draw_dots(lv_event_t *event) {
+  auto *ring = lv_event_get_target_obj(event);
+  lv_layer_t *layer = lv_event_get_layer(event);
+  lv_area_t box;
+  lv_obj_get_coords(ring, &box);
+  const lv_area_t clip = layer->_clip_area;
+  lv_draw_fill_dsc_t dot;
+  lv_draw_fill_dsc_init(&dot);
+  dot.color = lv_obj_get_style_border_color(ring, LV_PART_MAIN);
+  dot.opa = lv_obj_get_style_border_opa(ring, LV_PART_MAIN);
+  const int side = std::max(2, ui::px(1));
+  const float r = (lv_area_get_width(&box) - side) / 2.0f, cx = box.x1 + r, cy = box.y1 + r;
+  // A dot on each line of the cross: their number is a multiple of four.
+  const int n = std::max(2, static_cast<int>(2 * PI * r / ui::px(DOTS_APART)) / 4) * 4;
+  const float c = std::cos(2 * PI / n), s = std::sin(2 * PI / n);
+  for (float x = r, y = 0, k = 0; k < n; ++k) {
+    lv_area_t at;
+    at.x1 = lroundf(cx + x), at.y1 = lroundf(cy + y);
+    at.x2 = at.x1 + side - 1, at.y2 = at.y1 + side - 1;
+    if (at.x2 >= clip.x1 && at.x1 <= clip.x2 && at.y2 >= clip.y1 && at.y1 <= clip.y2) lv_draw_fill(layer, &dot, &at);
+    const float next = x * c - y * s;
+    y = x * s + y * c;
+    x = next;
+  }
+}
+
 struct Scope {
   lv_obj_t *disc{}, *ring[RINGS]{}, *cross[2]{}, *north{}, *home{}, *range{}, *plane[MOST]{}, *dot[MOST]{}, *tag{};
   int size = 0, glyph = 0, pip = 0;
@@ -201,7 +171,7 @@ struct Scope {
     for (lv_obj_t *part : {cross[0], cross[1], ring[0], ring[1]}) if (over) lv_obj_set_parent(part, ground);
     box(cross[0], 0, gy, gw, line);
     box(cross[1], gx, 0, line, gh);
-    // Rings a third of the range apart: the third is the range, and those beyond it fade out over the scenery.
+    // Rings a third of the range apart: the third is the range, and those beyond it are dots that fade out over the scenery.
     const float far = 2 * hypotf(std::max(gx, gw - gx), std::max(gy, gh - gy));
     for (int i = 0; i < (over ? RINGS : 3); ++i) {
       const int r = d * (i + 1) / 3 - (i == 2 ? 2 * line : 0);
@@ -209,8 +179,12 @@ struct Scope {
       if (!ring[i]) {
         ring[i] = ui::block(ground, theme::INSTRUMENT);
         lv_obj_set_style_bg_opa(ring[i], LV_OPA_TRANSP, 0);
-        lv_obj_set_style_border_width(ring[i], line, 0);
-        lv_obj_set_style_radius(ring[i], LV_RADIUS_CIRCLE, 0);
+        if (i > 2) {
+          lv_obj_add_event_cb(ring[i], draw_dots, LV_EVENT_DRAW_MAIN, nullptr);
+        } else {
+          lv_obj_set_style_border_width(ring[i], line, 0);
+          lv_obj_set_style_radius(ring[i], LV_RADIUS_CIRCLE, 0);
+        }
       }
       if (i > 2) lv_obj_set_style_border_opa(ring[i], std::max(60, 255 - 45 * (i - 2)), 0);
       box(ring[i], gx - r / 2, gy - r / 2, r, r);
@@ -355,10 +329,22 @@ struct Scope {
     show(tag, tag_x >= 0);
     if (tag_x < 0) return;
     const std::string name = label.empty() ? std::string(name_of(sky.p[chosen])) : label;
+    ui::set_color(tag, theme::INSTRUMENT_GLOW);
     ui::set_text(tag, name);
     const int tw = ui::text_width(name, Font::BODY) + 2, gap = glyph / 2 + ui::px(4);
     const int x = tag_x + gap + tw <= w - ui::px(4) ? tag_x + gap : tag_x - gap - tw;
     box(tag, std::max(0, x), std::clamp(tag_y - lh(Font::BODY) / 2, 0, h - lh(Font::BODY)), tw, lh(Font::BODY));
+    lv_obj_move_foreground(tag);
+  }
+
+  // A radar without words of its own that names no aircraft: why, under the place, where it fits. After paint().
+  void say(const std::string &why) {
+    const int tw = ui::text_width(why, Font::BODY) + 2, y = cy + ui::px(10);
+    if (!tag || tw > w - 2 * ui::px(4) || y + lh(Font::BODY) > h) return;
+    ui::set_color(tag, theme::INSTRUMENT_MUTED);
+    ui::set_text(tag, why);
+    box(tag, cx - tw / 2, y, tw, lh(Font::BODY));
+    show(tag, true);
     lv_obj_move_foreground(tag);
   }
 
@@ -504,7 +490,7 @@ struct About {
   void paint(const tessera::Plugin *plugin, const Sky &sky, int chosen, const Units &units, int range_nm, const Details *d,
              int nearest = -1) {
     const bool any = chosen >= 0;
-    const bool quiet = !any && nearest >= 0 && sky.placed && !sky.waiting;
+    const bool quiet = !any && nearest >= 0 && sky.known();
     const bool pictured = any && d && *d->photo;
     if (photo) {
       ui::set_picture(photo, pictured ? d->photo : "");
@@ -517,15 +503,16 @@ struct About {
       int within = 0;   // what the radar shows: the aircraft within its range of the place
       for (int i = 0; i < sky.n; ++i)
         if (sky.p[i].dist <= range_nm * 1.02f) ++within;
-      ui::set_text(count, sky.placed && !sky.waiting && (any || quiet) ? tessera::format(plugin->text("nearby"), within) : "");
+      ui::set_text(count, sky.known() && (any || quiet) ? tessera::format(plugin->text("nearby"), within) : "");
     }
     if (!any) {
-      const char *said = plugin->text(!sky.placed ? "no_place" : sky.waiting ? "waiting" : quiet ? "none_over" : "clear");
+      const char *said = plugin->text(sky.why() ? sky.why() : quiet ? "none_over" : "clear");
       ui::set_font(head, head_face == Font::HEADLINE && ui::text_width(said, head_face) > w ? Font::TITLE : head_face);
       ui::set_text(head, said);
       ui::set_text(sub, quiet ? tessera::fill(plugin->text("nearest_at"), "distance",
                                               worded(units.distance(sky.p[nearest].dist), units.distance_unit()).c_str())
-                        : sky.placed && !sky.waiting ? tessera::fill(plugin->text("clear_hint"), "range", units.range(range_nm)) : "");
+                        : sky.why() ? plugin->text(sky.why_hint())
+                                    : tessera::fill(plugin->text("clear_hint"), "range", units.range(range_nm)));
       for (int i = 0; i < 3; ++i) {
         if (stat[i]) ui::set_text(stat[i], "");
         if (caption[i]) ui::set_text(caption[i], "");
@@ -645,11 +632,12 @@ struct Sheet {
       if (idle) ui::rotate(icon, 0);
     }
     if (chosen < 0) {
-      const bool quiet = nearest >= 0 && sky.placed && !sky.waiting;
-      say(plugin->text(!sky.placed ? "no_place" : sky.waiting ? "waiting" : quiet ? "none_over" : "clear"));
+      const bool quiet = nearest >= 0 && sky.known();
+      say(plugin->text(sky.why() ? sky.why() : quiet ? "none_over" : "clear"));
       const std::string far = quiet ? worded(units.distance(sky.p[nearest].dist), units.distance_unit()) : "";
       std::string line = quiet ? tessera::fill(plugin->text("nearest_at"), "distance", far.c_str())
-                       : sky.placed && !sky.waiting ? tessera::fill(plugin->text("clear_hint"), "range", units.range(range_nm)) : "";
+                       : sky.why() ? plugin->text(sky.why_hint())
+                                   : tessera::fill(plugin->text("clear_hint"), "range", units.range(range_nm));
       if (quiet && ui::text_width(line, Font::BODY) > text_w) line = far;   // a narrow card: how far, alone
       ui::set_text(sub, line);
       return;
@@ -886,9 +874,10 @@ class RadarTile : public tessera::Tile {
     about_.paint_colours();
   }
 
-  void on_state(JsonObjectConst data) override { sky_.read(data); }
+  void on_state(JsonObjectConst data) override { sky_.place(data); }
 
   void on_tick(uint32_t epoch) override {
+    plugin_->hear(sky_, range_, epoch);
     sky_.now(epoch);
     const int nearest = sky_.nearest();
     // What flies over: the nearest within the tile's reach of the place. The one shown keeps its place a little
@@ -904,6 +893,7 @@ class RadarTile : public tessera::Tile {
     const int named = overhead_ ? chosen : nearest;
     const Details *d = named >= 0 ? plugin_->details(sky_.p[named].hex, sky_.p[named].flight, overhead_) : nullptr;
     scope_.paint(sky_, range_, named, units_, toward(plugin_, d, scope_.size / 2));
+    if (named < 0 && nearest < 0 && (full_ ? !sheet_.panel : !overhead_)) scope_.say(plugin_->text(sky_.why() ? sky_.why() : "clear"));
     if (full_) {
       sheet_.paint(plugin_, sky_, overhead_ ? chosen : -1, nearest, units_, range_, d);
       return;
@@ -1005,9 +995,10 @@ class SkyCard : public tessera::Card {
     paint_colours();
   }
 
-  void on_state(JsonObjectConst data) override { sky_.read(data); }
+  void on_state(JsonObjectConst data) override { sky_.place(data); }
 
   void on_tick(uint32_t epoch) override {
+    plugin_->hear(sky_, range_, epoch);
     sky_.now(epoch);
     // The list nearest first: the data comes so, but aircraft move.
     int order[MOST];
@@ -1036,7 +1027,7 @@ class SkyCard : public tessera::Card {
       ui::set_color(r.icon, index_[i] == chosen ? theme::ACCENT : theme::MUTED);
     }
     ui::set_text(hint_, sky_.n ? plugin_->text("tap_plane")
-                               : (sky_.waiting ? plugin_->text("waiting")
+                               : (sky_.why() ? plugin_->text(sky_.why())
                                                : tessera::fill(plugin_->text("clear_hint"), "range", units_.range(range_))));
   }
 
@@ -1089,6 +1080,71 @@ void PlaneRadar::setup() {
   add_card("sky", [this]() { return new SkyCard(this); }, true);
 }
 
+// Asks for the aircraft around a radar's place when its turn has come, and gives it the last answer. Called from a
+// part's on_tick, so only for one on the glass; a dark glass asks nothing (on_standby).
+void PlaneRadar::hear(Sky &sky, int range, uint32_t epoch) {
+  if (!sky.placed) return;
+  const uint32_t now = epoch ? epoch : millis() / 1000;
+  // It came into view, now or after another page: every minute again.
+  if (!since_ || now > seen_ + TURN + 5) since_ = now;
+  seen_ = now;
+  const uint32_t every = now - since_ < FRESH ? TURN : SLOW_TURN;
+  const uint32_t turn = now / every * every + 1;   // never 0
+  // Its place is looked at again only when it asks: one that moves all day is no more questions than one that stays.
+  if (!dark_ && turn > sky.turn) {
+    sky.turn = turn;
+    char lat[12], lon[12];
+    snprintf(lat, sizeof(lat), "%.2f", sky.lat0);
+    snprintf(lon, sizeof(lon), "%.2f", sky.lon0);
+    snprintf(sky.key, sizeof(sky.key), "%s %s %d", lat, lon, range);
+    Feed *f = feed(sky.key);
+    if (!f) {   // in the place of the one asked longest ago
+      if (feeds_.size() < FEEDS) feeds_.resize(FEEDS);
+      f = &feeds_[0];
+      for (auto &o : feeds_)
+        if (o.turn < f->turn) f = &o;
+      *f = Feed();
+      snprintf(f->key, sizeof(f->key), "%s", sky.key);
+    }
+    if (f->turn < turn) {
+      JsonDocument request;
+      request["ask"] = "fetch:sky";
+      request["data"]["lat"] = lat;
+      request["data"]["lon"] = lon;
+      request["data"]["range"] = range;
+      f->asked = tessera::send(this, request.as<JsonObjectConst>());
+      if (f->asked) f->turn = turn;
+      else sky.turn = 0;   // the app is not there: the next second again
+    }
+  }
+  const Feed *f = feed(sky.key);
+  if (!f) return;
+  if (f->count != sky.heard) {
+    sky.heard = f->count;
+    sky.n = f->sky.n, sky.at = f->sky.at;
+    std::copy(f->sky.p, f->sky.p + f->sky.n, sky.p);
+  }
+  const bool old = !sky.at || (now > sky.at && now - sky.at > OLD);
+  if (old) sky.n = 0;
+  sky.failed = old && f->failed;
+  sky.waiting = old && !f->failed;
+  // Counted while in view: a radar that comes back gives the app its time again.
+  if (!sky.waiting) sky.since = 0;
+  else if (!sky.since || sky.since < since_) sky.since = now;
+  sky.unheard = sky.waiting && now - sky.since > PATIENCE;
+}
+
+PlaneRadar::Feed *PlaneRadar::feed(const char *key) {
+  for (auto &f : feeds_)
+    if (*f.key && !strcmp(f.key, key)) return &f;
+  return nullptr;
+}
+
+void PlaneRadar::on_standby(bool dark) {
+  dark_ = dark;
+  since_ = 0;   // someone is there again: every minute
+}
+
 const Details *PlaneRadar::details(const char *hex, const char *callsign, bool full) {
   if (!hex || !*hex) return nullptr;
   if (kept_.size() < KEPT) kept_.resize(KEPT);
@@ -1123,6 +1179,19 @@ void PlaneRadar::on_message(JsonObjectConst message) {
   if (!re) return;
   const bool ok = message["ok"] | false;
   JsonObjectConst r = message["result"];
+  for (auto &f : feeds_) {
+    if (f.asked != re) continue;
+    f.asked = 0;
+    // The app keeps the last answer when the service fails, and says so: those aircraft are of before.
+    f.failed = !ok || (r["stale"] | false);
+    if (!f.failed) {
+      f.sky.read(r["items"]);
+      if (!f.sky.at) f.sky.at = millis() / 1000;   // no clock yet: hear counts the same way
+      ++f.count;
+    }
+    tessera::refresh();
+    return;
+  }
   for (auto &d : kept_) {
     for (int k = 0; k < 3; ++k) {
       if (d.asked[k] != re) continue;
