@@ -39,6 +39,11 @@ tiles:
     icon: thermometer
     sizes: { min: 1x2, max: 4x4, full: true }
     memory: 1200
+  - id: sky
+    name: sky
+    icon: weather-night
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1200
 
 cards:
   - { id: window, name: window }

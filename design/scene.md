@@ -54,6 +54,9 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 
 ## How it is made
 
+Copy [recipes/components/recipes/pen.h](recipes/components/recipes/pen.h) into your plugin: `Drawing` (discs, strokes, arcs), `Mask` (soft shades,
+pixel by pixel) and `BigWord` (a word larger than the largest font). `sky.cpp` beside it uses all three, at every size.
+
 One object paints everything, so it costs the screen no more than a label: a room with a handler of `LV_EVENT_DRAW_MAIN`, and in it
 discs, strokes and arcs in whole pixels. What has soft shades (a moon, a cloud, water) is worked out pixel by pixel **once**, in
 `create()`, as how much of one colour each pixel takes; then a change between light and dark is only another colour. Never work a

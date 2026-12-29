@@ -1,6 +1,20 @@
 {
-  "_meta": { "name": "English" },
-  "screen": {},
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "by_hour": "How clear each hour is",
+    "clear": "Clear",
+    "from": "From 21:00",
+    "full_moon": "Next full moon",
+    "moonrise": "Moonrise",
+    "orion": "Orion",
+    "phase": "Waning gibbous",
+    "rises": "Rises at 22:40",
+    "south": "Due south at 23:30",
+    "tonight": "Tonight",
+    "until": "From 21:00 until sunrise"
+  },
   "app": {
     "name": "Design recipes",
     "summary": "The tiles of the design guide, to look at and to copy from.",
@@ -9,6 +23,7 @@
     "hours": "Amounts per hour",
     "gauge": "A reading on a scale",
     "next": "What comes next",
-    "week": "A week of ranges"
+    "week": "A week of ranges",
+    "sky": "The thing itself"
   }
 }

@@ -9,6 +9,7 @@ void Recipes::setup() {
   add_tile("next", [this]() { return next(this); });
   add_card("window", [this]() { return window(this); });
   add_tile("week", [this]() { return week(this); });
+  add_tile("sky", [this]() { return sky(this); });
 }
 
 }  // namespace esphome::recipes

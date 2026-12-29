@@ -1,0 +1,363 @@
+#pragma once
+// For a tile that is the thing itself (design/scene.md). Copy this file whole into your plugin and change its namespace.
+//   Drawing   one object that paints itself: discs, strokes, arcs
+//   Mask      a picture worked out once, pixel by pixel, in one colour: a moon, a cloud, water
+//   BigWord   a word larger than the largest font, in one colour or running from one to another
+// sky.cpp shows all three.
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <string>
+#include "esphome/components/smart_display/plugin_api.h"
+#include "lvgl_private.h"  // lv_image_cache_drop, which LVGL keeps out of lvgl.h
+
+namespace esphome::recipes {
+
+using tessera::Font;
+using tessera::Hue;
+namespace ui = tessera::ui;
+
+// How a tile lies in its room; each is a layout of its own.
+enum class Shape : uint8_t { CELL, WIDE, BLOCK, STANDING, PAGE };
+inline Shape shape_of(int w, int h, bool full) {
+  if (full || (h >= ui::mm(48) && w >= ui::mm(50))) return Shape::PAGE;
+  if (h < ui::mm(26) && w * 10 >= h * 39) return Shape::WIDE;
+  if (h < ui::mm(26) && w * 10 >= h * 19) return Shape::CELL;
+  return h * 100 > w * 112 ? Shape::STANDING : Shape::BLOCK;
+}
+// The three lines of a flat tile: the name at the top, the last line on the foot, the hero over it.
+inline bool roomy(int h) { return h >= ui::mm(10); }
+inline int under_hero(int h) { return roomy(h) ? ui::cap_height(Font::BODY) + ui::mm(1) + ui::px(4) : 0; }
+
+struct Pen {
+  lv_layer_t *layer;
+  int ox, oy;  // the drawing's corner on the glass
+  void rect(float x, float y, float w, float h, int radius, lv_color_t c, lv_opa_t opa = LV_OPA_COVER) const {
+    lv_draw_rect_dsc_t d;
+    lv_draw_rect_dsc_init(&d);
+    d.radius = radius;
+    d.bg_color = c;
+    d.bg_opa = opa;
+    lv_area_t a;
+    a.x1 = ox + lroundf(x);
+    a.y1 = oy + lroundf(y);
+    a.x2 = std::max<int32_t>(a.x1, ox + lroundf(x + w) - 1);
+    a.y2 = std::max<int32_t>(a.y1, oy + lroundf(y + h) - 1);
+    lv_draw_rect(layer, &d, &a);
+  }
+  // A disc `size` pixels across: whole pixels, so every star of a size is the same star.
+  void disc(float cx, float cy, int size, lv_color_t c, lv_opa_t opa = LV_OPA_COVER) const {
+    const float x = std::round(cx - size / 2.0f), y = std::round(cy - size / 2.0f);
+    rect(x, y, size, size, size > 2 ? LV_RADIUS_CIRCLE : 0, c, opa);
+  }
+  // From `from` clockwise to `to`, in degrees from the right; `r` is its outer edge.
+  void arc(int cx, int cy, int r, int width, float from, float to, lv_color_t c) const {
+    if (to - from < 0.4f) return;
+    lv_draw_arc_dsc_t d;
+    lv_draw_arc_dsc_init(&d);
+    d.center = {ox + cx, oy + cy};
+    d.radius = r;
+    d.width = width;
+    const auto wrap = [](float a) { return std::fmod(a + 720.0f, 360.0f); };
+    d.start_angle = wrap(from);
+    d.end_angle = wrap(to);
+    d.color = c;
+    lv_draw_arc(layer, &d);
+  }
+  void line(float x1, float y1, float x2, float y2, int width, lv_color_t c) const {
+    lv_draw_line_dsc_t d;
+    lv_draw_line_dsc_init(&d);
+    d.p1.x = ox + x1, d.p1.y = oy + y1, d.p2.x = ox + x2, d.p2.y = oy + y2;
+    d.color = c;
+    d.width = width;
+    d.round_start = d.round_end = 1;
+    lv_draw_line(layer, &d);
+  }
+};
+
+// One object that paints itself: a tile's drawing costs one object, whatever is in it.
+class Drawing {
+ public:
+  virtual ~Drawing() = default;
+  void make(lv_obj_t *parent) {
+    obj_ = lv_obj_create(parent);
+    lv_obj_remove_style_all(obj_);
+    lv_obj_remove_flag(obj_, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_remove_flag(obj_, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_event_cb(obj_, [](lv_event_t *e) {
+      auto *o = static_cast<lv_obj_t *>(lv_event_get_current_target(e));
+      theme::LookOf look(o);
+      lv_area_t a;
+      lv_obj_get_coords(o, &a);
+      static_cast<Drawing *>(lv_event_get_user_data(e))->paint({lv_event_get_layer(e), int(a.x1), int(a.y1)});
+    }, LV_EVENT_DRAW_MAIN, this);
+  }
+  void place(int x, int y, int w, int h) {
+    lv_obj_set_pos(obj_, x, y);
+    lv_obj_set_size(obj_, w, h);
+  }
+  void again() { if (obj_) lv_obj_invalidate(obj_); }
+  void show(bool there) { ui::show(obj_, there); }
+
+ protected:
+  virtual void paint(const Pen &pen) = 0;
+  lv_obj_t *obj_{};
+};
+
+// A picture in one colour, worked out once: how much of the colour each pixel takes. It lies on any card, and a new look
+// only gives it another colour. In PSRAM; a board without it keeps to pictures of 16 KB.
+class Mask {
+ public:
+  Mask() = default;
+  Mask(const Mask &) = delete;
+  Mask &operator=(const Mask &) = delete;
+  ~Mask() { drop(); }
+  static int most() { return ui::pictures() ? 4 * 1024 * 1024 : 16 * 1024; }
+  int width() const { return w_; }
+  int height() const { return h_; }
+  uint8_t *open(int w, int h) {
+    drop();
+    if (w < 1 || h < 1 || w * h > most()) return nullptr;
+    pixels_ = static_cast<uint8_t *>(roomy::allocate(size_t(w) * h));
+    if (pixels_) w_ = w, h_ = h;
+    return pixels_;
+  }
+  // shade(x, y) of the middle of each pixel, 0 to 1.
+  template <class Shade> void fill(int w, int h, Shade shade) {
+    uint8_t *p = open(w, h);
+    if (!p) return;
+    for (int y = 0; y < h; ++y)
+      for (int x = 0; x < w; ++x) *p++ = uint8_t(std::clamp(shade(x + 0.5f, y + 0.5f), 0.0f, 1.0f) * 255 + 0.5f);
+  }
+  // In one colour, or running from one at the top to another at the foot.
+  void draw(const Pen &pen, int x, int y, lv_color_t top, lv_color_t foot) {
+    if (!pixels_) return;
+    const int bands = lv_color_eq(top, foot) ? 1 : std::min(h_, BANDS);
+    for (int i = 0; i < bands; ++i) {
+      const int from = h_ * i / bands, to = h_ * (i + 1) / bands;
+      lv_image_dsc_t &m = band_[i];
+      m = {};
+      m.header.magic = LV_IMAGE_HEADER_MAGIC;
+      m.header.cf = LV_COLOR_FORMAT_A8;
+      m.header.w = m.header.stride = w_;
+      m.header.h = to - from;
+      m.data = pixels_ + size_t(w_) * from;
+      m.data_size = uint32_t(w_) * (to - from);
+      lv_draw_image_dsc_t d;
+      lv_draw_image_dsc_init(&d);
+      d.src = &m;
+      d.recolor = bands > 1 ? lv_color_mix(foot, top, 255 * i / (bands - 1)) : top;
+      d.recolor_opa = LV_OPA_COVER;
+      const lv_area_t a = {pen.ox + x, pen.oy + y + from, pen.ox + x + w_ - 1, pen.oy + y + to - 1};
+      lv_draw_image(pen.layer, &d, &a);
+    }
+  }
+  void draw(const Pen &pen, int x, int y, lv_color_t c) { draw(pen, x, y, c, c); }
+
+ private:
+  static constexpr int BANDS = 24;
+  void drop() {
+    if (!pixels_) return;
+    for (auto &b : band_) lv_image_cache_drop(&b);
+    roomy::release(pixels_);
+    pixels_ = nullptr;
+    w_ = h_ = 0;
+  }
+  uint8_t *pixels_ = nullptr;
+  int w_ = 0, h_ = 0;
+  lv_image_dsc_t band_[BANDS]{};
+};
+
+// A word as large as its room. The screen's largest letters are Font::VALUE, a few millimetres high; on a page a word that
+// is the hero wants several times that. So its letters are VALUE's own, enlarged by the distance to their edge, which
+// gives smooth, slightly round shapes. Up to VALUE's own size it is an ordinary label.
+class BigWord : public Drawing {
+ public:
+  // `drawn`: the role its large letters take where the card's own words change by themselves (an instrument's face), since
+  // ui::color gives a role as it is named.
+  void make(lv_obj_t *parent, theme::Role role = theme::INK, theme::Role drawn = theme::ROLE_COUNT) {
+    parent_ = parent;
+    role_ = role;
+    drawn_ = drawn == theme::ROLE_COUNT ? role : drawn;
+    Drawing::make(parent);
+  }
+  // Colours from the top of the word to its foot, instead of the role.
+  void tint(Hue top, Hue foot) { tinted_ = true, top_ = top, foot_ = foot; }
+  // As large as it goes in this room, one line under the other; what is seen of it is width() by height().
+  void fit(const char *const *lines, int n, int w, int h) {
+    n_ = std::min(n, MOST);
+    for (int i = 0; i < n_; ++i) lines_[i] = lines[i];
+    measure();
+    float scale = std::min(w / (x2_ - x1_), h / (y2_ - y1_));
+    const float limit = std::sqrt(float(Mask::most()) / ((x2_ - x1_) * (y2_ - y1_)));
+    scale = std::min(scale, limit * 0.98f);
+    if (n_ == 1 && scale < 1.12f) return plain(w, h);
+    if (label_) ui::show(label_, false);
+    show(true);
+    w_ = std::max(1, int((x2_ - x1_) * scale));
+    h_ = std::max(1, int((y2_ - y1_) * scale));
+    enlarge(scale);
+    again();
+  }
+  void fit(const char *line, int w, int h) { fit(&line, 1, w, h); }
+  // How much larger than VALUE a word of these lines gets in this room, to choose between one line and two.
+  static float scale_of(const char *const *lines, int n, int w, int h) {
+    BigWord probe;
+    probe.n_ = std::min(n, MOST);
+    for (int i = 0; i < probe.n_; ++i) probe.lines_[i] = lines[i];
+    probe.measure();
+    return std::min(w / (probe.x2_ - probe.x1_), h / (probe.y2_ - probe.y1_));
+  }
+  int width() const { return w_; }
+  int height() const { return h_; }
+  // Its top left corner, by what is seen of it. Returns its foot.
+  int put(int x, int y) {
+    if (is_label_) return ui::put(label_, x, y, w_ + 1);
+    place(x, y, w_, h_);
+    return y + h_;
+  }
+
+ protected:
+  void paint(const Pen &pen) override {
+    if (is_label_) return;
+    if (tinted_) mask_.draw(pen, 0, 0, ui::hue(top_), ui::hue(foot_));
+    else mask_.draw(pen, 0, 0, ui::color(drawn_));
+  }
+
+ private:
+  static constexpr int MOST = 3, AIR = 3;
+  void plain(int w, int h) {
+    is_label_ = true;
+    show(false);
+    if (!label_) label_ = ui::label(parent_, Font::VALUE, role_);
+    ui::show(label_, true);
+    Font face = Font::BODY;
+    for (Font f : {Font::VALUE, Font::HEADLINE, Font::BODY_LARGE, Font::TITLE, Font::BODY})
+      if (ui::text_width(lines_[0], f) <= w && ui::cap_height(f) <= h) { face = f; break; }
+    ui::set_font(label_, face);
+    if (tinted_) ui::set_color(label_, foot_);
+    ui::set_text(label_, lines_[0]);
+    w_ = std::min(w, ui::text_width(lines_[0], face));
+    h_ = ui::cap_height(face);
+  }
+  // Every letter of the word with the place of its own pixels, in VALUE's size; the first baseline is y = 0.
+  template <class Each> void letters(Each each) const {
+    const lv_font_t *face = ui::font(Font::VALUE);
+    const int pitch = lv_font_get_line_height(face) * 84 / 100;
+    for (int i = 0; i < n_; ++i) {
+      int x = 0;
+      for (const char *c = lines_[i]; *c; ++c) {
+        lv_font_glyph_dsc_t g{};
+        if (!lv_font_get_glyph_dsc(face, &g, uint8_t(*c), uint8_t(c[1]))) continue;
+        if (c == lines_[i]) x = -g.ofs_x;  // a line starts at its first letter's ink
+        each(g, x + g.ofs_x, i * pitch - g.ofs_y - g.box_h);
+        x += g.adv_w;
+      }
+    }
+  }
+  void measure() {
+    is_label_ = false;
+    x1_ = y1_ = 1e6f, x2_ = y2_ = -1e6f;
+    letters([this](const lv_font_glyph_dsc_t &g, int x, int y) {
+      if (!g.box_w || !g.box_h) return;
+      x1_ = std::min<float>(x1_, x), y1_ = std::min<float>(y1_, y);
+      x2_ = std::max<float>(x2_, x + g.box_w), y2_ = std::max<float>(y2_, y + g.box_h);
+    });
+    if (x2_ <= x1_ || y2_ <= y1_) x1_ = y1_ = 0, x2_ = y2_ = 1;
+  }
+  void enlarge(float scale) {
+    const int sw = int(x2_ - x1_) + 2 * AIR, sh = int(y2_ - y1_) + 2 * AIR;
+    tessera::List<uint8_t> small(size_t(sw) * sh, 0);
+    letters([&](lv_font_glyph_dsc_t &g, int x, int y) {
+      if (!g.box_w || !g.box_h) return;
+      lv_draw_buf_t *buf = lv_draw_buf_create(g.box_w, g.box_h, LV_COLOR_FORMAT_A8, LV_STRIDE_AUTO);
+      if (!buf) return;
+      if (lv_font_get_glyph_bitmap(&g, buf)) {
+        const int stride = lv_draw_buf_width_to_stride(g.box_w, LV_COLOR_FORMAT_A8);
+        for (int j = 0; j < g.box_h; ++j)
+          for (int i = 0; i < g.box_w; ++i) {
+            uint8_t &to = small[size_t(y + j - int(y1_) + AIR) * sw + x + i - int(x1_) + AIR];
+            to = std::max(to, buf->data[j * stride + i]);
+          }
+      }
+      lv_draw_buf_destroy(buf);
+    });
+    uint8_t *out = mask_.open(w_, h_);
+    if (!out) return;
+    const tessera::List<float> far = distances(small, sw, sh);
+    // A cubic B-spline over the distances, across and then down, and the edge where they pass zero, one pixel soft.
+    struct Taps { int first; float weight[4]; };
+    const auto taps = [scale](int at, int most) {
+      const float s = (at + 0.5f) / scale + AIR - 0.5f, t = s - std::floor(s), u = 1 - t;
+      return Taps{std::clamp(int(std::floor(s)) - 1, 0, most - 4),
+                  {u * u * u / 6, (3 * t * t * t - 6 * t * t + 4) / 6, (3 * u * u * u - 6 * u * u + 4) / 6, t * t * t / 6}};
+    };
+    tessera::List<Taps> across(w_);
+    for (int x = 0; x < w_; ++x) across[x] = taps(x, sw);
+    tessera::List<float> rows(size_t(w_) * 4);
+    int held[4] = {-1, -1, -1, -1};
+    for (int y = 0; y < h_; ++y) {
+      const Taps down = taps(y, sh);
+      const float *line[4];
+      for (int k = 0; k < 4; ++k) {
+        const int from = down.first + k, slot = from & 3;
+        float *row = &rows[size_t(slot) * w_];
+        line[k] = row;
+        if (held[slot] == from) continue;
+        held[slot] = from;
+        for (int x = 0; x < w_; ++x) {
+          const Taps &t = across[x];
+          const float *d = &far[size_t(from) * sw + t.first];
+          row[x] = t.weight[0] * d[0] + t.weight[1] * d[1] + t.weight[2] * d[2] + t.weight[3] * d[3];
+        }
+      }
+      for (int x = 0; x < w_; ++x) {
+        const float d = down.weight[0] * line[0][x] + down.weight[1] * line[1][x] + down.weight[2] * line[2][x] + down.weight[3] * line[3][x];
+        *out++ = uint8_t(std::clamp(d * scale + 0.5f, 0.0f, 1.0f) * 255);
+      }
+    }
+  }
+  // How far each pixel's middle is from the letter's edge, inside positive, in pixels, up to 3: from how much of the
+  // pixels on the edge the letter covers, and which way it leans there. An edge drawn from its own coverage shows every
+  // step of the small letter when it is enlarged; one drawn from the distance to it is as smooth as the letter was.
+  static tessera::List<float> distances(const tessera::List<uint8_t> &small, int w, int h) {
+    const auto cover = [&](int x, int y) { return small[size_t(std::clamp(y, 0, h - 1)) * w + std::clamp(x, 0, w - 1)] / 255.0f; };
+    struct Edge { int16_t x, y; float dx, dy; };
+    tessera::List<Edge> edges;
+    for (int y = 0; y < h; ++y)
+      for (int x = 0; x < w; ++x) {
+        const float v = cover(x, y);
+        const bool hard = v >= 0.98f && (cover(x + 1, y) <= 0.02f || cover(x - 1, y) <= 0.02f || cover(x, y + 1) <= 0.02f || cover(x, y - 1) <= 0.02f);
+        if (!hard && (v <= 0.02f || v >= 0.98f)) continue;
+        const float l = cover(x - 1, y), r = cover(x + 1, y), u = cover(x, y - 1), d = cover(x, y + 1), lu = cover(x - 1, y - 1), ru = cover(x + 1, y - 1),
+                    ld = cover(x - 1, y + 1), rd = cover(x + 1, y + 1);
+        const float gx = 2 * (r - l) + ru - lu + rd - ld, gy = 2 * (d - u) + ld - lu + rd - ru, long_ = std::sqrt(gx * gx + gy * gy);
+        if (long_ < 1e-4f) continue;
+        // Where a straight edge of this slope lies in a pixel that is covered so far.
+        const float a = std::max(std::fabs(gx), std::fabs(gy)) / long_, b = std::min(std::fabs(gx), std::fabs(gy)) / long_, part = 0.5f * b / a;
+        const float off = v < part ? 0.5f * (a + b) - std::sqrt(2 * a * b * v) : v < 1 - part ? (0.5f - v) * a : -0.5f * (a + b) + std::sqrt(2 * a * b * (1 - v));
+        edges.push_back({int16_t(x), int16_t(y), gx / long_ * off, gy / long_ * off});
+      }
+    constexpr int REACH = 3;
+    tessera::List<float> far(size_t(w) * h, float(REACH * REACH));
+    for (const Edge &e : edges)
+      for (int y = std::max(0, e.y - REACH); y <= std::min(h - 1, e.y + REACH); ++y)
+        for (int x = std::max(0, e.x - REACH); x <= std::min(w - 1, e.x + REACH); ++x) {
+          const float dx = e.x + e.dx - x, dy = e.y + e.dy - y;
+          float &to = far[size_t(y) * w + x];
+          to = std::min(to, dx * dx + dy * dy);
+        }
+    for (int i = 0; i < w * h; ++i) far[i] = small[i] >= 128 ? std::sqrt(far[i]) : -std::sqrt(far[i]);
+    return far;
+  }
+  lv_obj_t *parent_{}, *label_{};
+  theme::Role role_ = theme::INK, drawn_ = theme::INK;
+  bool tinted_ = false, is_label_ = false;
+  Hue top_ = Hue::INK, foot_ = Hue::INK;
+  const char *lines_[MOST]{};
+  int n_ = 0, w_ = 0, h_ = 0;
+  float x1_ = 0, y1_ = 0, x2_ = 0, y2_ = 0;
+  Mask mask_;
+};
+
+}  // namespace esphome::recipes
