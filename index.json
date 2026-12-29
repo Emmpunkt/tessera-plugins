@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-12-29T19:13:43Z",
+ "generated": "2026-12-29T19:35:06Z",
  "plugin_api": "0.38",
  "blocked": [],
  "featured": [
@@ -121,6 +121,11 @@
   "loctek_desk": {
    "repo": "https://github.com/orishas/tessera-loctek-desk",
    "repo_id": 1453842998,
+   "path": "."
+  },
+  "ma_controller": {
+   "repo": "https://github.com/bwente/tessera-ma-controller",
+   "repo_id": 1504599345,
    "path": "."
   },
   "microplant": {
@@ -11374,6 +11379,687 @@
    "changelog": {
     "de": "# Changelog\n\n## 0.3.0 - 2026-12-10\n- Eine Taste leuchtet unter dem Finger für sich. Vorher leuchtete die ganze Kachel.\n- Braucht Tessera 0.4.113 oder neuer (Plugin-API 0.31, Firmware 0.72.0).\n\n## 0.2.1 - 2026-11-24\n- Das README sagt, wie die Seite des Tischs eingerichtet wird: welche Tische passen, die Teile, die Verdrahtung, das\n  Paket zum Flashen und die Entitäten, die es liefert. Es sagt auch, auf welchen Screens die Kachel ausprobiert wurde,\n  getrennt nach echtem Screen und Vorschau-Werkzeug.\n- Behoben: Der Hinweis der Option **Alarm** sagte, die Taste löse den Alarm des Tischs aus. Sie drückt die Alarmtaste\n  des Bedienteils, und mit dem Schalter **Alarm off** hält sie sie drei Sekunden lang.\n- Das `memory` der Kachel zählt die Masken von Sitzen und Stehen so, wie ein Board ohne PSRAM sie hält: 7900 Bytes,\n  vorher 4300.\n\n## 0.2.0 - 2026-11-17\n- Neu: **Aus einem Gerät füllen** über den Optionen. Wähle dort den ESP des Tisches, und die Kachel nimmt seinen\n  Höhensensor und seine Tasten Sitzen, Stehen, Preset 1, Preset 2, Kindersicherung und Alarm auf einmal. Die Liste\n  jeder Option zeigt außerdem zuerst die passende Entität, mit einer Taste für alle Entitäten.\n- Braucht Tessera 0.4.98 oder neuer (Plugin-API 0.26).\n\n## 0.1.0 - 2026-11-11\n- Erste Version: eine Kachel, die die Höhe eines Loctek-Motion- oder Flexispot-Tischs zeigt und den Tisch fährt, mit\n  den Entitäten des LoctekMotion-Pakets.\n- Acht Optionen: die Höhe, die Tasten Sitzen, Stehen, Speicher 1, Speicher 2, Kindersicherung und Alarm sowie die\n  Handtasten Hoch, Stopp und Runter. Sitzen und Stehen tragen einen Sitz und einen stehenden Menschen, die anderen\n  Tasten ihre Symbole oder Zahlen.\n- Vier Größen, 1 x 1 bis 2 x 2. Bei 1 x 1 schickt ein Tippen den Tisch ans andere Ende.\n",
     "en": "# Changelog\n\n## 0.3.1 - 2026-12-12\n- A change in either the height or the cover position now makes a tap on a tile without keys send Stop, even if the other reading lags.\n- A tile without keys ignores taps with missing or out-of-bounds coordinates and shows a failed send on the height itself.\n- The tile no longer repaints every second while idle.\n\n## 0.3.0 - 2026-12-10\n- A key lights by itself under a finger. Before, the whole tile lit.\n- Needs Tessera 0.4.113 or later (plugin API 0.31, firmware 0.72.0).\n\n## 0.2.1 - 2026-11-24\n- The README says how to set up the desk's side: which desks fit, the parts, the wiring, the package to flash and the\n  entities it gives. It also says on which screens the tile was tried, the real one and the preview tool apart.\n- Fixed: the hint of the option **Alarm** said the key sounds the desk's alarm. It presses the control panel's alarm\n  key, and with the switch **Alarm off** it holds it for three seconds.\n- The tile's `memory` counts the masks of Sit and Stand as a board without PSRAM keeps them: 7900 bytes, before 4300.\n\n## 0.2.0 - 2026-11-17\n- New: **Fill from a device** above the options. Choose the desk's ESP there and the tile takes its height sensor and\n  its keys Sit, Stand, Preset 1, Preset 2, Child lock and Alarm at once. Each option's list also shows the fitting\n  entity first, with a key for every entity.\n- Needs Tessera 0.4.98 or later (plugin API 0.26).\n\n## 0.1.0 - 2026-11-11\n- The first version: a tile that shows a Loctek Motion or Flexispot desk's height and moves the desk, with the\n  entities of the LoctekMotion package.\n- Eight options: the height, the keys Sit, Stand, Preset 1, Preset 2, Child lock and Alarm, and the manual keys Up,\n  Stop and Down. Sit and Stand carry a seat and a standing person, the other keys their icons or numbers.\n- Four sizes, 1 x 1 to 2 x 2. On 1 x 1 a tap sends the desk to the other end.\n"
+   },
+   "image": "store.png"
+  },
+  {
+   "id": "ma_controller",
+   "repo": "https://github.com/bwente/tessera-ma-controller",
+   "repo_id": 1504599345,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.1.1",
+    "sha": "9ad61bd693efcc5aa820f24b86eee1526b3d02db",
+    "date": "2026-12-24",
+    "tag": "v0.1.1"
+   },
+   "manifest": {
+    "id": "ma_controller",
+    "version": "0.1.1",
+    "api": "0.31",
+    "icon": "music",
+    "maintainer": "bwente",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "media"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 14,
+    "permissions": {
+     "home_assistant_actions": [
+      "media_player.media_play_pause",
+      "media_player.media_previous_track",
+      "media_player.media_next_track",
+      "media_player.volume_set",
+      "media_player.volume_mute",
+      "media_player.shuffle_set",
+      "music_assistant.play_media"
+     ]
+    },
+    "tiles": [
+     {
+      "id": "controller",
+      "name": "controller_name",
+      "icon": "speaker",
+      "sizes": {
+       "min": "2x1",
+       "max": "4x3",
+       "full": true
+      },
+      "memory": 7200,
+      "pictures": 1,
+      "example": "controller_example",
+      "domains": [
+       "media_player"
+      ],
+      "attributes": [
+       "media_title",
+       "media_artist",
+       "media_album_name",
+       "media_duration",
+       "media_position",
+       "media_position_updated_at",
+       "volume_level",
+       "is_volume_muted",
+       "supported_features",
+       "mass_player_type",
+       "shuffle"
+      ],
+      "preview": {
+       "title": "{media_title}",
+       "badge": "{name}"
+      },
+      "options": [
+       {
+        "id": "player_2",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_2",
+        "hint": "extra_player_hint"
+       },
+       {
+        "id": "player_3",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_3"
+       },
+       {
+        "id": "player_4",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_4"
+       },
+       {
+        "id": "player_5",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_5"
+       },
+       {
+        "id": "player_6",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_6"
+       },
+       {
+        "id": "playlist_1_label",
+        "kind": "text",
+        "group": "group_playlist_1",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_1_uri",
+        "kind": "text",
+        "group": "group_playlist_1",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_1_icon",
+        "kind": "choice",
+        "group": "group_playlist_1",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_2_label",
+        "kind": "text",
+        "group": "group_playlist_2",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_2_uri",
+        "kind": "text",
+        "group": "group_playlist_2",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_2_icon",
+        "kind": "choice",
+        "group": "group_playlist_2",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_3_label",
+        "kind": "text",
+        "group": "group_playlist_3",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_3_uri",
+        "kind": "text",
+        "group": "group_playlist_3",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_3_icon",
+        "kind": "choice",
+        "group": "group_playlist_3",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_4_label",
+        "kind": "text",
+        "group": "group_playlist_4",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_4_uri",
+        "kind": "text",
+        "group": "group_playlist_4",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_4_icon",
+        "kind": "choice",
+        "group": "group_playlist_4",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "volume_step",
+        "kind": "number",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "unit": "%",
+        "default": 5,
+        "label": "volume_step",
+        "hint": "volume_step_hint"
+       }
+      ]
+     },
+     {
+      "id": "playlist",
+      "name": "playlist_name",
+      "icon": "playlist-music",
+      "sizes": {
+       "min": "1x1",
+       "max": "2x2"
+      },
+      "memory": 1200,
+      "example": "playlist_example",
+      "options": [
+       {
+        "id": "label",
+        "kind": "text",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "uri",
+        "kind": "text",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "icon",
+        "kind": "choice",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "player",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "mass_player_type"
+        ],
+        "label": "player",
+        "hint": "player_hint"
+       }
+      ]
+     }
+    ],
+    "cards": [
+     {
+      "id": "players",
+      "name": "players_card"
+     },
+     {
+      "id": "playlists",
+      "name": "playlists_card"
+     }
+    ]
+   },
+   "translations": {
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "choose_player": "Choose a player",
+      "choose_player_hint": "Pick a Music Assistant player in the tile's settings",
+      "reconnecting": "Reconnecting to Music Assistant",
+      "reconnecting_hint": "The players come back on their own",
+      "none_available": "No players available",
+      "none_available_hint": "Check that Music Assistant is running",
+      "missing": "Player not found",
+      "unavailable": "{name} is unavailable",
+      "unavailable_hint": "Choose another player, or wait for it",
+      "off": "Off",
+      "idle": "Nothing playing",
+      "not_sent": "Could not reach Home Assistant",
+      "not_started": "Did not start",
+      "not_music_assistant": "Not Music Assistant",
+      "starting": "Starting {name}",
+      "too_large": "Too much to show: choose fewer players",
+      "more": "More",
+      "players": "Players",
+      "playlists": "Playlists",
+      "no_target": "Choose a player",
+      "target_unavailable": "The player is unavailable",
+      "on_player": "On {name}",
+      "on_selected": "On selected player",
+      "playlist_missing": "No playlist",
+      "playlist_missing_hint": "Add a Music Assistant URI",
+      "state_playing": "Playing",
+      "state_paused": "Paused",
+      "state_idle": "Idle",
+      "state_off": "Off",
+      "state_unavailable": "Unavailable",
+      "state_missing": "Not found"
+     },
+     "app": {
+      "name": "Music Assistant controller",
+      "summary": "Your Music Assistant players: now playing, big keys, shuffle, a choice of speakers and one-tap playlists.",
+      "controller_name": "Music Assistant player",
+      "controller_example": "Now playing, with previous, play, next and the volume",
+      "group_players": "More players",
+      "player_2": "Player 2",
+      "player_3": "Player 3",
+      "player_4": "Player 4",
+      "player_5": "Player 5",
+      "player_6": "Player 6",
+      "extra_player_hint": "Of two players with the same name, choose Music Assistant's. With more than one player the tile shows a selector of the ones that are available.",
+      "volume_step": "Volume step",
+      "volume_step_hint": "How much one tap on a volume key changes the volume.",
+      "playlist_name": "Music Assistant playlist",
+      "playlist_example": "One tap plays it",
+      "label": "Label",
+      "label_hint": "The name on the tile.",
+      "uri": "Music Assistant URI",
+      "uri_hint": "Such as library://playlist/1 or spotify://playlist/... (in Music Assistant: the item's menu, Copy URI).",
+      "icon": "Icon",
+      "icon_playlist": "Playlist",
+      "icon_album": "Album",
+      "icon_artist": "Artist",
+      "icon_radio": "Radio",
+      "icon_podcast": "Podcast",
+      "icon_music": "Music",
+      "icon_heart": "Heart",
+      "icon_star": "Star",
+      "icon_headphones": "Headphones",
+      "icon_party": "Party",
+      "icon_night": "Night",
+      "icon_run": "Running",
+      "player": "Player",
+      "player_hint": "Of two players with the same name, choose Music Assistant's. Leave empty to play on the player last chosen on a Music Assistant player tile of this screen.",
+      "players_card": "Players",
+      "playlists_card": "Playlists",
+      "group_playlist_1": "Playlist 1",
+      "group_playlist_2": "Playlist 2",
+      "group_playlist_3": "Playlist 3",
+      "group_playlist_4": "Playlist 4"
+     }
+    }
+   },
+   "readme": {
+    "en": "# Music Assistant controller\n\n> Needs Home Assistant's **Music Assistant** integration, with your players set up there. The screen talks only to\n> Home Assistant: no Music Assistant token or address goes into this plugin.\n\nControl your Music Assistant players from a Tessera screen: the cover, the title, the artist and the time of what\nplays, large keys for previous, play or pause, next and the volume, a choice of speakers, and playlists that start with\none tap. Whatever changes elsewhere (the Music Assistant app, a voice assistant, another screen) shows here too.\n\n## Set up\n\n1. In Home Assistant, add the **Music Assistant** integration (Settings, Devices and services) if you have not, and\n   check that your players show up as `media_player` entities.\n2. In Tessera, go to **Plugins**, **Add with a link**, and paste\n   `https://github.com/bwente/tessera-ma-controller`.\n   To try a branch before it is merged, choose **Test a branch** in the same dialog and name it.\n3. Add the plugin to a screen. The screen builds once.\n4. In **Layout**, place the **Music Assistant player** tile from the library's Plugins group, at 3x2 or larger for\n   the full set of keys.\n5. In the inspector, choose its player. When a speaker is in the list twice, one is its own integration's and the other\n   is Music Assistant's: choose Music Assistant's, since only that one starts playlists. If you chose the other, a\n   playlist does not start and the tile says \"Not Music Assistant\". Under **More players**, add up to five more to switch between.\n6. Optional: under **Playlist 1** to **Playlist 4**, give each playlist a label, its Music Assistant URI and an icon\n   from the list (below).\n7. Optional: place **Music Assistant playlist** tiles for the playlists you start most, each with a label, a URI and\n   an icon, and a player of its own or none.\n\n## Example configuration\n\nA controller tile with three players and four playlists, in the inspector:\n\n| Option | Value |\n| --- | --- |\n| Entity | `media_player.living_room` |\n| Player 2 | `media_player.kitchen` |\n| Player 3 | `media_player.office` |\n| Playlist 1 | Label `Focus`, URI `library://playlist/1`, icon Heart |\n| Playlist 2 | Label `Relax`, URI `library://playlist/2`, icon Night |\n| Playlist 3 | Label `Party`, URI `library://playlist/4`, icon Party |\n| Playlist 4 | Label `Radio`, URI `library://radio/5`, icon Radio |\n| Volume step | `5` |\n\nThe entities and playlist numbers are examples: use your own. To find a URI, open the item in Music Assistant and use\nits menu (Copy URI), or read it from the address bar of Music Assistant's web app. The icon is a list to pick from:\nPlaylist, Album, Artist, Radio, Podcast, Music, Heart, Star, Headphones, Party, Night and Running. For more than four\nplaylists, place **Music Assistant playlist** tiles.\n\n## How it works\n\n- **Connection.** Tessera's app keeps the authenticated link to Home Assistant; the screen gets the players' states\n  from it and sends actions back. Home Assistant's Music Assistant integration keeps its own link to Music Assistant\n  and reconnects by itself. So there is no WebSocket, token or proxy to set up in this plugin.\n- **Keys.** Shuffle goes as `media_player.shuffle_set`: it is Music Assistant's queue setting, so it applies to\n  whatever plays on that player, a playlist started here too, and the key lights while it is on. Play and pause go as\n  `media_player.media_play_pause`, the volume as `media_player.volume_set` (a muted\n  player is unmuted first), previous and next as `media_player.media_previous_track` and `media_next_track`. Play,\n  pause, shuffle and the volume show at once, and Tessera puts the old value back if Home Assistant refuses. Keys a player does\n  not support, and the volume of a player that reports none, are faded and do nothing.\n- **Playlists.** `music_assistant.play_media` on the chosen player, with the URI as `media_id`, the type read from the\n  URI (`library://playlist/1` is a playlist), and `enqueue: replace`.\n- **Choosing a player.** One player: no selector. More: a selector above the title lists the available ones (tap it,\n  then a player). The choice stays while the screen runs, also when the page changes. Until you choose, the tile is on\n  its first player, or on the first available one while that has not been there yet since the screen started.\n- **Where a playlist tile plays.** On its own player when it has one, else on the player last chosen on a controller of\n  the same screen. Until you choose one after a start, it plays on the controller's player; with controllers on\n  different players it asks you to choose one. With several rooms on one screen, give each playlist tile its player.\n- **What the tile says.** No player chosen yet; reconnecting (every player went unavailable less than 90 seconds ago,\n  as when Music Assistant or Home Assistant restarts); no players available (longer than that); the chosen player not\n  found (renamed or removed in Home Assistant); the chosen player unavailable while others are not; off; nothing\n  playing; and for a few seconds, a key or playlist that could not be sent or a playlist that did not\n  start within 15 seconds.\n- **A player that goes away** stays chosen: the tile says so and sends nothing, rather than playing on another\n  speaker. Choose another one yourself, or wait for it to come back.\n\n## Limits\n\n- A tile names its players: the one it belongs to and up to five more. Home Assistant gives a plugin the entities\n  chosen in the editor, not a list of every player.\n- Only the tile's own player shows its cover; the others show the icon of a speaker. Tessera paints a plugin tile's\n  cover only for its own entity.\n- Playlists show an icon, not their artwork: Music Assistant's images are on your network, and a plugin may show\n  pictures only from Home Assistant or the internet.\n- The chosen player is kept while the screen runs; after a restart the tile starts on its first player again.\n- Touch only: Tessera screens have no keyboard or mouse. The keys are at least 9 to 10 mm across, as Tessera's own.\n\n## Good to know\n\n- The shuffle key shows where six keys of 9 mm fit side by side (a 3x2 tile on most screens, the whole page on the\n  CYD).\n- On a 2x1 tile there is room for play only (or previous, play and next on a wide one); the volume keys and the\n  playlist row need a taller tile. A tap on the words opens the players or the playlists.\n- If Tessera's link to Home Assistant drops, the screen shows that itself; the tile keeps the last state until it is\n  back, and then shows the players as they are.\n- The time counts on from Home Assistant's last report while a track plays.\n- A screen remembers the chosen player for up to four controller tiles; a fifth works, but starts on its first\n  player and has no players or playlists card.\n- Uses nothing outside your home: no internet service.\n\n## Boards tried\n\n- On Tessera's screen bench (`tools/preview.py --strict`, no warnings): the CYD (320x240, no pictures), the Guition\n  4-inch (480x480), the Waveshare 4.3-inch in portrait and the 10-inch JC8012P4A1. The tile lays itself out from its\n  size, so it fills its place on each of them, small or large.\n- On a real screen: the Guition 4-inch panel, with Home Assistant and Music Assistant (playback, keys, covers and\n  playlists).\n\n## Development\n\nThe selection, status and playlist logic is in `components/ma_controller/logic.h`, with tests that need only `g++`:\n\n```sh\ng++ -std=c++17 -Wall -Wextra -Werror -Icomponents test/logic_test.cpp -o logic-test && ./logic-test\n```\n\nTessera's own check and bench come from the plugins repository (`AGENTS.md` says how).\n\n## Privacy\n\nThe plugin sends nothing anywhere but your own Home Assistant, through Tessera's app.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.1.1\n- A playlist tile without a player of its own no longer changes rooms by itself: it plays on the player a person last\n  chose on a controller. Before anyone chose, it plays on the controller's player, and asks you to choose when the\n  screen has controllers on different players.\n- A controller that started on another speaker because its own was not there goes back to its own once that is\n  available. A player you chose stays chosen.\n- A faded key does nothing when tapped. Volume + and - on a player that is off no longer set a very low volume.\n- Playing the album or playlist that is on already no longer says that it did not start.\n- A playlist sent to a player that is not Music Assistant's now says \"Not Music Assistant\".\n- Less memory for each controller, which matters most on the CYD, and the memory the editor counts is now the real use.\n\n## 0.1.0\n- First version: a Music Assistant player tile (cover, title, artist, time, shuffle, previous, play or pause, next,\n  volume, a choice of up to six players, up to four playlists with an icon from a list) and a one-tap playlist tile, through Home Assistant's Music\n  Assistant integration.\n- The cover follows a new track at once: each track gets its own picture key, since Tessera keeps a plugin's picture by\n  its address and `cover:<entity>` stays the same from one track to the next.\n"
    },
    "image": "store.png"
   },
