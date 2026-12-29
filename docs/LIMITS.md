@@ -82,6 +82,9 @@ feature it provides, that feature's component with exactly its id ([MANIFEST.md]
 ## Physical limits
 
 - **Flash**: a 4 MB board (the CYD) has little room left; the app shows how much a plugin takes there (`flash_kb`).
+  The parts that draw data (0.39) take flash only when a plugin uses them: all of them together about 13 KB on a CYD,
+  a `ui::graph` about 4 KB, `ui::level` and `ui::bars` about 2 KB, a ring, a tape, a badge or a value about 1 KB each. The first
+  plugin on the screen that uses one pays; the next gets it for nothing.
 - **Memory**: every tile counts in the screen's layout memory (`memory`), and a screensaver its `memory` while it shows.
 - **Pictures**: the CYD, the Waveshare 3.5-inch and the Hosyond 4-inch show none, so they show no music or photos in
   standby, and no face of those steps; the Waveshare 4.3, 5 and 7-inch never go into standby, so they show no

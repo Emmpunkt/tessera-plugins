@@ -74,6 +74,10 @@ Look at the CYD's pictures for a part that is missing. Do not let LVGL stretch o
 `rotation`): one of this kind comes out as noise. A soft glow round a disc is a few rings of `Pen`'s arcs, each a little fainter. Never keep or make a buffer of your own there without a check for `nullptr`: a
 `tessera::List` that finds no memory restarts the screen.
 
+On the dark look the thing keeps its own colours: a tomato is as red at night. Take them from `ui::pigment`, which is the same in both
+looks, and mix its light and its shadow from there. `ui::hue` is lifted on the dark look, which is right for a line, a ring or a word and
+makes a thing look as if it stood behind glass.
+
 ## When you were given one sentence
 
 "Make a plugin for my plants" is enough. Do not ask what it should look like; that is your work. Choose the question somebody has in

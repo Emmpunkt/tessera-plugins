@@ -1139,6 +1139,7 @@ guide's: [design/data.md](../design/data.md) and [design/layout.md](../design/la
 | `ui::show(part, there)` | Hides or shows a part; place what stands around it again. |
 | `ui::cap_height(Font)`, `ui::cap_top(Font)` | The height of the capitals, and the air over them in a line. |
 | `ui::set_color(part, Hue)`, `ui::hue(Hue)` | A label, a block or a part above in a hue: `RED`, `ORANGE`, `YELLOW`, `GREEN`, `TEAL`, `BLUE`, `INDIGO`, `PURPLE`, `PINK`, `GREY`, `INK`. Words get the shade that reads on their card. |
+| `ui::pigment(Hue)` | The colour of a drawn thing itself (a tomato, a leaf), the same in both looks; `ui::hue` is lifted on the dark one |
 
 ```cpp
 void create(const tessera::TileContext &c) override {
