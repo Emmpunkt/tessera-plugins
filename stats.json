@@ -39,9 +39,9 @@
   },
   "code_lock": {
    "likes": 5,
-   "rating": 4.3,
-   "ratings": 12,
-   "homes": 18
+   "rating": 4.4,
+   "ratings": 13,
+   "homes": 19
   },
   "countdown": {
    "likes": 1,
@@ -65,13 +65,13 @@
    "likes": 46,
    "rating": 4.6,
    "ratings": 175,
-   "homes": 129
+   "homes": 130
   },
   "dwd_rain": {
    "likes": 8,
    "rating": 4.3,
    "ratings": 57,
-   "homes": 40
+   "homes": 41
   },
   "electricity_price": {
    "likes": 9,
@@ -194,7 +194,7 @@
    "homes": 1
   },
   "power_origin": {
-   "likes": 3,
+   "likes": 4,
    "rating": 4.3,
    "ratings": 12,
    "homes": 19
@@ -206,7 +206,7 @@
    "homes": 17
   },
   "pv_overview": {
-   "likes": 8,
+   "likes": 9,
    "rating": 4.8,
    "ratings": 10,
    "homes": 29
@@ -232,8 +232,8 @@
   "screen_camera": {
    "likes": 43,
    "rating": 4.7,
-   "ratings": 196,
-   "homes": 143
+   "ratings": 197,
+   "homes": 144
   },
   "sd_photos": {
    "likes": 3,
@@ -316,7 +316,7 @@
   "voice_assist": {
    "likes": 27,
    "rating": 4.5,
-   "ratings": 89,
+   "ratings": 90,
    "homes": 81
   },
   "waste_collection": {
