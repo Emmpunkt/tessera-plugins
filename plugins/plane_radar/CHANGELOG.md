@@ -2,7 +2,7 @@
 
 ## 0.5.0 - 2026-12-29
 
-- The radar can take the page over: as a tile over the whole page, switch on Takeover and its face runs on behind the top bar and the page buttons, to every edge of the glass. Swiping, the page buttons and the top bar work as ever. Needs plugin API 0.38.
+- The radar takes the page over: as a tile over the whole page its face runs on behind the top bar and the page buttons, to every edge of the glass. Switch it off with Takeover in the tile's settings. Swiping, the page buttons and the top bar work as ever. Needs plugin API 0.38.
 
 ## 0.4.0 - 2026-11-15
 

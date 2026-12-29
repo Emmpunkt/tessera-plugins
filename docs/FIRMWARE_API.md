@@ -374,7 +374,7 @@ where by one question: **would anyone miss it if a bar lay over it?**
 **Four rules.**
 
 1. **Finish the tile first.** Draw it in `c.parent` as if there were no backdrop; it must be complete that way. A person
-   can leave Takeover off, and a small board (4 MB, such as the CYD) always does.
+   can switch Takeover off, and a small board (4 MB, such as the CYD) has none.
 2. **Then let it run on.** With `if (c.backdrop)`, move the lines and grounds that may go on to `c.backdrop.room`, and
    leave out the tile's own opaque ground, which would cover them. Never a word, never a key: the core takes the touch
    off everything in the backdrop, and the bench warns of words there.
@@ -401,8 +401,8 @@ void create(const tessera::TileContext &c) override {
 }
 ```
 
-The manifest says that the tile can (`sizes: { full: true, takeover: true }`); the person switches it on in the tile's
-panel, under Whole page. `sizes: [takeover]` in `preview.yaml` shows it on the bench, and beside its picture stands
+The manifest says that the tile can (`sizes: { full: true, takeover: true }`); then it does
+wherever it is the whole page, unless the person switches Takeover off in the tile's panel. `sizes: [takeover]` in `preview.yaml` shows it on the bench, and beside its picture stands
 `tile-...-zones.png`: the same page with the safe area in a green line and the backdrop hatched. Look at that one: if
 anything under the hatching would be missed, it is in the wrong zone. `plugins/plane_radar` is the example.
 

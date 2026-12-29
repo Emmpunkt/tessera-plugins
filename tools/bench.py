@@ -666,8 +666,6 @@ def layout_of(entry, examples, grid):
                 left.append((example, span))
                 continue
             options = {'size': name, 'plugin': dict(example.get('options') or {})}
-            if span == 'takeover':
-                options['takeover'] = True
             if example.get('entity'):
                 options['plugin_entity'] = example['entity']
             wanted.append(({'entity': f'plugin:{entry.id}.{example["kind"]["id"]}', 'name': example['name'],
@@ -699,6 +697,10 @@ async def messages(app, compiled, origins, spec, now):
         if isinstance(app.fetcher, SampleFetcher):
             app.fetcher.answers = moments({**(spec.get('answers') or {}), **(example.get('answers') or {})}, zone, now)
         message = await app.tile_message(i, tile)
+        # A tile over the whole page takes the page over by itself (0.38); the bench shows both, each by its span.
+        message['o'].pop('takeover', None)
+        if (origins.get(i) or (None, ''))[1] == 'takeover':
+            message['o']['takeover'] = True
         if 'data' in example:   # what the screen gets, as it is: a state the map cannot reach (a "wait")
             message['x'] = moments(example['data'], zone, now)
         out.append(message)
