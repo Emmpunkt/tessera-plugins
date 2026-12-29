@@ -128,6 +128,16 @@ BENCH_ACTIONS = '''    - action: render_settings
               if (backdrop) return lv_obj_get_style_bg_color(backdrop, LV_PART_MAIN);
               return theme::color(saver ? theme::CAMERA_PAGE : theme::PAGE);
             }};
+            // The air a font keeps beside a number's first digit, or after its last: a page's digit has 20 pixels of it. Only
+            // for a label as wide as its words, where that is where they begin and end.
+            auto beside = [](lv_obj_t *o, const std::string &text, bool after) {{
+              const lv_font_t *face = lv_obj_get_style_text_font(o, LV_PART_MAIN);
+              const char letter = text.empty() ? 0 : after ? text.back() : text.front();
+              lv_font_glyph_dsc_t g;
+              if (!face || letter < '0' || letter > '9' || lv_obj_get_style_width(o, LV_PART_MAIN) != LV_SIZE_CONTENT ||
+                  !lv_font_get_glyph_dsc(face, &g, letter, 0) || !g.box_w) return 0;
+              return std::max<int>(0, after ? int(g.adv_w) - g.ofs_x - g.box_w : g.ofs_x);
+            }};
             std::function<void(lv_obj_t *, const lv_area_t &, Count &, bool)> walk = [&](lv_obj_t *o, const lv_area_t &room, Count &n, bool own) {{
               if (!o || lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) return;
               ++n.objects;
@@ -138,7 +148,18 @@ BENCH_ACTIONS = '''    - action: render_settings
               auto note = [&](const char *what) {{
                 if (n.notes.size() < 160) n.notes += std::string(what) + (text.empty() ? "" : "[" + text.substr(0, 24) + "]") + ";";
               }};
-              if (a.x2 >= a.x1 && a.y2 >= a.y1 && (a.x1 < room.x1 - 1 || a.y1 < room.y1 - 1 || a.x2 > room.x2 + 1 || a.y2 > room.y2 + 1)) {{
+              // A number by its digits: the line of the largest ones is far higher than they are, and nothing in that air is cut.
+              lv_area_t whole = a;
+              lv_font_glyph_dsc_t zero;
+              const lv_font_t *digits = label && !text.empty() && text.find_first_not_of("0123456789-:. ") == std::string::npos
+                                            ? lv_obj_get_style_text_font(o, LV_PART_MAIN) : nullptr;
+              if (digits && lv_font_get_glyph_dsc(digits, &zero, '0', 0)) {{
+                whole.x1 += beside(o, text, false); whole.x2 -= beside(o, text, true);
+                whole.y1 += lv_font_get_line_height(digits) - digits->base_line - zero.ofs_y - zero.box_h;
+                whole.y2 -= digits->base_line;
+              }}
+              if (whole.x2 >= whole.x1 && whole.y2 >= whole.y1 &&
+                  (whole.x1 < room.x1 - 1 || whole.y1 < room.y1 - 1 || whole.x2 > room.x2 + 1 || whole.y2 > room.y2 + 1)) {{
                 ++n.outside; note("outside");
               }}
               // What of it shows: a parent cuts what lies outside it (LVGL clips a child to its parent unless the parent
@@ -159,6 +180,8 @@ BENCH_ACTIONS = '''    - action: render_settings
                   seen.y1 = std::max<int32_t>(seen.y1, a.y1 + lv_font_get_line_height(face) - face->base_line - g.ofs_y - g.box_h);
                   seen.y2 = std::min<int32_t>(seen.y2, a.y2 - face->base_line);
                 }}
+                seen.x1 = std::max<int32_t>(seen.x1, a.x1 + beside(o, text, false));
+                seen.x2 = std::min<int32_t>(seen.x2, a.x2 - beside(o, text, true));
               }}
               if (shows && label && !text.empty() && lv_obj_get_style_text_opa(o, LV_PART_MAIN) >= LV_OPA_50 && lv_obj_get_style_opa(o, LV_PART_MAIN) >= LV_OPA_50)
                 n.parts.push_back({{o, seen, true, text, own}});
@@ -168,7 +191,10 @@ BENCH_ACTIONS = '''    - action: render_settings
                 const lv_font_t *face = lv_obj_get_style_text_font(o, LV_PART_MAIN);
                 // Lower than four fifths of its font's line: the letters are cut off at the top or the bottom.
                 if (face && lv_obj_get_height(o) * 5 < lv_font_get_line_height(face) * 4) {{ ++n.clipped; note("clipped"); }}
-                if (text.size() >= 3 && text.compare(text.size() - 3, 3, "\\u2026") == 0) {{ ++n.cut; note("cut"); }}
+                // LVGL writes the dots into the label's own text, three points, and remembers where they begin.
+                const bool shortened = reinterpret_cast<const lv_label_t *>(o)->dot_begin != 0xFFFFFFFF;
+                const bool ellipsis = text.size() >= 3 && text.compare(text.size() - 3, 3, "\\u2026") == 0;
+                if (shortened || ellipsis) {{ ++n.cut; note("cut"); }}
                 else if (face && !runtime_tiles::face_covers(face, text)) {{ ++n.glyph; note("glyph"); }}
                 if (lv_obj_get_style_text_opa(o, LV_PART_MAIN) >= LV_OPA_50) {{
                   const float a = luminance(lv_obj_get_style_text_color(o, LV_PART_MAIN)), b = luminance(ground(o));
@@ -201,7 +227,8 @@ BENCH_ACTIONS = '''    - action: render_settings
             }};
             // A card's margin: the words of a tile stand inside it on all four sides, as far from the top as from the left.
             // Measured by what is seen of a word (the top of its capitals, the foot of its last line; a letter's tail may
-            // hang under it), and as far as its box goes sideways. A picture, a colour or a line may run to the card's edge.
+            // hang under it), and as far as its box goes sideways, without the air a font keeps beside its first and last
+            // digit: ui::value puts the digit itself on the edge. A picture, a colour or a line may run to the card's edge.
             auto margins = [&](Count &n, const lv_area_t &room) {{
               for (const Part &p : n.parts) {{
                 if (!p.label || !p.own) continue;
@@ -212,7 +239,8 @@ BENCH_ACTIONS = '''    - action: render_settings
                 }}
                 lv_area_t a; lv_obj_get_coords(p.o, &a);
                 const int air = lv_font_get_line_height(face) - face->base_line - g.ofs_y - g.box_h;
-                const int over = std::max({{room.x1 - a.x1, room.y1 - (a.y1 + air), a.x2 - room.x2, (a.y2 - face->base_line) - room.y2}});
+                const int over = std::max({{room.x1 - a.x1 - beside(p.o, p.text, false), room.y1 - (a.y1 + air),
+                                           a.x2 - room.x2 - beside(p.o, p.text, true), (a.y2 - face->base_line) - room.y2}});
                 if (over > 1) {{
                   ++n.margin;
                   if (n.notes.size() < 160) n.notes += "margin[" + p.text.substr(0, 24) + "] " + std::to_string(over) + " px;";
@@ -274,11 +302,15 @@ BENCH_ACTIONS = '''    - action: render_settings
             #endif
               for (uint32_t i = 0; i < lv_obj_get_child_count(w.tile); ++i) walk(lv_obj_get_child(w.tile, i), room, n, true);
               overlaps(n);
-              // The side padding is the card's margin on every side: the compact look gives a card less at its top and
-              // foot, which is no reason to have words there.
+              // The side padding is the card's margin on every side, but on a card of one low row the core gives way at the
+              // top and the foot (since plugin API 0.39): the room the plugin was handed is the measure there.
               lv_area_t inside = room;
               const int side = lv_obj_get_style_space_left(w.tile, LV_PART_MAIN);
               inside.x1 += side; inside.x2 -= side; inside.y1 += side; inside.y2 -= side;
+              if (w.extra) {{
+                lv_area_t given; lv_obj_get_coords(w.extra, &given);
+                inside.y1 = std::min(inside.y1, given.y1); inside.y2 = std::max(inside.y2, given.y2);
+              }}
               if (w.spot != spot_view::WIDGET) margins(n, inside);
               ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d margin=%d notes=%s",
                        (unsigned) w.index, n.objects, n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.margin, n.notes.c_str());
