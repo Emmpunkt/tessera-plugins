@@ -14,6 +14,8 @@ example of preview.yaml once where there is room, and every cell used when the s
 shows the card a tap on its first example opens on the small screen instead. A plugin with a screensaver and no tile
 shows its first screensaver on each screen that shows it, as the bench photographed it in standby (plugin API 0.14).
 A first example of the whole page (`sizes: [full]`) is the CYD's page as it is.
+A plugin whose tiles stand in the side column alone (`places: [column]`) shows on no small screen, so it gets the large
+one alone: its first page with the column, and before it the same screen with what a tap on the tile opens.
 The top bar of each page is the screen's own, from the bench.
 
 The words are the English ones: the picture is the same in every language of the app.
@@ -200,6 +202,46 @@ def compose_page(folder, screen, theme, first_only=False):
     return page
 
 
+def only_column(manifest):
+    """Whether every tile of the plugin stands in the side column of a page and never on its grid (`places`, 0.36)."""
+    tiles = manifest.get('tiles') or []
+    return bool(tiles) and all('column' in places and 'grid' not in places
+                               for places in (tile.get('places') or ['grid'] for tile in tiles))
+
+
+def column_tile(screen):
+    """The tile of the first example in the side column, as the bench names it, or None."""
+    return min((t for t in screen['views'][0]['tiles'] if t.get('place') == 'column'), key=lambda t: rank(t['example']), default=None)
+
+
+def column_page(folder, screen, theme):
+    """The page with the plugin's first example in its side column, as the bench drew it, Tessera's own tiles beside it."""
+    tile = column_tile(screen)
+    file = folder / f'page-{tile["page"]}-{theme}.png' if tile else None
+    return without_page_bar(Image.open(file).convert('RGB')) if file and file.is_file() else None
+
+
+def without_page_bar(page):
+    """The page without the dots and arrows at its foot, as compose_page's pages are: they turn the bench's own pages, and
+    the picture cuts the right arrow off. Only a low band with plain ground above it goes."""
+    ground, pixels = page.getpixel((1, page.height - 2)), page.load()
+    def busy(y):
+        return any(max(abs(a - b) for a, b in zip(pixels[x, y], ground)) > 24 for x in range(page.width))
+    low = page.height - page.height // 12
+    foot = next((y for y in range(page.height - 1, low, -1) if busy(y)), None)
+    top = next((y for y in range(foot, low, -1) if not any(busy(y - n) for n in range(4))), None) if foot else None
+    if top:
+        page.paste(ground, (0, top, page.width, page.height))
+    return page
+
+
+def opened_page(folder, screen):
+    """What a tap on that tile opens over the page (a popup, a card), or None when it opens nothing."""
+    tile = column_tile(screen)
+    file = folder / f'tap-{tile["example"]}-{tile["span"]}.png' if tile else None
+    return Image.open(file).convert('RGB') if file and file.is_file() else None
+
+
 def card_page(folder, screen):
     """The plugin's own card on the small screen: the one a tap on its first example opens, with that tile's data (a
     card opened by its id alone may wait for an entity). None for a plugin without a card."""
@@ -246,7 +288,8 @@ def settings_page(folder, screen):
 def shot(source, summary, key, wanted):
     """What a screen shows on the picture: the first of `wanted` the bench has for it. ('tiles', theme) a page of the
     plugin's tiles, ('first', theme) of its first example alone, ('card',) the card a tap opens, ('bar', theme) the page of
-    a plugin that only adds to the top bar, ('saver', theme) its first screensaver in standby, ('settings',) its page on
+    a plugin that only adds to the top bar, ('column', theme) the page with its tile in the side column, ('opened',) what
+    a tap on that opens, ('saver', theme) its first screensaver in standby, ('settings',) its page on
     the settings page."""
     screen = screen_of(summary, key) if summary else None
     if screen is None:
@@ -256,6 +299,8 @@ def shot(source, summary, key, wanted):
         image = {'tiles': lambda: compose_page(folder, screen, theme[0]),
                  'first': lambda: compose_page(folder, screen, theme[0], first_only=True),
                  'card': lambda: card_page(folder, screen),
+                 'column': lambda: column_page(folder, screen, theme[0]),
+                 'opened': lambda: opened_page(folder, screen),
                  'bar': lambda: plain_page(folder, screen, theme[0]),
                  'saver': lambda: saver_page(folder, screen, *theme),
                  'settings': lambda: settings_page(folder, screen)}[kind]()
@@ -437,19 +482,22 @@ def place(canvas, layer, x, y, lift=28):
     canvas.alpha_composite(layer, (x, y))
 
 
-def picture(large, small, tiny, bar, icon, name, summary):
+def picture(large, small, tiny, bar, icon, name, summary, front=None):
     """A thumbnail, as a video has one: the plugin's name large and what it does at the top left, and the rest filled
     with what the plugin shows. With its tiles on a large screen: that screen running off the right edge, the small
     square one in front of it and the CYD at the left. Without (a card, its settings, the top bar): the small screen large
     on the right with the plugin's icon before it. With nothing a screen shows (hardware the bench cannot build): the
-    plugin's icon, large. Items in the top bar get a loupe over the bar."""
+    plugin's icon, large. Items in the top bar get a loupe over the bar. `front`: a second page of the large screen, for a
+    plugin of the side column: under the words, off the lower edge, clear of the column on the screen behind it."""
     width, height = WIDTH * SCALE, HEIGHT * SCALE
     canvas = Image.new('RGBA', (width, height), GROUND + (255,))
-    words(ImageDraw.Draw(canvas), name, summary, 130, 110, 1000, 880 if large is not None else (640 if tiny is not None else 1300))
+    words(ImageDraw.Draw(canvas), name, summary, 130, 110, 1000, 740 if front is not None else 880 if large is not None else (640 if tiny is not None else 1300))
     if large is not None:
         # One group, back to front: the large screen, the square one over its lower left, the CYD over the square
         # one's lower left.
         place(canvas, framed(large, 1680), 1260, 300)
+        if front is not None:
+            place(canvas, framed(front, 1100), 130, 800)
         if small is not None:
             square = framed(small, 720)
             place(canvas, square, 1150, height - square.height - 60)
@@ -498,8 +546,9 @@ def main():
     name, text = app.get('name') or manifest['id'], app.get('summary') or ''
     with tempfile.TemporaryDirectory() as tmp:
         source = args.source.resolve() if args.source else Path(tmp)
+        column = only_column(manifest)
         if not args.source:
-            bench(folder, [args.large, args.small, args.tiny], source)
+            bench(folder, [args.large] if column else [args.large, args.small, args.tiny], source)
         try:
             summary = json.loads((source / 'summary.json').read_text())
         except (OSError, ValueError):
@@ -509,6 +558,11 @@ def main():
         large = shot(source, summary, args.large, [('tiles', 'light'), ('saver', 'light')])
         small = shot(source, summary, args.small, [('card',), ('first', 'dark'), ('saver', 'dark'), ('settings',)])
         tiny = shot(source, summary, args.tiny, [('first', 'light'), ('saver', 'light'), ('settings',)])
+        front = None
+        if column:   # on a small screen it has nothing to show: the large one twice
+            large = shot(source, summary, args.large, [('column', 'light')])
+            small = tiny = None
+            front = shot(source, summary, args.large, [('opened',), ('column', 'dark')]) if large is not None else None
         bar = None
         if manifest.get('bar_items'):
             page = shot(source, summary, args.large, [('bar', 'light')]) or shot(source, summary, args.small, [('bar', 'light')])
@@ -518,7 +572,7 @@ def main():
             bar = bar_callout(page, 900) if page is not None else None
         colour = list(MARK.values())[sum(manifest['id'].encode()) % len(MARK)]
         icon = lambda size: plugin_icon(manifest.get('icon', ''), size, colour)
-        size = save(picture(large, small, tiny, bar, icon, name, text), out)
+        size = save(picture(large, small, tiny, bar, icon, name, text, front), out)
     say(f'store_image: {out} ({WIDTH} x {HEIGHT}, {size // 1024} KB)')
 
 

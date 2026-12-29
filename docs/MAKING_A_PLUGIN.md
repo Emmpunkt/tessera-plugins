@@ -219,10 +219,11 @@ python3 tools/store_image.py plugins/my_idea
 The Plugins page shows a picture of every plugin that has one: `store.png` beside the manifest, like a video's
 thumbnail. `store_image.py` makes it from the bench: the plugin's name and summary (`translations/en.json`, part `app`)
 large on the left, and on the right a page of the plugin on a 10-inch screen, a 4-inch square one and the CYD, drawn by
-the real firmware with the data of your `preview.yaml`. Put the example that shows the plugin best first in
-`preview.yaml`, keep the summary to one sentence, look at the picture, and commit it with the plugin. A plugin in the list
-uses this picture; one with nothing on the glass brings its own ([PUBLISHING.md](PUBLISHING.md), "The picture on the
-Plugins page").
+the real firmware with the data of your `preview.yaml`. A plugin whose tiles stand in the side column alone
+(`places: [column]`) shows there on the 10-inch screen, with what a tap opens in front of it. Put the example that shows
+the plugin best first in `preview.yaml`, keep the summary to one sentence, look at the picture, and commit it with the
+plugin. A plugin in the list uses this picture; one with nothing on the glass brings its own
+([PUBLISHING.md](PUBLISHING.md), "The picture on the Plugins page").
 
 ### 9. Put it on your screen
 

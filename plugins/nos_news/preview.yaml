@@ -1,5 +1,5 @@
 # Made-up news, shaped as the app makes it of the feed (docs/FETCH.md, "A news feed"): the articles of NOS are not ours to
-# put in a repository.
+# put in a repository. For the same reason preview/ holds generated pictures, not photos of NOS.
 tiles:
   - tile: headlines
     name: The feed
@@ -16,6 +16,16 @@ tiles:
     data: { wait: failed }
     sizes: [2x2]
 
+pictures:
+  "https://images.cdn.nos.nl/example-0.jpg": preview/mill.jpg
+  "https://images.cdn.nos.nl/example-1.jpg": preview/ice.jpg
+  "https://images.cdn.nos.nl/example-2.jpg": preview/strooiwagen.jpg
+  "https://images.cdn.nos.nl/example-3.jpg": preview/owl.jpg
+  "https://images.cdn.nos.nl/example-4.jpg": preview/tools.jpg
+  "https://images.cdn.nos.nl/example-5.jpg": preview/bridge.jpg
+  "https://images.cdn.nos.nl/example-6.jpg": preview/trein.jpg
+  "https://images.cdn.nos.nl/example-7.jpg": preview/bread.jpg
+
 answers:
   news:
     items:
@@ -30,54 +40,90 @@ answers:
         date: "{now-48m}"
         picture: "https://images.cdn.nos.nl/example-1.jpg"
       - id: "000000000002"
-        title: "Bibliotheek leent voortaan ook gereedschap uit"
-        text: "Wie een boor nodig heeft, kan terecht bij de bibliotheek."
-        date: "{now-2h}"
+        title: "Strooiwagens rijden voor het eerst deze winter"
+        text: "Op bruggen en fietspaden kan het vannacht glad worden."
+        date: "{now-75m}"
         picture: "https://images.cdn.nos.nl/example-2.jpg"
       - id: "000000000003"
-        title: "Brug blijft langer dicht dan gedacht"
-        text: "De werkzaamheden duren tot het voorjaar."
-        date: "{now-4h}"
-        picture: "https://images.cdn.nos.nl/example-3.jpg"
-      - id: "000000000004"
         title: "Zeldzame uil gezien in stadspark"
         text: "Vogelaars kwamen er van ver voor."
-        date: "{now-7h}"
+        date: "{now-2h}"
+        picture: "https://images.cdn.nos.nl/example-3.jpg"
+      - id: "000000000004"
+        title: "Bibliotheek leent voortaan ook gereedschap uit"
+        text: "Wie een boor nodig heeft, kan terecht bij de bibliotheek."
+        date: "{now-4h}"
         picture: "https://images.cdn.nos.nl/example-4.jpg"
       - id: "000000000005"
+        title: "Brug blijft langer dicht dan gedacht"
+        text: "De werkzaamheden duren tot het voorjaar."
+        date: "{now-5h}"
+        picture: "https://images.cdn.nos.nl/example-5.jpg"
+      - id: "000000000006"
+        title: "Nieuwe nachttrein rijdt vanaf de zomer"
+        text: "Reizigers stappen 's avonds in en worden wakker in de bergen."
+        date: "{now-7h}"
+        picture: "https://images.cdn.nos.nl/example-6.jpg"
+      - id: "000000000007"
         title: "Bakker wint prijs met brood van oud graan"
         text: "Het recept is ruim honderd jaar oud."
         date: "{now-9h}"
-        picture: "https://images.cdn.nos.nl/example-5.jpg"
+        picture: "https://images.cdn.nos.nl/example-7.jpg"
   article:
     items:
       - id: "000000000000"
         body:
           - "De oude molen aan de rand van het dorp draait weer. Vrijwilligers werkten er drie jaar aan, bijna elke zaterdag."
-          - "# Hoe het verder gaat"
-          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+          - "De wieken stonden stil sinds een storm de as beschadigde. Een nieuwe as was snel gevonden, het geld ervoor niet. Buurtbewoners haalden het bij elkaar met een rommelmarkt en een loterij."
+          - "# Elke zaterdag open"
+          - "Vanaf volgende week maalt de molen weer graan. Wie wil komen kijken, kan op zaterdag naar binnen. De koffie staat klaar."
       - id: "000000000001"
         body:
-          - "Vannacht vroor het hard genoeg voor een dun laagje ijs."
-          - "# Hoe het verder gaat"
-          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+          - "Vannacht vroor het hard genoeg voor een dun laagje ijs. Bij de ijsbaan stonden de eerste schaatsers al voor zonsopkomst te wachten."
+          - "De baan ligt op een ondergelopen weiland en is daarom vroeg dicht. Op dieper water is het ijs nog lang niet sterk genoeg, waarschuwt de ijsclub."
+          - "# Warme chocolademelk"
+          - "De baan blijft open zolang het vriest. In het clubhuis is er warme chocolademelk, en wie geen schaatsen heeft, kan ze lenen."
       - id: "000000000002"
         body:
-          - "Wie een boor nodig heeft, kan terecht bij de bibliotheek."
-          - "# Hoe het verder gaat"
-          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+          - "Op bruggen en fietspaden kan het vannacht glad worden. Daarom rijden de strooiwagens voor het eerst deze winter uit."
+          - "De chauffeurs beginnen om elf uur 's avonds en zijn klaar voordat de eerste fietsers op weg gaan. In de loods ligt genoeg zout voor een lange winter."
+          - "# Kijk uit bij bruggen"
+          - "Een brug koelt sneller af dan een gewone weg. Daar is het dus als eerste glad."
       - id: "000000000003"
         body:
-          - "De werkzaamheden duren tot het voorjaar."
-          - "# Hoe het verder gaat"
-          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+          - "In het stadspark is een zeldzame uil gezien. Vogelaars kwamen er van ver voor, met verrekijkers en thermosflessen."
+          - "De uil zit overdag stil in een oude eik en gaat pas bij het donker op jacht. Hoe lang hij blijft, weet niemand."
+          - "# Afstand houden"
+          - "De boswachter vraagt bezoekers op het pad te blijven, zodat de vogel rust houdt."
+          - "Wie de uil wil zien, heeft de meeste kans aan het eind van de middag. Dan wordt hij wakker, rekt zich uit en kijkt eens rustig om zich heen."
+          - "# Eerder gezien"
+          - "Het is niet de eerste keer dat er een uil in het park neerstrijkt. Jaren geleden bleef er een de hele winter, tot de eerste warme dagen van maart."
+          - "De vogelclub houdt een lijst bij van iedereen die hem heeft gezien. Er staan al meer dan honderd namen op."
       - id: "000000000004"
         body:
-          - "Vogelaars kwamen er van ver voor."
-          - "# Hoe het verder gaat"
-          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+          - "Wie een boor nodig heeft, kan voortaan terecht bij de bibliotheek. Naast de boeken staat nu een kast met gereedschap dat iedereen mag lenen."
+          - "In de kast liggen een boormachine, een schuurmachine, waterpassen en een behangtafel. Lenen gaat zoals bij een boek: met de pas, voor drie weken."
+          - "# Zelf leren klussen"
+          - "Op woensdagavond helpen vrijwilligers wie nog nooit een gat heeft geboord. De eerste avonden zitten al bijna vol."
+          - "Het idee komt van een lezer die zijn boor een keer per jaar gebruikt. Hij vroeg zich af of dat niet samen kon, en gaf zijn eigen boor als eerste weg."
+          - "# Meer in de kast"
+          - "Wie zelf iets over heeft, mag het brengen. Een vrijwilliger kijkt na of het veilig is, plakt er een sticker op en zet het op de lijst."
+          - "In het voorjaar komt er tuingereedschap bij."
       - id: "000000000005"
         body:
-          - "Het recept is ruim honderd jaar oud."
-          - "# Hoe het verder gaat"
-          - "Iedereen is welkom om te komen kijken. De koffie staat klaar en er is genoeg te vertellen."
+          - "De brug over het kanaal blijft langer dicht dan gedacht. De werkzaamheden duren tot het voorjaar."
+          - "Onder het wegdek vonden de bouwers meer roest dan verwacht. Een deel van het staal wordt daarom vervangen."
+          - "# Omrijden"
+          - "Fietsers kunnen met een pontje naar de overkant. Auto's rijden om via de ringweg, dat kost ongeveer tien minuten."
+      - id: "000000000006"
+        body:
+          - "Reizigers stappen 's avonds in en worden wakker in de bergen. De nieuwe nachttrein rijdt vanaf de zomer, drie keer per week."
+          - "Er zijn bedden en gewone stoelen, en in de ochtend komt er koffie langs. Fietsen mogen mee, in een eigen wagon."
+          - "# Kaartjes"
+          - "De verkoop begint in het voorjaar. Wie vroeg is, kan een bed bij het raam kiezen."
+      - id: "000000000007"
+        body:
+          - "Een bakker heeft een prijs gewonnen met brood van oud graan. Het recept is ruim honderd jaar oud."
+          - "Hij vond het in een schriftje van zijn overgrootmoeder. Het deeg rust een hele nacht, zonder gist uit een pakje."
+          - "# Uitverkocht"
+          - "Sinds de prijs staat er elke ochtend een rij. Om tien uur is het brood meestal op."
