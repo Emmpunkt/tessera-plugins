@@ -28,7 +28,7 @@ capitals at `y = 0`; the last line stands on `height`. Never a negative position
 card's margin" and a person sees it at once. What may run past it is a tail (the g, the comma) and a picture that fills
 the whole card, to every edge.
 
-On screens up to 4.3 inches a tile has been a little lower since Tessera 0.4.137, because the margin at its top and foot is
+On a screen with the compact look (`!ui::large()`: the 2.8-inch CYD, the 4-inch Hosyond) a tile has been a little lower since Tessera 0.4.137, because the margin at its top and foot is
 the core's now: up to 12 pixels less, and on one low row 8, where three lines of `BODY` still fit. So choose a layout by what has to
 fit (`ui::line_height`, `ui::cap_height`), not by a height you saw once: a radar that showed its card from 150 pixels lost it over
 two. The bench shows it on the 2.8-inch.
