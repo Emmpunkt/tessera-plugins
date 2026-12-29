@@ -64,6 +64,16 @@ the size that goes wrong most: the small tile's words, in a corner, with a white
 - Look at the picture and lay a hand over the used part. If a third of the tile stays bare, the hero is too small or the list is
   too tight: spread its rows, enlarge the number. Do not add things to fill it.
 
+## Keys on a tile
+
+A tile that works something (a desk, a timer, a thermostat) is still about its value: the height, the time left, the degrees.
+
+- The value keeps the hero's place and size. Its keys take at most a third of the tile, in one row at the foot or one column at
+  the right, each at least `ui::mm(9)` high.
+- As few as that size can carry: none on a cell (a tap opens the window), one or two on a tall tile, three or four on a page.
+  All the others live in the window.
+- One is the main one (`windows.md`, "Keys"). A grid of equal keys is a remote control: nobody sees what it is set to.
+
 ## Distances
 
 | Between | Take |

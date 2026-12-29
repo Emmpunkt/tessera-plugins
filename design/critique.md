@@ -4,6 +4,16 @@ You made it, so you see what you meant. Look as somebody who did not. Open the p
 overview alone), smallest and largest screen, light and dark, and answer every question with what you **see**, a size and a
 picture's name. "Fine" is no answer. One "no" is a round more.
 
+**Look for these four first.** Of forty plugins by others that we looked at, most had one, and it made them look cheap whatever
+else was right:
+
+- **Small words on a large tile.** The cell's design in the corner of a 10-inch tile, the rest blank. Every size has a hero of
+  its own size (`layout.md`, "Large glass").
+- **Nothing is first.** Four rows, all the same size and ink. Make the first one the hero: the next train large, the others a list.
+- **A chart with everything on it**: numbers along two sides, a grid, four colours, a legend. One hue, this moment marked, the
+  answer in words above it ("Cheap until 16:00").
+- **More keys than value.** See `layout.md`, "Keys on a tile".
+
 **In one second**
 1. Cover the name. Do you still know what it is about and what it says?
 2. Blur it. Is there one hero, and is it the answer to the question?
