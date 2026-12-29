@@ -1,7 +1,7 @@
 {
  "abi": "53177acb53266e7d",
  "builder": "4e1bc79d44fc5810",
- "built": "2026-12-29T19:14:35Z",
+ "built": "2026-12-29T19:35:58Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
@@ -117,6 +117,12 @@
    "0.3.1": {
     "bytes": 43256,
     "sha256": "a6acdd0c905ce7a2dd5994b604a3e968aceef5e27453c632c6480cda9c5ae68a"
+   }
+  },
+  "ma_controller": {
+   "0.1.1": {
+    "bytes": 74071,
+    "sha256": "6ea9e445055fdd97d579dec3dd7e55ae9cf25fecfddac158c539bf48a6c9c9cf"
    }
   },
   "new_music": {
