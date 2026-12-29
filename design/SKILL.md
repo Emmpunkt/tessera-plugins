@@ -11,7 +11,7 @@ it is a form: labels and values in rows, small words in the middle of a white ca
 
 Read this file whole before you write C++. Then, when you get there:
 
-- [scene.md](scene.md): **read this one first.** How a tile becomes the thing it is about, with eighteen things to start from, and what to do
+- [scene.md](scene.md): **read this one first.** How a tile becomes the thing it is about, with twenty things to start from, and what to do
   when all you were given is one sentence.
 - [layout.md](layout.md): how each size is built, with the numbers.
 - [data.md](data.md): which drawing fits which data, and how to use it.

@@ -28,6 +28,7 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 | A parcel | the street, your door at the end | how many doors still to go | 6 stops |
 | A plant | the pot, seen from the side | how high the water stands in the soil | Thirsty |
 | A pool, a bath, a tank | the water in it | its height, its hue from cold to warm | 24 degrees |
+| How long until something nice | the glass that fills | how high it stands between the hours on its side | 48 min |
 | Coffee, bread, a wash | the cup, the loaf, the drum | how full, how brown, how far round | 4 min |
 | The wind | long strokes over the tile | their direction and their number | Strong |
 | Noise, music | the wave | its height per moment | Quiet |
@@ -35,7 +36,8 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 | Days until something | the pages, the candles, the beads | one less each day | 12 days |
 | Snow, sea, sand | a cut through it | how thick each layer is | 85 cm |
 | A person's training | the week as seven columns, the hill they ran | their height, the hill's own profile | 32 km |
-| A word, a quote, a name | the letters | nothing: they are the picture, as wide as the tile | gloaming |
+| A word, a name | the letters | nothing: they are the picture, as wide as the tile | gloaming |
+| A quote | the one word it turns on, very large in its place in the sentence; the rest small around it | the card's soft colour, another each day | Hope |
 
 ## Drawing a thing so it looks real
 
@@ -47,6 +49,10 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 - **Large, and it may touch the room's edge.** At least half the tile, more on a page. On a cell it is still the same thing, smaller and
   with fewer details, never another picture.
 - **Detail only where it can be seen.** Under `ui::mm(12)` leave out what is finer than two pixels.
+- **What is drawn is exact.** When a thing measures time or an amount, the edge people read it by (the top of the foam, the water, the
+  shadow's border) stands at this value on its scale, and reaches the mark at the very moment it is true.
+- **Give the great moment its own picture.** What it was all about (beer o'clock, the goal, the plane overhead, the wash that is done) may
+  colour the whole card and let the thing do what it does then: the foam runs over. One word: "Now". The rest of the day stays calm.
 - **Same things stand still.** A seed gives the stars the same places at every paint. What moves, moves because the data did.
 - **Keep the letters free.** Leave out a star behind a word, and end a line before it reaches one.
 - **The right card.** What gives light in the dark stands on `CardColor::INSTRUMENT`. Something warm or cheerful may have a soft card of its own
@@ -55,7 +61,8 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 ## How it is made
 
 Copy [recipes/components/recipes/pen.h](recipes/components/recipes/pen.h) into your plugin: `Drawing` (discs, strokes, arcs), `Mask` (soft shades,
-pixel by pixel) and `BigWord` (a word larger than the largest font). `sky.cpp` beside it uses all three, at every size.
+pixel by pixel) and `BigWord` (a word larger than the largest font; never for a number, whose real digits go up to a page's height with `ui::value` and
+`ui::fit`). `sky.cpp` beside it uses all three, at every size.
 
 One object paints everything, so it costs the screen no more than a label: a room with a handler of `LV_EVENT_DRAW_MAIN`, and in it
 discs, strokes and arcs in whole pixels. What has soft shades (a moon, a cloud, water) is worked out pixel by pixel **once**, in
