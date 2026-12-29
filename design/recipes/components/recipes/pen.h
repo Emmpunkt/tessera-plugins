@@ -91,6 +91,10 @@ class Drawing {
       lv_obj_get_coords(o, &a);
       static_cast<Drawing *>(lv_event_get_user_data(e))->paint({lv_event_get_layer(e), int(a.x1), int(a.y1)});
     }, LV_EVENT_DRAW_MAIN, this);
+    // What it paints may reach this far past its own box.
+    lv_obj_add_event_cb(obj_, [](lv_event_t *e) { lv_event_set_ext_draw_size(e, static_cast<Drawing *>(lv_event_get_user_data(e))->past()); },
+                        LV_EVENT_REFR_EXT_DRAW_SIZE, this);
+    lv_obj_refresh_ext_draw_size(obj_);
   }
   void place(int x, int y, int w, int h) {
     lv_obj_set_pos(obj_, x, y);
@@ -101,6 +105,7 @@ class Drawing {
 
  protected:
   virtual void paint(const Pen &pen) = 0;
+  virtual int past() const { return 0; }
   lv_obj_t *obj_{};
 };
 
@@ -168,9 +173,10 @@ class Mask {
   lv_image_dsc_t band_[BANDS]{};
 };
 
-// A word as large as its room. The screen's largest letters are Font::VALUE, a few millimetres high; on a page a word that
-// is the hero wants several times that. So its letters are VALUE's own, enlarged by the distance to their edge, which
-// gives smooth, slightly round shapes. Up to VALUE's own size it is an ordinary label.
+// A word or a number as large as its room. The screen's largest letters are Font::VALUE, a few millimetres high, and its
+// largest digits come in steps; on a page the hero wants several times that. So it takes the largest font that holds the
+// word and still fits, and enlarges its letters the rest of the way, by the distance to their edge, which gives smooth,
+// slightly round shapes. Where a font is nearly as large as the room it is an ordinary label.
 class BigWord : public Drawing {
  public:
   // `drawn`: the role its large letters take where the card's own words change by themselves (an instrument's face), since
@@ -183,30 +189,28 @@ class BigWord : public Drawing {
   }
   // Colours from the top of the word to its foot, instead of the role.
   void tint(Hue top, Hue foot) { tinted_ = true, top_ = top, foot_ = foot; }
-  // As large as it goes in this room, one line under the other; what is seen of it is width() by height().
-  void fit(const char *const *lines, int n, int w, int h) {
-    n_ = std::min(n, MOST);
-    for (int i = 0; i < n_; ++i) lines_[i] = lines[i];
-    measure();
-    float scale = std::min(w / (x2_ - x1_), h / (y2_ - y1_));
+  // As large as it goes in this room; what is seen of it is width() by height().
+  void fit(const std::string &line, int w, int h) {
+    line_ = line;
+    float scale = 0;
+    for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE}) {
+      if (!ui::covers(line, f)) continue;
+      face_ = f;
+      measure();
+      scale = std::min(w / (x2_ - x1_), h / (y2_ - y1_));
+      if (scale >= 1) break;
+    }
     const float limit = std::sqrt(float(Mask::most()) / ((x2_ - x1_) * (y2_ - y1_)));
-    scale = std::min(scale, limit * 0.98f);
-    if (n_ == 1 && scale < 1.12f) return plain(w, h);
+    scale = std::min(scale, limit * 0.94f);
+    // A font of the largest digits is drawn as it is: enlarging that costs more memory than it brings.
+    if (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS)) return plain(w, h);
+    is_label_ = false;
     if (label_) ui::show(label_, false);
     show(true);
-    w_ = std::max(1, int((x2_ - x1_) * scale));
-    h_ = std::max(1, int((y2_ - y1_) * scale));
+    w_ = std::max(1, int(std::ceil((x2_ - x1_) * scale)));
+    h_ = std::max(1, int(std::ceil((y2_ - y1_) * scale)));
     enlarge(scale);
     again();
-  }
-  void fit(const char *line, int w, int h) { fit(&line, 1, w, h); }
-  // How much larger than VALUE a word of these lines gets in this room, to choose between one line and two.
-  static float scale_of(const char *const *lines, int n, int w, int h) {
-    BigWord probe;
-    probe.n_ = std::min(n, MOST);
-    for (int i = 0; i < probe.n_; ++i) probe.lines_[i] = lines[i];
-    probe.measure();
-    return std::min(w / (probe.x2_ - probe.x1_), h / (probe.y2_ - probe.y1_));
   }
   int width() const { return w_; }
   int height() const { return h_; }
@@ -220,43 +224,46 @@ class BigWord : public Drawing {
  protected:
   void paint(const Pen &pen) override {
     if (is_label_) return;
-    if (tinted_) mask_.draw(pen, 0, 0, ui::hue(top_), ui::hue(foot_));
-    else mask_.draw(pen, 0, 0, ui::color(drawn_));
+    if (tinted_) mask_.draw(pen, -PAST, -PAST, ui::hue(top_), ui::hue(foot_));
+    else mask_.draw(pen, -PAST, -PAST, ui::color(drawn_));
   }
+  int past() const override { return PAST; }
 
  private:
-  static constexpr int MOST = 3, AIR = 3;
+  // AIR: empty pixels round the small letters, for what reads past them; PAST: round the large ones, for the soft edge and
+  // the foot of a round letter, which reach a little further than what is measured.
+  static constexpr int AIR = 5, PAST = 2;
   void plain(int w, int h) {
     is_label_ = true;
     show(false);
     if (!label_) label_ = ui::label(parent_, Font::VALUE, role_);
     ui::show(label_, true);
     Font face = Font::BODY;
-    for (Font f : {Font::VALUE, Font::HEADLINE, Font::BODY_LARGE, Font::TITLE, Font::BODY})
-      if (ui::text_width(lines_[0], f) <= w && ui::cap_height(f) <= h) { face = f; break; }
+    for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE, Font::HEADLINE, Font::BODY_LARGE, Font::TITLE, Font::BODY})
+      if (ui::covers(line_, f) && ui::text_width(line_, f) <= w && ui::cap_height(f) <= h) { face = f; break; }
     ui::set_font(label_, face);
     if (tinted_) ui::set_color(label_, foot_);
-    ui::set_text(label_, lines_[0]);
-    w_ = std::min(w, ui::text_width(lines_[0], face));
+    ui::set_text(label_, line_);
+    w_ = std::min(w, ui::text_width(line_, face));
     h_ = ui::cap_height(face);
   }
-  // Every letter of the word with the place of its own pixels, in VALUE's size; the first baseline is y = 0.
+  // Every letter of the word with the place of its own pixels, in its font's size; the baseline is y = 0.
   template <class Each> void letters(Each each) const {
-    const lv_font_t *face = ui::font(Font::VALUE);
-    const int pitch = lv_font_get_line_height(face) * 84 / 100;
-    for (int i = 0; i < n_; ++i) {
-      int x = 0;
-      for (const char *c = lines_[i]; *c; ++c) {
-        lv_font_glyph_dsc_t g{};
-        if (!lv_font_get_glyph_dsc(face, &g, uint8_t(*c), uint8_t(c[1]))) continue;
-        if (c == lines_[i]) x = -g.ofs_x;  // a line starts at its first letter's ink
-        each(g, x + g.ofs_x, i * pitch - g.ofs_y - g.box_h);
-        x += g.adv_w;
-      }
+    const lv_font_t *face = ui::font(face_);
+    int x = 0;
+    bool first = true;
+    uint32_t at = 0;
+    for (uint32_t letter = lv_text_encoded_next(line_.c_str(), &at), next; letter; letter = next) {
+      next = lv_text_encoded_next(line_.c_str(), &at);  // for the room between the two
+      lv_font_glyph_dsc_t g{};
+      if (!lv_font_get_glyph_dsc(face, &g, letter, next)) continue;
+      if (first) x = -g.ofs_x;  // it starts at its first letter's ink
+      first = false;
+      each(g, x + g.ofs_x, -g.ofs_y - g.box_h);
+      x += g.adv_w;
     }
   }
   void measure() {
-    is_label_ = false;
     x1_ = y1_ = 1e6f, x2_ = y2_ = -1e6f;
     letters([this](const lv_font_glyph_dsc_t &g, int x, int y) {
       if (!g.box_w || !g.box_h) return;
@@ -282,36 +289,37 @@ class BigWord : public Drawing {
       }
       lv_draw_buf_destroy(buf);
     });
-    uint8_t *out = mask_.open(w_, h_);
+    const int wide = w_ + 2 * PAST, high = h_ + 2 * PAST;
+    uint8_t *out = mask_.open(wide, high);
     if (!out) return;
     const tessera::List<float> far = distances(small, sw, sh);
     // A cubic B-spline over the distances, across and then down, and the edge where they pass zero, one pixel soft.
     struct Taps { int first; float weight[4]; };
     const auto taps = [scale](int at, int most) {
-      const float s = (at + 0.5f) / scale + AIR - 0.5f, t = s - std::floor(s), u = 1 - t;
+      const float s = (at - PAST + 0.5f) / scale + AIR - 0.5f, t = s - std::floor(s), u = 1 - t;
       return Taps{std::clamp(int(std::floor(s)) - 1, 0, most - 4),
                   {u * u * u / 6, (3 * t * t * t - 6 * t * t + 4) / 6, (3 * u * u * u - 6 * u * u + 4) / 6, t * t * t / 6}};
     };
-    tessera::List<Taps> across(w_);
-    for (int x = 0; x < w_; ++x) across[x] = taps(x, sw);
-    tessera::List<float> rows(size_t(w_) * 4);
+    tessera::List<Taps> across(wide);
+    for (int x = 0; x < wide; ++x) across[x] = taps(x, sw);
+    tessera::List<float> rows(size_t(wide) * 4);
     int held[4] = {-1, -1, -1, -1};
-    for (int y = 0; y < h_; ++y) {
+    for (int y = 0; y < high; ++y) {
       const Taps down = taps(y, sh);
       const float *line[4];
       for (int k = 0; k < 4; ++k) {
         const int from = down.first + k, slot = from & 3;
-        float *row = &rows[size_t(slot) * w_];
+        float *row = &rows[size_t(slot) * wide];
         line[k] = row;
         if (held[slot] == from) continue;
         held[slot] = from;
-        for (int x = 0; x < w_; ++x) {
+        for (int x = 0; x < wide; ++x) {
           const Taps &t = across[x];
           const float *d = &far[size_t(from) * sw + t.first];
           row[x] = t.weight[0] * d[0] + t.weight[1] * d[1] + t.weight[2] * d[2] + t.weight[3] * d[3];
         }
       }
-      for (int x = 0; x < w_; ++x) {
+      for (int x = 0; x < wide; ++x) {
         const float d = down.weight[0] * line[0][x] + down.weight[1] * line[1][x] + down.weight[2] * line[2][x] + down.weight[3] * line[3][x];
         *out++ = uint8_t(std::clamp(d * scale + 0.5f, 0.0f, 1.0f) * 255);
       }
@@ -354,8 +362,9 @@ class BigWord : public Drawing {
   theme::Role role_ = theme::INK, drawn_ = theme::INK;
   bool tinted_ = false, is_label_ = false;
   Hue top_ = Hue::INK, foot_ = Hue::INK;
-  const char *lines_[MOST]{};
-  int n_ = 0, w_ = 0, h_ = 0;
+  std::string line_;
+  Font face_ = Font::VALUE;
+  int w_ = 0, h_ = 0;
   float x1_ = 0, y1_ = 0, x2_ = 0, y2_ = 0;
   Mask mask_;
 };
