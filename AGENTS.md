@@ -4,6 +4,10 @@ You are helping someone make or change a plugin for Tessera, the ESP32 touch scr
 file first, then the docs in the order below. Everything here is checked by `tools/check.py`; run it before you say a
 plugin is done.
 
+**Before you draw anything, read [design/SKILL.md](design/SKILL.md) whole.** A plugin that works and looks like a form is not
+done. It has the rules of a beautiful tile, window and popup, which drawing fits which data, recipes that build, and the
+critique you go through with your own pictures after every bench.
+
 ## What a plugin is, in five sentences
 
 1. A plugin is a folder: a manifest (`tessera-plugin.yaml`), an ESPHome package (`plugin.yaml`), an ESPHome component
@@ -16,7 +20,7 @@ plugin is done.
    carries out the plugin's `fetch` (JSON from a web service) with its own code.
 4. A tile of a plugin is `plugin:<plugin id>.<tile id>` in a screen's layout. The core gives it a card's drawing area
    while its page is on the glass, hands it the data the app sent (`on_state`), and ticks it once a second (`on_tick`).
-5. The plugin API is 0.38 now (this branch's Tessera: main goes with the release, dev with Tessera's dev). A manifest names the lowest minor whose
+5. The plugin API is 0.39 now (this branch's Tessera: main goes with the release, dev with Tessera's dev). A manifest names the lowest minor whose
    parts it uses: `api: "0.8"`, `"0.9"` for `Font::DIGITS`, `ui::covers`, `Tone::GOOD`, `ui::set_fill` and
    `ui::tone_color`, `"0.10"` for pictures on a tile, `ui::text` and `tap_point()`, `"0.11"` for `on_press` and
    `on_step`, `"0.12"` for options that keep lists (`multiple`, `search`), a fetch with `each` or `{name|,}`,
@@ -40,7 +44,8 @@ plugin is done.
    `sd:/...`), and `"0.34"` for a photo that dissolves into the next (`ui::dissolve`), and `"0.36"` for a tile in a page's column or
    console (`places`, `TileContext::place`), a popup to read (`PopupWidth::PAGE`), a room that scrolls (`ui::scroller`) and
    a news feed (`format: feed`, `as: pages`, `most`), `"0.37"` for a brightness that follows the room
-   (`tessera::backlight`), and `"0.38"` for a tile that takes the page over (`takeover`, `TileContext::backdrop`). A plugin builds on a core with the
+   (`tessera::backlight`), `"0.38"` for a tile that takes the page over (`takeover`, `TileContext::backdrop`), and `"0.39"` for the parts
+   that draw data (`ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, `ui::put`, `Hue`). A plugin builds on a core with the
    same major and at least its minor, unless a minor after its own is listed as a break: while the major is 0 a name may
    change its meaning, and the core lists those minors (only 0.4 so far); a form a minor takes away fails in the
    compiler at its call instead. So a plugin of 0.7 builds on a core of 0.24, one of 0.3
@@ -82,6 +87,9 @@ plugin is done.
 5. [docs/PREVIEW.md](docs/PREVIEW.md): the bench, to see what the plugin draws on every kind of screen.
 6. [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md), [docs/TESTING.md](docs/TESTING.md),
    [docs/PUBLISHING.md](docs/PUBLISHING.md), [docs/LIMITS.md](docs/LIMITS.md) when you need them.
+
+For how a tile looks, copy from [`design/recipes/`](design/recipes) first: a value over time, amounts per hour, a reading on a
+scale, what comes next, a week of ranges, and the window a tap opens.
 
 The two plugins to copy from: [`template/`](template) (a tile without data, the smallest complete plugin) and
 [`plugins/ov_departures/`](plugins/ov_departures) (a tile with data from a web service, a list of choices and a

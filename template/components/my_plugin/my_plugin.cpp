@@ -17,8 +17,10 @@ static long days_from_civil(int y, unsigned m, unsigned d) {
   return era * 146097 + static_cast<long>(doe) - 719468;
 }
 
-// The tile: a big number of days, and what happens then under it.
-// create() makes the parts once; on_tick() sets their texts, and ui::set_text changes a label only when its text differs.
+// The tile: what happens at the top, how many days still, as large as the tile lets it, on its foot.
+//
+// It is made the way every tile is (design/SKILL.md): one hero, two quiet lines, the left edge, the whole room. create()
+// makes the parts once; on_tick() fills them, and the setters of tessera::ui change a part only when it differs.
 class DaysTile : public tessera::Tile {
  public:
   explicit DaysTile(const tessera::Plugin *plugin) : plugin_(plugin) {}
@@ -32,57 +34,54 @@ class DaysTile : public tessera::Tile {
     if (has_date_) target_ = days_from_civil(static_cast<int>(y), m, d);
     what_text_ = c.options["what"] | "";
     if (what_text_.empty()) what_text_ = c.name;
+    if (what_text_.empty()) what_text_ = plugin_->text("name");
 
-    number_ = ui::label(c.parent, Font::VALUE, theme::INK);
-    lv_obj_set_width(number_, width_);
-    lv_obj_set_style_text_align(number_, LV_TEXT_ALIGN_CENTER, 0);
-    what_ = ui::label(c.parent, Font::BODY, theme::MUTED);
-    lv_obj_set_width(what_, width_);
-    lv_obj_set_style_text_align(what_, LV_TEXT_ALIGN_CENTER, 0);
+    tall_ = height_ >= ui::mm(24);  // room for the date under the name, and for a number that fills the rest
+    what_ = ui::label(c.parent, tall_ ? Font::TITLE : Font::BODY, tall_ ? theme::INK : theme::MUTED);
+    when_ = ui::label(c.parent, Font::BODY, theme::MUTED);
+    days_ = ui::value(c.parent, Font::VALUE);          // a number and its unit
+    word_ = ui::label(c.parent, Font::HEADLINE);       // "Today", when there is nothing to count
   }
 
   void on_tick(uint32_t epoch) override {
-    std::string big, small = what_text_;
-    if (!has_date_) {
-      big = plugin_->text("no_date");
-    } else if (!epoch) {
-      big = "";  // the screen's clock is not set yet
-    } else {
+    if (has_date_ && !epoch) return;  // the screen's clock is not set yet
+    long left = 0;
+    if (has_date_) {
       const tessera::LocalTime now = tessera::local_time(epoch);
-      const long left = target_ - days_from_civil(now.year, static_cast<unsigned>(now.month), static_cast<unsigned>(now.day));
-      big = left == 0 ? plugin_->text("today") : left < 0 ? plugin_->text("passed") : tessera::format(plugin_->text("days"), left);
+      left = target_ - days_from_civil(now.year, static_cast<unsigned>(now.month), static_cast<unsigned>(now.day));
     }
-    // The largest of the screen's fonts the words fit in.
-    Font face = Font::VALUE;
-    for (Font f : {Font::VALUE, Font::HEADLINE, Font::TITLE}) {
-      face = f;
-      if (ui::text_width(big, f) <= width_) break;
+    int y = ui::put(what_, 0, 0, width_);
+    if (tall_ && has_date_) {
+      ui::set_text(when_, tessera::date_text(static_cast<uint32_t>(target_) * 86400u + 43200u));
+      y = ui::put(when_, 0, y + ui::mm(1) + ui::px(4), width_);
     }
-    ui::set_font(number_, face);
-    ui::set_text(number_, big);
-    ui::set_text(what_, small);
-    // The number and the words under it, together in the middle of the card.
-    const int nh = ui::line_height(face), wh = small.empty() ? 0 : ui::line_height(Font::BODY);
-    const int top = (height_ - nh - wh) / 2;
-    lv_obj_set_pos(number_, 0, top);
-    lv_obj_set_height(number_, nh);
-    lv_obj_set_pos(what_, 0, top + nh);
-    lv_obj_set_height(what_, wh ? wh : 1);
-  }
+    ui::set_text(what_, what_text_);
+    ui::show(when_, tall_ && has_date_);
 
-  // Light and dark: the theme roles have other values now.
-  void on_theme() override {
-    ui::set_color(number_, theme::INK);
-    ui::set_color(what_, theme::MUTED);
+    const bool counts = has_date_ && left > 0;
+    ui::show(days_, counts);
+    ui::show(word_, !counts);
+    const int room = height_ - y - ui::mm(tall_ ? 4 : 1) - ui::px(4);
+    if (counts) {
+      const std::string number = std::to_string(left), unit = tessera::format(plugin_->text("unit"), left);
+      ui::set_value_font(days_, ui::fit(number, width_, room, unit));
+      ui::set_value(days_, number, unit);
+      ui::put(days_, 0, -1);  // its foot on the tile's foot
+    } else {
+      const std::string word = plugin_->text(!has_date_ ? "no_date" : left == 0 ? "today" : "passed");
+      ui::set_font(word_, ui::text_width(word, Font::HEADLINE) <= width_ && ui::cap_height(Font::HEADLINE) <= room ? Font::HEADLINE : Font::TITLE);
+      ui::set_text(word_, word);
+      ui::put(word_, 0, -1, width_);
+    }
   }
 
  private:
   const tessera::Plugin *plugin_;
   int width_ = 0, height_ = 0;
-  bool has_date_ = false;
+  bool has_date_ = false, tall_ = false;
   long target_ = 0;
   std::string what_text_;
-  lv_obj_t *number_{}, *what_{};
+  lv_obj_t *what_{}, *when_{}, *days_{}, *word_{};
 };
 
 void MyPlugin::setup() {

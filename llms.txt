@@ -10,6 +10,7 @@ Start with AGENTS.md (rules for AI assistants), then docs/MAKING_A_PLUGIN.md.
 
 ## Docs
 - [AGENTS.md](AGENTS.md): rules, the reading order, what "done" means
+- [design/SKILL.md](design/SKILL.md): how a tile, a window and a popup are designed; read it before drawing anything
 - [docs/MAKING_A_PLUGIN.md](docs/MAKING_A_PLUGIN.md): files, steps, the changelog (CHANGELOG.md, a heading per version, shown with an update), how the pieces meet, common mistakes
 - [docs/MANIFEST.md](docs/MANIFEST.md): every field of tessera-plugin.yaml as the check reads it (required fields, types, allowed values, defaults, limits), savers with an example of each kind, a real example, which minor brought a field
 - [docs/FIRMWARE_API.md](docs/FIRMWARE_API.md): tessera::Plugin, tessera::Tile, cards, pictures, screensavers (tessera::Saver, the contract of each step, ui::takes_taps, tessera::wish, what a saver cannot do), popups (tessera::Popup, show_popup, the close key, ui::animate), drawing helpers (a line that rolls: ui::marquee, 0.30), a key that lights by itself (ui::takes_taps, 0.31), values a finger changes shown at once (tessera::wish, the table of fields, 0.31), taking the page over (TileContext::backdrop, 0.38: what matters stays in context.parent, the backdrop is scenery only), sounds, rules, versions (which plugin fits which core, what each minor brought)

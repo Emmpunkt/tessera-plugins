@@ -1,4 +1,4 @@
-# The firmware API (plugin API 0.38)
+# The firmware API (plugin API 0.39)
 
 A plugin's code runs on the screen as an ESPHome component. It talks to Tessera's core through one header:
 
@@ -9,8 +9,8 @@ A plugin's code runs on the screen as an ESPHome component. It talks to Tessera'
 The header lives in the Tessera repository at `components/smart_display/plugin_api.h`; it is the reference, and this
 page explains it. Everything is in namespace `tessera`.
 
-A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.38"` for the parts those
-brought; the plugin API 0.38 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
+A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.39"` for the parts those
+brought; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
 
 A plugin adds to the screen in a few kinds of parts: tiles on a page, cards over the page, tap actions for Tessera's own
 tiles, items in the top bar, rows on the settings page, (0.14) screensavers, which the screen shows over the whole
@@ -1078,7 +1078,8 @@ of sizes.
 | `TITLE` | A card's name (bold). |
 | `BODY_LARGE` | Words on a key. |
 | `BODY` | A card's second line. |
-| `ICON`, `ICON_SMALL` | Icons of Tessera's set. |
+| `ICON`, `ICON_SMALL` | Icons of Tessera's set ([design/icon-set.md](../design/icon-set.md), when to use one: [design/icons.md](../design/icons.md)). |
+| `ICON_LARGE` (0.39) | An icon as the tile's own picture (64 px on the standard look). A 4 MB board has only the weather and the common ones in it: ask `ui::covers(ui::icon(code), Font::ICON_LARGE)`. |
 
 A clock as large as its tile (0.29): the time in the largest of the clocks' digits that fits, then `DIGITS` or `VALUE`.
 `DIGITS_LARGE` and `DIGITS_PAGE` hold digits and the colon alone, so a 12-hour clock writes its AM or PM in a label of
@@ -1113,6 +1114,46 @@ green, `BUSY` its amber, `ALERT` its red, `ACCENT` the look's accent, each made 
 with `ui::set_tone(label, tone, normal)`, a block (a bar, a dot) with `ui::set_fill(block, tone, normal)` (0.9); `normal`
 is the role for `NORMAL`. A level that is good, moderate or bad is `GOOD`, `BUSY` and `ALERT`. Never a colour as a
 number. Before 0.9 a block has no colour by meaning: `TRACK` and `ACCENT`, or the mark's colours where a kind fits.
+
+### Drawing data
+
+The parts Tessera's own tiles draw their data with (0.39). Each is an object as every other: make it once in `create()`, give it a
+size and a place, set what it shows in `on_state`; the same again costs nothing. They are smooth, right in both looks and on any
+card colour, and none of them writes a word. Which one fits which data, and how a tile is laid out with them, is the design
+guide's: [design/data.md](../design/data.md) and [design/layout.md](../design/layout.md).
+
+| Function | What |
+|---|---|
+| `ui::graph(parent, Hue)`, `ui::set_graph(graph, {values, count}, GraphLook)` | A smooth line with a breath of its colour under it and a dot at its end. `low`, `high`: the scale (its own values' by default); `now`: the index of this moment, after which the line is fainter; `line`: a value to compare with, as a dashed line; `area`, `dot`: off when `false`. A `NAN` is skipped. |
+| `ui::graph_point(graph, index)` | Where a value stands in it, for a word at the highest. After its size and values. |
+| `ui::bars(parent, Hue)`, `ui::set_bars(bars, {values, count}, BarsLook)` | Round bars from the left edge to the right. `now`: the bar in full colour, the others soft; `floors`: where each starts, for a range; `hues`: a hue per bar, when each means something else. |
+| `ui::bar_span(bars, index)` | A bar's `x` and `width`, for the word under it. |
+| `ui::ring(parent, Hue, RingLook)`, `ui::set_ring(ring, share)` | A gauge open at its foot, filled to 0..1, or a whole ring (`whole: true`). `NAN` is a ring that knows nothing yet. Make the reading in it: `ui::value(ring, ...)`. |
+| `ui::level(parent, Hue)`, `ui::set_level(level, share, LevelLook)` | A lying line as high as its object. `from`: where it starts, for a range; `mark`: a marker at the share, on a thinner track; `steps`: in that many pieces; `scale`: a pointer on a known scale (`Scale::GOOD_TO_BAD`, `BAD_TO_GOOD`, `COLD_TO_WARM`) instead of a filled line. |
+| `ui::tape(parent, Hue)`, `ui::set_tape(tape, value, low, high)` | A ruler with a pointer: an instrument. |
+| `ui::badge(parent, icon, Hue, small)`, `ui::set_badge(...)` | An icon on a soft disc; it sizes itself. |
+| `ui::value(parent, Font)`, `ui::set_value(value, "21.4", "\u00b0C", before)`, `ui::set_value_font`, `ui::value_width` | A number with its unit small and quiet beside it, or before it. The object is as high as the digits, without a font's air. |
+| `ui::fit(number, width, height, unit)` | The largest font it fits in. |
+| `ui::put(part, x, y, width)` | Places a part by what is seen of it (the top of a label's capitals) and returns where it ends. Negative counts from the right or the foot: `-1` is on the edge. |
+| `ui::show(part, there)` | Hides or shows a part; place what stands around it again. |
+| `ui::cap_height(Font)`, `ui::cap_top(Font)` | The height of the capitals, and the air over them in a line. |
+| `ui::set_color(part, Hue)`, `ui::hue(Hue)` | A label, a block or a part above in a hue: `RED`, `ORANGE`, `YELLOW`, `GREEN`, `TEAL`, `BLUE`, `INDIGO`, `PURPLE`, `PINK`, `GREY`, `INK`. Words get the shade that reads on their card. |
+
+```cpp
+void create(const tessera::TileContext &c) override {
+  name_ = ui::label(c.parent, Font::TITLE);
+  price_ = ui::value(c.parent, Font::VALUE);
+  line_ = ui::graph(c.parent, Hue::GREEN);
+  int y = ui::put(name_, 0, 0, c.width);
+  y = ui::put(price_, 0, y + ui::mm(2)) + ui::mm(3);
+  lv_obj_set_pos(line_, 0, y);
+  lv_obj_set_size(line_, c.width, c.height - y);
+}
+void on_state(JsonObjectConst data) override {
+  ui::set_value(price_, data["price"] | "", "\u20ac", true);
+  ui::set_graph(line_, {values_.data(), values_.size()});
+}
+```
 
 ### The card's own colour
 
@@ -1313,7 +1354,7 @@ readout by it, so the pictures, a video and whatever reads the frames all stand 
 
 ## Versions
 
-A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.38"`; the plugin API 0.38 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). When a
+A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.39"`; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). When a
 screen is built, `smart_display.register_plugin()` compares it with the core's and stops the build with one sentence
 when it does not fit. A plugin fits a core when all three hold:
 
@@ -1385,6 +1426,7 @@ brought:
 | 0.36 | A tile in a page's column or console: `TileContext::place`; `PopupWidth::PAGE`, a popup to read; `ui::scroller`, a room a finger scrolls; `ui::pager`, the screen's own chevrons and dots under a list on a tile ("The column of a page"). |
 | 0.37 | `tessera::backlight(plugin, awake, standby)`: the brightness follows the light in the room, from a plugin that measures it. `tools/check.py` refuses it in a plugin of an older `api`. |
 | 0.38 | A tile over the whole page that takes the page over: `TileContext::backdrop`, the scenery behind the bars ("Taking the page over"). |
+| 0.39 | The parts that draw data: `ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, colours by `Hue`, and `ui::put`, `ui::show`, `ui::fit` to lay them out ("Drawing data"). The room of a tile has the same margin on all four sides, also on the compact look. |
 
 A minor of the app's or the manifest's side only still counts: a plugin that uses what it brought needs an app that
 knows it ([MANIFEST.md](MANIFEST.md), "Which minor brought a field").

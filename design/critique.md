@@ -1,0 +1,37 @@
+# The critique
+
+You made it, so you see what you meant. Look as somebody who did not. Open the pictures one by one (`Read` each file, not the
+overview alone), smallest and largest screen, light and dark, and answer every question with what you **see**, a size and a
+picture's name. "Fine" is no answer. One "no" is a round more.
+
+**In one second**
+1. Cover the name. Do you still know what it is about and what it says?
+2. Blur it. Is there one hero, and is it the answer to the question?
+3. Is there anything on it nobody would miss for a week? Take it off.
+
+**The room**
+4. Does the first thing touch the top edge, the last the foot, the drawing both sides? Measure the empty strip under the last
+   thing: more than `ui::mm(3)` is a fault.
+5. Is the empty room in one place? Air of the same width around everything looks lost; air between two groups looks calm.
+6. On the largest tile: are the hero and the drawing larger than on the tile half its size? Is there a corner of 25 % or more
+   with nothing? Then the size was scaled and not designed.
+7. Do left edges line up, over the whole tile? Count them: one, two with columns.
+
+**The words**
+8. Count the sizes of type (three) and the inks (two and a hue).
+9. Is anything cut with dots, with the longest real name? Shorten the words, take a smaller font, or give it a second line.
+10. Read it aloud. Would you say it so? "Next departure: 25 min" is "in 25 min".
+
+**The drawing**
+11. Is it a drawing of the data, or a decoration (a pattern, a flag, a shape in the corner)? Decoration goes, however pretty.
+12. Is it the first thing you see after the hero? Does it have at least 40 % of a tall tile?
+13. Is there a line, a box, a legend, a number or a colour on it that carries nothing?
+14. Can you tell this moment from the rest?
+
+**The set**
+15. Put it beside Tessera's own tiles on the page picture. Which one looks cheaper? Why?
+16. The states: waiting, empty, failed. Would you hang that on your wall? A name and one grey line at the top of a blank card is
+   not designed: give the sentence the hero's place and size, on the foot, with the tile's badge or its drawing at rest.
+
+Then the question that counts: **would somebody ask "what is that?" because it is beautiful?** If the honest answer is that it
+is tidy, you have a form. Go back to the four sentences: usually the hero is too small, or the drawing is missing.

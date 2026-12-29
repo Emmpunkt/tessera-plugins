@@ -1,0 +1,7 @@
+# Each recipe at the sizes that differ, and as the whole page.
+tiles:
+  - { tile: course, name: Course, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: hours, name: Hours, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: gauge, name: Gauge, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: next, name: Next, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: week, name: Week, sizes: [1x2, 2x2, 3x2, full] }

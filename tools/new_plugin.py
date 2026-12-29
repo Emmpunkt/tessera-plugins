@@ -28,6 +28,9 @@ git clone https://github.com/MaxGramser/tessera-plugins ../tessera-plugins
 ```
 
 - The rules and the order to read the docs in: `../tessera-plugins/AGENTS.md`.
+- **How it looks is half the work.** Before you write or change a tile, a card or a popup, read
+  `../tessera-plugins/design/SKILL.md` whole and follow it: start from its nearest recipe, and go through its critique with
+  your own pictures after every bench.
 - Check the plugin, after every change: `python3 ../tessera-plugins/tools/check.py .` (must print `{id}: ok`).
 - See what it draws on every kind of screen, after every change to its C++, its manifest or `preview.yaml`:
   `python3 ../tessera-plugins/tools/preview.py . --strict` (`--setup` once first; `../tessera-plugins/docs/PREVIEW.md`).

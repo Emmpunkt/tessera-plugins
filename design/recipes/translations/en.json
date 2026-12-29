@@ -1,0 +1,14 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {},
+  "app": {
+    "name": "Design recipes",
+    "summary": "The tiles of the design guide, to look at and to copy from.",
+    "course": "A value over time",
+    "window": "A value over time",
+    "hours": "Amounts per hour",
+    "gauge": "A reading on a scale",
+    "next": "What comes next",
+    "week": "A week of ranges"
+  }
+}

@@ -1,7 +1,8 @@
 {
   "_meta": { "name": "English" },
   "screen": {
-    "days": "1 day | {n} days",
+    "name": "Days until",
+    "unit": "day | days",
     "today": "Today",
     "passed": "Passed",
     "no_date": "Choose a date"
@@ -14,6 +15,6 @@
     "date": "Date",
     "date_hint": "As year-month-day, such as 2026-12-25.",
     "what": "What happens then",
-    "what_hint": "A few words under the number, such as Holidays."
+    "what_hint": "A few words over the number, such as Holidays."
   }
 }

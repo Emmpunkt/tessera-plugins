@@ -5,6 +5,7 @@
 | [MAKING_A_PLUGIN.md](MAKING_A_PLUGIN.md) | You start. The files, the steps, how the pieces meet, common mistakes. |
 | [MANIFEST.md](MANIFEST.md) | You write `tessera-plugin.yaml`. Every field and limit. |
 | [FIRMWARE_API.md](FIRMWARE_API.md) | You write the C++. The API, the life of a tile, drawing, rules. |
+| [../design/SKILL.md](../design/SKILL.md) | Before you draw. The design guide: tiles, windows and popups, with recipes that build. |
 | [FETCH.md](FETCH.md) | Your tile needs data from a web service. |
 | [TRANSLATIONS.md](TRANSLATIONS.md) | You add words or a language. |
 | [PREVIEW.md](PREVIEW.md) | You want to see it on every kind of screen, without one: the bench. |

@@ -172,6 +172,13 @@ def setup(tree):
         say(f'Making the bench\'s Python with ESPHome {version} in {VENV} (a few minutes, once) ...')
         wanted = [f'esphome=={version}', 'pillow', 'aiohttp>=3.12,<4', 'pyyaml']
         uv = shutil.which('uv')
+        if uv and platform.system() == 'Darwin' and platform.machine() == 'x86_64':
+            # ESPHome from 2026.11 pins a cryptography that has no build for an Intel Mac, while its own aioesphomeapi
+            # asks for one that has: the pin alone is replaced (Tessera's docs/BUILDS.md does the same).
+            CACHE.mkdir(parents=True, exist_ok=True)
+            override = CACHE / 'intel-mac.txt'
+            override.write_text('cryptography==48.0.1\n')
+            wanted += ['--override', str(override)]
         if uv:   # uv picks a Python ESPHome supports and installs in seconds
             if not python.exists():
                 run([uv, 'venv', '--quiet', '--python', '3.13', str(VENV)])

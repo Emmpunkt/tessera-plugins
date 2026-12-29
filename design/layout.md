@@ -1,0 +1,94 @@
+# How each size is built
+
+A tile's room is `context.width` by `context.height`; the card's own margin is already off. Never decide by
+`context.columns`: a cell is 132 by 37 pixels on a 2.8-inch screen and 420 by 130 on a 4.3-inch one. Decide by
+millimetres and by shape:
+
+```cpp
+tall_ = h_ >= ui::mm(26) || h_ * 10 > w_ * 7;            // words over the drawing; else words beside it
+page_ = tall_ && h_ >= ui::mm(48) && w_ >= ui::mm(50);   // room for facts, hours, a longer list
+```
+
+## Flat: a cell, or two beside each other
+
+Wider than it is high. Words at the left, the drawing at the right, both from the top to the foot.
+
+```
+Power now       ▂▁▁▂▄█
+€ 0.12          ██████      name at the top, hero on the foot (or over one quiet line)
+Until 16:00     ██████
+```
+
+- The words take half the width, a third when the tile is more than three times as wide as high.
+- Under `ui::mm(10)` of height (one cell of a 2.8-inch screen) there are **two** lines of words: name and hero. The hue of
+  the drawing says the rest.
+- No room for a drawing beside the words? Then the hero alone, as large as it goes, is better than both small.
+
+- **A wide cell has two sides.** With words at the left and nothing at the right it is a small tile that was stretched. The
+  right side takes the drawing, or the answer to the second question (how long still, set as a number on the right edge), or
+  what comes after it. Nothing to put there? Then the hero takes the width: a size larger, over more of it.
+
+## Tall: two cells high or more
+
+Words over the drawing, which takes everything that is left and the whole width.
+
+```
+Bitcoin                +4.2%      name in TITLE; at the right at most one short thing
+$66,214                           hero: up to 22 % of the height, never over 3/4 of the width
+
+        ____/\_/                  drawing: at least 40 % of the height
+  _/\__/
+```
+
+## Page: the whole page, or a large tile of a 10-inch screen
+
+As tall, then in this order while there is room: words under the drawing (hours, days), facts at the foot (at most four, a
+quiet word over a value, on equal columns from the left edge). The hero grows first: a page whose largest letters are as
+large as a cell's is not designed.
+
+A list on a page takes the rows that fit **whole**, each at least `ui::mm(7)` high, and stands on the foot. With room for
+twelve rows and data for four, the four get more height; they do not huddle at the top.
+
+## Large glass
+
+A tile of 3 by 2 cells and more on a 10-inch screen is as large as a whole 4-inch screen, and is read from further away. It is
+the size that goes wrong most: the small tile's words, in a corner, with a white field around them.
+
+- The hero takes a quarter to a third of the height, the drawing half of the area.
+- Split it into two or three areas, on columns, each with one job, and let every area reach the foot: words and hero at the left,
+  the drawing in the middle or at the right, a list as a column of its own.
+- `BODY_LARGE` for everything that is read. `BODY` only under a drawing.
+- Look at the picture and lay a hand over the used part. If a third of the tile stays bare, the hero is too small or the list is
+  too tight: spread its rows, enlarge the number. Do not add things to fill it.
+
+## Distances
+
+| Between | Take |
+|---|---|
+| A name and the value under it, a value and its caption | `ui::mm(1) + ui::px(3)` to `ui::mm(2)` |
+| Two groups (the words and the drawing) | `ui::mm(3)` to `ui::mm(5)`: at least twice the distance inside a group |
+| Two columns | `ui::mm(2)` on a cell, `ui::mm(5)` on a page |
+
+Measure from what is seen: `ui::put` places a label by the top of its capitals and returns the foot of them. A label's own
+box has air above and under its letters, which is why tiles laid out with `lv_obj_set_pos` alone look uneven.
+
+```cpp
+int y = ui::put(name_, 0, 0, w_);              // the capitals touch the top of the room
+y = ui::put(price_, 0, y + ui::mm(2));
+lv_obj_set_pos(line_, 0, y + ui::mm(3));
+lv_obj_set_size(line_, w_, h_ - y - ui::mm(3));   // to the very foot
+ui::put(advice_, 0, -1);                          // or: this part's foot on the tile's foot
+```
+
+## Type
+
+| Role | Font |
+|---|---|
+| Hero, a number | `ui::fit`: `DIGITS_PAGE`, `DIGITS_LARGE`, `DIGITS`, `VALUE`, `HEADLINE` |
+| Hero, a word | `VALUE`, `HEADLINE`; `TITLE` on the smallest cell |
+| Name of the tile | `TITLE` in `INK` on a tall tile, `BODY` in `MUTED` on a flat one |
+| Rows, captions on a page | `BODY_LARGE` |
+| Quiet words | `BODY` in `MUTED` |
+
+`DIGITS` and larger hold digits and `- . , ° %` alone, the clocks' digits not even those: put a currency or a unit in
+`ui::set_value`'s `unit`. On a 10-inch page nothing is smaller than `BODY_LARGE` but the words under a drawing.

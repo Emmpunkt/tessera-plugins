@@ -109,7 +109,7 @@ BENCH_ACTIONS = '''    - action: render_settings
             // A part that shows: a label with words, or a block with a ground of its own (a bar, a badge, a dot); `own`
             // when the plugin drew it, not the core around it (a card's top bar).
             struct Part {{ lv_obj_t *o; lv_area_t a; bool label; std::string text; bool own; }};
-            struct Count {{ int objects = 0, outside = 0, cut = 0, glyph = 0, faint = 0, clipped = 0, overlap = 0; std::string notes;
+            struct Count {{ int objects = 0, outside = 0, cut = 0, glyph = 0, faint = 0, clipped = 0, overlap = 0, margin = 0; std::string notes;
                            std::vector<Part> parts; }};
             // A label's ink against the ground it stands on (the nearest opaque background up its parents), as the WCAG
             // contrast ratio; below 2.5 a person cannot read it, a colour left behind by a change of look most often.
@@ -150,6 +150,15 @@ BENCH_ACTIONS = '''    - action: render_settings
                 seen.x2 = std::min(seen.x2, c.x2); seen.y2 = std::min(seen.y2, c.y2);
               }}
               const bool shows = seen.x2 > seen.x1 && seen.y2 > seen.y1;
+              // Of words, what is seen: from the top of their capitals to the foot of their last line, not their line's box.
+              if (label && shows) {{
+                const lv_font_t *face = lv_obj_get_style_text_font(o, LV_PART_MAIN);
+                lv_font_glyph_dsc_t g;
+                if (face && (lv_font_get_glyph_dsc(face, &g, 'H', 0) || lv_font_get_glyph_dsc(face, &g, '0', 0))) {{
+                  seen.y1 = std::max<int32_t>(seen.y1, a.y1 + lv_font_get_line_height(face) - face->base_line - g.ofs_y - g.box_h);
+                  seen.y2 = std::min<int32_t>(seen.y2, a.y2 - face->base_line);
+                }}
+              }}
               if (shows && label && !text.empty() && lv_obj_get_style_text_opa(o, LV_PART_MAIN) >= LV_OPA_50 && lv_obj_get_style_opa(o, LV_PART_MAIN) >= LV_OPA_50)
                 n.parts.push_back({{o, seen, true, text, own}});
               else if (shows && !label && lv_obj_get_style_bg_opa(o, LV_PART_MAIN) >= LV_OPA_50 && lv_obj_get_style_opa(o, LV_PART_MAIN) >= LV_OPA_50)
@@ -180,12 +189,34 @@ BENCH_ACTIONS = '''    - action: render_settings
                   const Part &x = n.parts[i], &y = n.parts[j];
                   if ((!x.label && !y.label) || (!x.own && !y.own)) continue;
                   if (holds(x.o, y.o) || holds(y.o, x.o)) continue;
+                  // Words that stand whole on a block drawn before them are a key's or a badge's: they are meant there.
+                  if (!x.label && y.a.x1 >= x.a.x1 && y.a.x2 <= x.a.x2 && y.a.y1 >= x.a.y1 && y.a.y2 <= x.a.y2) continue;
                   const int w = std::min(x.a.x2, y.a.x2) - std::max(x.a.x1, y.a.x1), h = std::min(x.a.y2, y.a.y2) - std::max(x.a.y1, y.a.y1);
                   if (w > 2 && h > 2) {{
                     ++n.overlap;
                     if (n.notes.size() < 160) n.notes += "overlap[" + (x.label ? x.text : y.text).substr(0, 24) + "]" + (x.label && y.label ? "[" + y.text.substr(0, 24) + "]" : std::string("[a block]")) + ";";
                   }}
                 }}
+            }};
+            // A card's margin: the words of a tile stand inside it on all four sides, as far from the top as from the left.
+            // Measured by what is seen of a word (the top of its capitals, the foot of its last line; a letter's tail may
+            // hang under it), and as far as its box goes sideways. A picture, a colour or a line may run to the card's edge.
+            auto margins = [&](Count &n, const lv_area_t &room) {{
+              for (const Part &p : n.parts) {{
+                if (!p.label || !p.own) continue;
+                const lv_font_t *face = lv_obj_get_style_text_font(p.o, LV_PART_MAIN);
+                lv_font_glyph_dsc_t g;
+                if (!face || !lv_font_get_glyph_dsc(face, &g, 'H', 0)) {{
+                  if (!face || !lv_font_get_glyph_dsc(face, &g, '0', 0)) continue;
+                }}
+                lv_area_t a; lv_obj_get_coords(p.o, &a);
+                const int air = lv_font_get_line_height(face) - face->base_line - g.ofs_y - g.box_h;
+                const int over = std::max({{room.x1 - a.x1, room.y1 - (a.y1 + air), a.x2 - room.x2, (a.y2 - face->base_line) - room.y2}});
+                if (over > 1) {{
+                  ++n.margin;
+                  if (n.notes.size() < 160) n.notes += "margin[" + p.text.substr(0, 24) + "] " + std::to_string(over) + " px;";
+                }}
+              }}
             }};
             if (saver) {{
               // A plugin's screensaver (plugin API 0.14): its parts in the stage the host gave it (a child of the black
@@ -242,8 +273,14 @@ BENCH_ACTIONS = '''    - action: render_settings
             #endif
               for (uint32_t i = 0; i < lv_obj_get_child_count(w.tile); ++i) walk(lv_obj_get_child(w.tile, i), room, n, true);
               overlaps(n);
-              ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d notes=%s",
-                       (unsigned) w.index, n.objects, n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.notes.c_str());
+              // The side padding is the card's margin on every side: the compact look gives a card less at its top and
+              // foot, which is no reason to have words there.
+              lv_area_t inside = room;
+              const int side = lv_obj_get_style_space_left(w.tile, LV_PART_MAIN);
+              inside.x1 += side; inside.x2 -= side; inside.y1 += side; inside.y2 -= side;
+              if (w.spot != spot_view::WIDGET) margins(n, inside);
+              ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d margin=%d notes=%s",
+                       (unsigned) w.index, n.objects, n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.margin, n.notes.c_str());
             }}
             ESP_LOGI("render", "audit end");
 '''
@@ -371,7 +408,7 @@ CUSTOM_BASE = 'guition'
 PORT_OFFSET = 200   # beside run.py's plugin builds (+100), so the two never meet on one port
 REGION = dict(keepalive=120, clock_24h=True, numbers='point', group_min=1, percent_space=False)
 SETTINGS = re.compile(r'settings pages=(\d+)')
-AUDIT = re.compile(r'audit (?:tile=(\d+)|card|saver) objects=(\d+) outside=(\d+) cut=(\d+) glyph=(\d+) faint=(\d+) clipped=(\d+) overlap=(\d+) notes=(.*)$')
+AUDIT = re.compile(r'audit (?:tile=(\d+)|card|saver) objects=(\d+) outside=(\d+) cut=(\d+) glyph=(\d+) faint=(\d+) clipped=(\d+) overlap=(\d+)(?: margin=(\d+))? notes=(.*)$')
 BOX = re.compile(r'box=(-?\d+),(-?\d+),(-?\d+),(-?\d+)')
 ZONE = 'Europe/Amsterdam'
 SHOWN = re.compile(r'[^a-z0-9_.-]+')
@@ -1093,13 +1130,14 @@ class Bench(run.Run):
         return [AUDIT.search(l).groups() for l in self.lines[start:] if 'audit tile=' in l]
 
     def faults(self, groups, where, names=None):
-        for tile, _, outside, cut, glyph, faint, clipped, overlap, notes in groups:
+        for tile, _, outside, cut, glyph, faint, clipped, overlap, margin, notes in groups:
             place = f'{names[int(tile)]}, {where}' if names and tile is not None and int(tile) in names else where
             found = [f'{n} {what}' for n, what in ((int(outside), 'outside its area'), (int(cut), 'cut with dots'),
                                                    (int(glyph), 'with a character its font lacks'),
                                                    (int(faint), 'too faint to read on its ground'),
                                                    (int(clipped), 'lower than its letters'),
-                                                   (int(overlap), 'over another part')) if int(n)]
+                                                   (int(overlap), 'over another part'),
+                                                   (int(margin or 0), "in the card's margin")) if int(n)]
             if found:
                 self.find('warning', place, f'{", ".join(found)}: {notes.strip(";")}')
 
@@ -1115,6 +1153,8 @@ class Bench(run.Run):
         app = PreviewApp(self.entry, self.states, self.args.live, secrets_from_env(self.entry), self.spec.get('time_zone') or ZONE)
         # A tile's options may hold moments too (a date to count down to).
         examples = examples_of(self.entry, moments(self.spec, self.spec.get('time_zone') or ZONE, self.now))
+        if self.args.tile:
+            examples = [example for example in examples if example['tile'] in self.args.tile]
         own = send_layout.Grid(self.screen.columns, self.screen.rows)
         grids, first = [own], True
         for grid in await self.grids_asked():
@@ -1160,7 +1200,7 @@ class Bench(run.Run):
         record, compiled, origins, bars, left = layout_of(self.entry, examples, grid)
         for example, span in left:
             self.find('info', f'{example["name"]} {span}', f'not on a {grid.columns} x {grid.rows} grid: it does not take '
-                      'that size there, or the pages are full')
+                      'that size there, or the pages are full (--tile shows one tile alone)')
         if not compiled:
             if self.entry.manifest['tiles']:
                 self.find('warning', 'tiles', f'no tile of the plugin fits a {grid.columns} x {grid.rows} grid')
@@ -1830,6 +1870,8 @@ def main():
                         'inches) or 800x480:133 (pixels and dpi), /compact or /standard to choose the look')
     parser.add_argument('--grid', action='append', default=[], help='another grid on every screen that takes it, as 4x3, '
                         'or max for the finest it takes; more than once for several')
+    parser.add_argument('--tile', action='append', default=[], help='only the examples of this tile (its id in the manifest); '
+                        'a plugin with many tiles and sizes fills the eight pages a layout has, and this shows the rest')
     parser.add_argument('--out', type=Path, help='where the pictures go (default: <plugin>/.preview)')
     parser.add_argument('--work', type=Path, help='where the builds go (default: tools/.cache/bench-build)')
     parser.add_argument('--live', action='store_true', help='ask the web services themselves instead of preview.yaml\'s '
