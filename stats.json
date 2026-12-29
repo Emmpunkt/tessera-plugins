@@ -62,9 +62,9 @@
    "homes": 2
   },
   "custom_card": {
-   "likes": 45,
+   "likes": 46,
    "rating": 4.6,
-   "ratings": 174,
+   "ratings": 175,
    "homes": 129
   },
   "dwd_rain": {
@@ -98,9 +98,9 @@
    "homes": 1
   },
   "flip_clock": {
-   "likes": 58,
+   "likes": 59,
    "rating": 4.6,
-   "ratings": 254,
+   "ratings": 255,
    "homes": 140
   },
   "guition_relays": {
@@ -232,8 +232,8 @@
   "screen_camera": {
    "likes": 43,
    "rating": 4.7,
-   "ratings": 195,
-   "homes": 141
+   "ratings": 196,
+   "homes": 143
   },
   "sd_photos": {
    "likes": 3,
@@ -244,13 +244,13 @@
   "select_buttons": {
    "likes": 6,
    "rating": 4.6,
-   "ratings": 14,
+   "ratings": 15,
    "homes": 37
   },
   "status_tile": {
    "likes": 19,
    "rating": 4.7,
-   "ratings": 97,
+   "ratings": 98,
    "homes": 88
   },
   "sweden_public_transport": {
@@ -262,7 +262,7 @@
   "swiss_departures": {
    "likes": 6,
    "rating": 5,
-   "ratings": 8,
+   "ratings": 9,
    "homes": 3
   },
   "tankerkoenig": {
