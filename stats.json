@@ -27,8 +27,8 @@
   },
   "buienradar": {
    "likes": 14,
-   "rating": 4.2,
-   "ratings": 71,
+   "rating": 4.1,
+   "ratings": 72,
    "homes": 60
   },
   "cinema": {
@@ -64,7 +64,7 @@
   "custom_card": {
    "likes": 47,
    "rating": 4.6,
-   "ratings": 177,
+   "ratings": 178,
    "homes": 131
   },
   "dwd_rain": {
@@ -101,7 +101,7 @@
    "likes": 59,
    "rating": 4.6,
    "ratings": 258,
-   "homes": 141
+   "homes": 140
   },
   "guition_relays": {
    "likes": 14,
@@ -143,7 +143,7 @@
    "likes": 28,
    "rating": 4.8,
    "ratings": 105,
-   "homes": 111
+   "homes": 110
   },
   "ov_departures": {
    "likes": 5,
@@ -232,8 +232,8 @@
   "screen_camera": {
    "likes": 43,
    "rating": 4.7,
-   "ratings": 198,
-   "homes": 142
+   "ratings": 199,
+   "homes": 141
   },
   "sd_photos": {
    "likes": 3,
@@ -311,7 +311,7 @@
    "likes": 6,
    "rating": 4.8,
    "ratings": 23,
-   "homes": 27
+   "homes": 26
   },
   "voice_assist": {
    "likes": 27,
