@@ -71,6 +71,11 @@ class Next : public tessera::Tile {
     }
   }
 
+  void on_tap() override {
+    const auto *plugin = plugin_;
+    tessera::show_popup(plugin, [plugin]() { return done(plugin); });
+  }
+
  private:
   enum Form : uint8_t { CELL, STANDING, TALL, PAGE };
   static constexpr int MOST = 7;

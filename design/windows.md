@@ -12,7 +12,7 @@ margins already off. On glass wider than a hand (a 10-inch) that room is one han
 same kind of drawing, so a person sees that this is the tile opened. The title in the bar is the name: do not say it again
 under it.
 
-One column, from the top:
+The recipe is [recipes/components/recipes/window.cpp](recipes/components/recipes/window.cpp). One column, from the top:
 
 ```
 (‹)          Bitcoin                     the bar, Tessera's
@@ -50,6 +50,8 @@ Low          High          Opened        at most four facts, on equal columns, o
 
 A popup takes the room of whatever somebody was doing. It has **one message, one drawing, at most two keys**, and it is gone
 by itself.
+
+The recipe is [recipes/components/recipes/popup.cpp](recipes/components/recipes/popup.cpp).
 
 ```
 (icon)                               (x)     a badge as large as the close key, on its line
