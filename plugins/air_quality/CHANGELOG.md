@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 2026-12-29
+
+- On a 2.8-inch screen the tile of two rows keeps its ring beside the values, also with the even margins plugins get from Tessera's next version on.
+
 ## 0.3.0 - 2026-12-12
 
 - Radon has a second limit of your own: **Radon poor from**, beside **Radon fine up to**. Countries differ in where

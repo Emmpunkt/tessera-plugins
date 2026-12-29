@@ -515,7 +515,7 @@ class Face {
     scale_h_ = std::max(3, ui::px(large_ ? 6 : 4));
     disc_ = lh(Font::ICON_SMALL) + ui::px(large_ ? 14 : 8);
     if (detail) return card();
-    if (W >= ui::px(large_ ? 360 : 240) && H >= ui::px(large_ ? 150 : 100) && W * 10 >= H * 13 && split_view()) return;
+    if (W >= ui::px(large_ ? 360 : 240) && H >= ui::px(large_ ? 150 : 88) && W * 10 >= H * 13 && split_view()) return;
     if (H >= ui::px(large_ ? 170 : 110) && band_view()) return;
     if (W >= ui::px(large_ ? 330 : 210) && wide_view()) return;
     stack_view();

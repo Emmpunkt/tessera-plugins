@@ -3,6 +3,7 @@
 ## 0.5.2 - 2026-12-29
 
 - On a 2.8-inch screen the radar over the whole page keeps the card that says what flies over you, also with the even margins plugins get from Tessera's next version on.
+- With those margins, the tile with the photo or the details leaves out how many aircraft there are on a 2.8-inch screen.
 
 ## 0.5.1 - 2026-12-29
 

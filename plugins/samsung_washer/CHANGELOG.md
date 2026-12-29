@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 - 2026-12-29
+
+- On a 2.8-inch screen the tile of two rows keeps the machine beside the words, also with the even margins plugins get from Tessera's next version on.
+
 ## 0.1.1
 
 - The drum turns smoothly: up to thirty steps a second instead of four, on every screen that shows pictures (the 4-inch
