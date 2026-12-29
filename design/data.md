@@ -29,6 +29,8 @@ every part of that shape is still a value.
 - The moon is the moon, lit as far as it is tonight. The tide is water, standing as high as it stands now.
 - The days until the holiday are the pages still on the calendar, the boxes still in the round of the postman.
 
+How to find it and draw it: [scene.md](scene.md).
+
 Test it: change the data, and the drawing changes with it. Cover the words, and somebody still guesses the subject. If only
 the second is true it is a decoration, and it goes. If you find no such shape, take the table's; a plain line that is large
 and true beats a clever one that needs a word of explanation.

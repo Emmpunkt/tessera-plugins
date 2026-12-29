@@ -1,0 +1,66 @@
+# The thing itself
+
+A graph on a white card is a good tile. The tiles people walk up to do something else: they **are** what they are about. The
+sky tile is no card with facts about the night. It is the night, with the moon lit as it is tonight, and one word: Clear.
+
+Try this first, before you choose a chart. It takes four steps.
+
+1. **Name the thing.** Not the data, the thing in the world: not "tide height" but the sea against a wall; not "flight status"
+   but a plane between two coasts; not "electricity price" but the day, as a clock.
+2. **Find what the data changes about it.** How far it is lit, how high it stands, where it is, how full, how many are left, which
+   part is another colour. One or two things. If nothing about it changes, it is a decoration: take a chart.
+3. **Say the answer in one or two words**, very large: "Clear", "12 cents", "16:05". The thing shows it, the word says it.
+4. **Take away everything else.** No label at what everybody recognises. A quiet line or two for when and until when.
+
+## Things and what moves them
+
+To start from, not to choose from. Each has been drawn, or can be, with the parts there are.
+
+| About | The thing | What the data does to it | The word |
+|---|---|---|---|
+| The night sky | the moon and the stars | the lit part; a star per hour, as bright as the hour is clear | Clear |
+| The way to work | the road, home to work | the jam: that stretch in red, its cars close together | 47 min |
+| A flight | the arc from coast to coast | where the plane is; the part behind it stronger | 16:05 |
+| Power prices | the day as a clock, a stroke per hour | cheap hours green, this hour in ink | 12 cents |
+| The tide | water against a wall | how high it stands, and a mark where it will come to | Rising |
+| A race | the outline of the circuit, the five lights | sectors driven, lights on | Sunday 15:00 |
+| Solar panels | the sun's path over the house | where it is on its path, how thick the path was at each hour | 3.2 kW |
+| A parcel | the street, your door at the end | how many doors still to go | 6 stops |
+| A plant | the pot, seen from the side | how high the water stands in the soil | Thirsty |
+| A pool, a bath, a tank | the water in it | its height, its hue from cold to warm | 24 degrees |
+| Coffee, bread, a wash | the cup, the loaf, the drum | how full, how brown, how far round | 4 min |
+| The wind | long strokes over the tile | their direction and their number | Strong |
+| Noise, music | the wave | its height per moment | Quiet |
+| A match | the pitch, or the two shirts | the score as the hero, the minute along the touchline | 2 - 1 |
+| Days until something | the pages, the candles, the beads | one less each day | 12 days |
+| Snow, sea, sand | a cut through it | how thick each layer is | 85 cm |
+| A person's training | the week as seven columns, the hill they ran | their height, the hill's own profile | 32 km |
+| A word, a quote, a name | the letters | nothing: they are the picture, as wide as the tile | gloaming |
+
+## Drawing a thing so it looks real
+
+- **One light, from one side.** A ball is a ball by its edge of shadow. One gradient over the whole thing does more than ten details.
+- **Know it before you draw it.** The moon's seas are where they are; Orion's stars have their own places and their own sizes; a circuit
+  has its own outline. Look the shape up and put its numbers in the code. A shape somebody recognises is worth ten that are
+  "a bit like it"; a wrong one is worse than a circle.
+- **Two or three tones of one hue on a calm ground.** No outline around it, no cartoon, no icon made large.
+- **Large, and it may touch the room's edge.** At least half the tile, more on a page. On a cell it is still the same thing, smaller and
+  with fewer details, never another picture.
+- **Detail only where it can be seen.** Under `ui::mm(12)` leave out what is finer than two pixels.
+- **Same things stand still.** A seed gives the stars the same places at every paint. What moves, moves because the data did.
+- **Keep the letters free.** Leave out a star behind a word, and end a line before it reaches one.
+- **The right card.** What gives light in the dark stands on `CardColor::INSTRUMENT`. Something warm or cheerful may have a soft card of its own
+  (`CardColor::ORANGE`, `GREEN`, `BLUE`) when the tile is one picture, as a poster is. Everything else stays on the plain card.
+
+## How it is made
+
+One object paints everything, so it costs the screen no more than a label: a room with a handler of `LV_EVENT_DRAW_MAIN`, and in it
+discs, strokes and arcs in whole pixels. What has soft shades (a moon, a cloud, water) is worked out pixel by pixel **once**, in
+`create()`, as how much of one colour each pixel takes; then a change between light and dark is only another colour. Never work a
+picture out in `on_tick`. A board without PSRAM has room for one of 16 KB: 128 by 128 pixels, enough for the CYD's largest.
+
+## When you were given one sentence
+
+"Make a plugin for my plants" is enough. Do not ask what it should look like; that is your work. Choose the question somebody has in
+the hall with their coat on, the thing, the word, all five sizes, and an example answer that looks like a real one. Make it for the
+person who will never open the settings. Ask only what you cannot know: which service, which account.

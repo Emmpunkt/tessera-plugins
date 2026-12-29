@@ -11,6 +11,8 @@ it is a form: labels and values in rows, small words in the middle of a white ca
 
 Read this file whole before you write C++. Then, when you get there:
 
+- [scene.md](scene.md): **read this one first.** How a tile becomes the thing it is about, with eighteen things to start from, and what to do
+  when all you were given is one sentence.
 - [layout.md](layout.md): how each size is built, with the numbers.
 - [data.md](data.md): which drawing fits which data, and how to use it.
 - [icons.md](icons.md): shapes that mean something, when an icon helps and when it is noise, sizes and alignment, and
@@ -30,7 +32,8 @@ Write these down (in your notes, not in the plugin). If you cannot, the tile is 
    washing outside?", not "weather data".
 2. **The answer.** The one thing that is the largest on the tile and answers it: a number, a word, a time, a picture. Say
    it as a person would: "Dry until 16:00" beats "Precipitation 0.0 mm".
-3. **The drawing.** The one picture that makes the answer true at a glance: the line of the day, the bars of the hours, a
+3. **The drawing.** First look for the thing itself ([scene.md](scene.md)): the moon as it is lit tonight, the road with its jam. Else the one
+   picture that makes the answer true at a glance: the line of the day, the bars of the hours, a
    ring, the poster, the logo. Data that has a shape is drawn. Data that has none (a name, a date) is set in large type,
    and then the type is the drawing. A pattern or a picture of the subject behind the words is no drawing: it says nothing
    that changes. Often there is a shape one step further: the days until a race are a weekend on a line of time, the race
