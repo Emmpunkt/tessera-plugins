@@ -42,6 +42,10 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 ## Drawing a thing so it looks real
 
 - **One light, from one side.** A ball is a ball by its edge of shadow. One gradient over the whole thing does more than ten details.
+- **A thing that lies on the tile has one soft shadow, in its own mask**, away from the light, which reaches 0 well before the mask ends:
+  a mask is a rectangle, and a shadow cut off by it shows as a straight edge beside a round thing.
+- **No letter touches the thing.** Work out the words first and give the thing the room that is left, at every size. One drawing over the whole
+  tile is one object to the bench, so it cannot tell you that a number stands on your cup: you find that by looking.
 - **Know it before you draw it.** The moon's seas are where they are; Orion's stars have their own places and their own sizes; a circuit
   has its own outline. Look the shape up and put its numbers in the code. A shape somebody recognises is worth ten that are
   "a bit like it"; a wrong one is worse than a circle.
