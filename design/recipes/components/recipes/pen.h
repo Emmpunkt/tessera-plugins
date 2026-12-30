@@ -293,7 +293,14 @@ class BigWord : public Drawing {
   }
   // Its top left corner, by what is seen of it. Returns its foot.
   int put(int x, int y) {
-    if (is_label_) return ui::put(label_, x, y, w_ + 1);
+    if (is_label_ && !whole_) return ui::put(label_, x, y, w_ + 1);  // too long for its room: it ends in dots
+    // By its ink, as the large letters are: a font keeps some air before its first letter.
+    if (is_label_) {
+      lv_obj_set_width(label_, LV_SIZE_CONTENT);
+      y = ui::put(label_, x, y);
+      lv_obj_set_x(label_, x - lead_);
+      return y;
+    }
     place(x, y, w_, h_);
     return y + h_;
   }
@@ -322,10 +329,11 @@ class BigWord : public Drawing {
     ui::set_font(label_, face);
     if (tinted_) ui::set_color(label_, foot_);
     ui::set_text(label_, line);
-    w_ = std::min(w, ui::text_width(line, face));
     h_ = ui::cap_height(face);
     face_ = face;
     measure();
+    whole_ = ui::text_width(line, face) <= w;
+    w_ = whole_ ? int(x2_ - x1_) : w;
     tail_ = std::max(0, int(std::lround(y2_)));
   }
   // Every letter of the word with the place of its own pixels, in its font's size; the baseline is y = 0.
@@ -346,7 +354,10 @@ class BigWord : public Drawing {
   }
   void measure() {
     x1_ = y1_ = 1e6f, x2_ = y2_ = -1e6f;
-    letters([this](const lv_font_glyph_dsc_t &g, int x, int y) {
+    bool first = true;
+    letters([&](const lv_font_glyph_dsc_t &g, int x, int y) {
+      if (first) lead_ = g.ofs_x;
+      first = false;
       if (!g.box_w || !g.box_h) return;
       x1_ = std::min<float>(x1_, x), y1_ = std::min<float>(y1_, y);
       x2_ = std::max<float>(x2_, x + g.box_w), y2_ = std::max<float>(y2_, y + g.box_h);
@@ -443,11 +454,11 @@ class BigWord : public Drawing {
   struct Taps { int first; float weight[4]; };
   lv_obj_t *parent_{}, *label_{};
   theme::Role role_ = theme::INK, drawn_ = theme::INK;
-  bool tinted_ = false, is_label_ = false;
+  bool tinted_ = false, is_label_ = false, whole_ = true;
   Hue top_ = Hue::INK, foot_ = Hue::INK;
   tessera::Text line_;
   Font face_ = Font::VALUE;
-  int w_ = 0, h_ = 0, tail_ = 0;
+  int w_ = 0, h_ = 0, tail_ = 0, lead_ = 0;
   float x1_ = 0, y1_ = 0, x2_ = 0, y2_ = 0;
   Mask mask_;
 };

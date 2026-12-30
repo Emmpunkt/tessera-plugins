@@ -21,17 +21,18 @@ class Course : public tessera::Tile {
     index_ = c.tile;
     tall_ = h_ >= ui::mm(26) || h_ * 10 > w_ * 7;
     page_ = tall_ && h_ >= ui::mm(48) && w_ >= ui::mm(50);
+    if (w_ >= ui::mm(110)) quiet_ = Font::BODY_LARGE, value_ = Font::HEADLINE;  // large glass is read from across the room
     line_ = ui::graph(c.parent, Hue::GREEN);
     name_ = ui::label(c.parent, tall_ ? Font::TITLE : Font::BODY, tall_ ? theme::INK : theme::MUTED);
     change_ = ui::label(c.parent, tall_ ? Font::TITLE : Font::BODY);
     price_ = ui::value(c.parent, Font::VALUE);
     if (page_)
       for (int i = 0; i < 3; ++i) {
-        fact_[i] = ui::label(c.parent, Font::BODY, theme::MUTED);
-        said_[i] = ui::label(c.parent, Font::BODY_LARGE);
+        fact_[i] = ui::label(c.parent, quiet_, theme::MUTED);
+        said_[i] = ui::label(c.parent, value_);
       }
     if (page_)
-      for (auto &hour : hour_) hour = ui::label(c.parent, Font::BODY, theme::MUTED);
+      for (auto &hour : hour_) hour = ui::label(c.parent, quiet_, theme::MUTED);
   }
 
   void on_state(JsonObjectConst) override {
@@ -84,22 +85,22 @@ class Course : public tessera::Tile {
     int foot = h_;
     if (page_) {
       static const char *const NAMES[] = {"Low", "High", "Opened"}, *const VALUES[] = {"60,702", "66,418", "61,204"};
-      foot = h_ - ui::cap_height(Font::BODY_LARGE);
+      foot = h_ - ui::cap_height(value_);
       for (int i = 0; i < 3; ++i) {
         const int x = w_ * i / 3;
         ui::set_text(fact_[i], NAMES[i]);
         ui::set_text(said_[i], VALUES[i]);
         ui::put(said_[i], x, foot, w_ / 3 - ui::mm(2));
-        ui::put(fact_[i], x, foot - ui::mm(1) - ui::px(4) - ui::cap_height(Font::BODY), w_ / 3 - ui::mm(2));
+        ui::put(fact_[i], x, foot - ui::mm(1) - ui::px(5) - ui::cap_height(quiet_), w_ / 3 - ui::mm(2));
       }
-      foot -= ui::cap_height(Font::BODY) + ui::mm(5) + ui::px(4);
+      foot -= ui::cap_height(quiet_) + ui::mm(5) + ui::px(4);
       static const char *const HOURS[] = {"18:00", "0:00", "6:00", "12:00", "Now"};
       for (int i = 0; i < 5; ++i) {
         ui::set_text(hour_[i], HOURS[i]);
-        const int wide = ui::text_width(HOURS[i], Font::BODY);
-        ui::put(hour_[i], (w_ - wide) * i / 4, foot - ui::cap_height(Font::BODY));
+        const int wide = ui::text_width(HOURS[i], quiet_);
+        ui::put(hour_[i], (w_ - wide) * i / 4, foot - ui::cap_height(quiet_));
       }
-      foot -= ui::cap_height(Font::BODY) + ui::mm(2);
+      foot -= ui::cap_height(quiet_) + ui::mm(2);
     }
     lv_obj_set_size(line_, w_, foot - y);
     lv_obj_set_pos(line_, 0, y);
@@ -108,6 +109,7 @@ class Course : public tessera::Tile {
   const tessera::Plugin *plugin_;
   int w_ = 0, h_ = 0, index_ = -1;
   bool tall_ = false, page_ = false;
+  Font quiet_ = Font::BODY, value_ = Font::BODY_LARGE;
   lv_obj_t *line_{}, *name_{}, *change_{}, *price_{}, *fact_[3]{}, *said_[3]{}, *hour_[5]{};
 };
 
