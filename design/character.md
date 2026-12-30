@@ -5,7 +5,26 @@ bold name at the top left, a large word under it in the same letters, a thing at
 or on peach. Nobody remembers the thirtieth.
 
 That form (**the house form**) is right for a figure somebody reads all day: a temperature, a price, a sensor. For everything
-else, choose a world first. It takes three decisions, and you write them down before you write code.
+else, choose a world first. It takes three decisions after one question, and you write them down before you write code.
+
+## 0. The tone: who hangs this on the wall?
+
+Before any world: who asks for this plugin, and what do they check on it? A charming drawing on a serious thing is as wrong as a dry
+table about a cat. We drew a 3D printer as a toy boat that grew layer by layer. It was lovely, and it was childish: whoever owns a
+printer wants its temperatures, its layers and the time it is done.
+
+| Whoever wants it | Tone | What it is made of | For instance |
+|---|---|---|---|
+| **smiles at it** | a character, a scene, a joke in the right moment | the thing itself, full colour, few figures | a plant, a pet, coffee, beer, a habit |
+| **works it, and just wants it to work** | none of its own: the look of every other Tessera tile | an icon in a disc, a name, a line, its control | a valve, a fan, a lock, any device beside the others |
+| **owns it and follows it** | an instrument: calm, exact, dense but ranked | the plain card, one hue for "at work", real figures lined up, a course over time, a real picture of what it makes | a 3D printer, a car on its charger, solar panels, a server, a heat pump |
+
+For the third: list the five figures its owner looks up in the maker's own app, and in which order. They are on the tile, in that order, as
+far as the size holds them: the first is the hero, a pair (now and target) reads as a pair, each has its unit. A drawing earns its place
+by carrying a figure: a course, a share, a real picture that comes from the device. **Never draw something that is not true**: a boat
+while it prints a bracket, a car of another colour. Money, health, safety and machines are never cute.
+
+When in doubt, it is the third: nobody was ever ashamed of a tile that knew too much and stayed calm.
 
 ## 1. The world: where have you seen this before?
 

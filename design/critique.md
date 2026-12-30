@@ -22,6 +22,10 @@ which object it is, and which two compositions you turned down ([character.md](c
 of 1960)? Do its letters look like another typeface (squeezed, shouting capitals, dots without a reason)? Is there a colour no
 other tile could have? Is there less than a third of air? Keep the idea, and draw it again in Tessera's hand.
 
+**Is the tone right for who hangs it there?** ([character.md](character.md), "The tone"). Would the owner of this machine show it to another
+owner, or explain it away? Name the five figures they look up in the maker's own app: which are on the 2x2, which on the page? Is
+anything drawn that is not so?
+
 **In one second**
 1. Cover the name. Do you still know what it is about and what it says?
 2. Blur it. Is there one hero, and is it the answer to the question?
