@@ -45,7 +45,7 @@ critique you go through with your own pictures after every bench.
    console (`places`, `TileContext::place`), a popup to read (`PopupWidth::PAGE`), a room that scrolls (`ui::scroller`) and
    a news feed (`format: feed`, `as: pages`, `most`), `"0.37"` for a brightness that follows the room
    (`tessera::backlight`), `"0.38"` for a tile that takes the page over (`takeover`, `TileContext::backdrop`), and `"0.39"` for the parts
-   that draw data (`ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, `ui::put`, `Hue`). A plugin builds on a core with the
+   that draw data (`ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, `ui::put`, `Hue`) and for a part a finger drags (`ui::takes_drag`, `on_drag`). A plugin builds on a core with the
    same major and at least its minor, unless a minor after its own is listed as a break: while the major is 0 a name may
    change its meaning, and the core lists those minors (only 0.4 so far); a form a minor takes away fails in the
    compiler at its call instead. So a plugin of 0.7 builds on a core of 0.24, one of 0.3
@@ -65,6 +65,7 @@ critique you go through with your own pictures after every bench.
 | Pictures on a tile (posters, a photo, a logo) | `ui::picture` and `ui::set_picture` with the tile's `pictures` in the manifest; the app fetches them from a host of `permissions.network` or from Home Assistant | docs/FIRMWARE_API.md, "Pictures on a tile" |
 | Photos or files on the SD card in the screen | `tessera::sd` (0.33) with `requires.features: [sd_card]`, and `sd:/...` for `ui::set_picture` | docs/FIRMWARE_API.md, "The SD card" |
 | A key that changes a value of an entity and shows it at once (on and off, play, a setpoint, an option, a volume) | `tessera::wish` (0.31 on tiles, cards and popups), painted from `on_state` | docs/FIRMWARE_API.md, "Values a finger changes" |
+| A dial, a level, a hand of a clock that a finger drags | `ui::takes_drag` and `on_drag` (0.39), sent once when the finger lets go | design/touch.md; docs/FIRMWARE_API.md, "A part a finger drags" |
 | A title, a song, a name that may be longer than its line | `ui::marquee(label)` (0.30) on a label with a width: the text rolls by as on Tessera's own tiles; no animation of your own | docs/FIRMWARE_API.md, "A line that rolls" |
 | The answer of a Home Assistant action (`calendar.get_events`, `nordpool.get_prices_for_date`) | `permissions.ha_commands`, `tessera::send`, and `answers` to map it | docs/MANIFEST.md, "Answers"; docs/FIRMWARE_API.md |
 | To do something in Home Assistant | `tessera::action`, named in `permissions.home_assistant_actions` | docs/FIRMWARE_API.md |

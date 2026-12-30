@@ -309,6 +309,30 @@ ui::takes_taps(plus_);                        // in create() or open(): lights w
 - A tap beside the keys is the tile's own, and lights the tile. Do not make the whole tile one key.
 - A label on the key needs nothing: it takes no taps.
 
+### A part a finger drags (0.39)
+
+A dial that turns, a level that is pulled up, the hand of a clock: `ui::takes_drag(part, way)` in `create()` or `open()`, on a
+part of a tile, a card or a popup, also one you draw yourself. Then `on_drag(const tessera::Drag &drag)` hears the finger.
+
+| `drag.phase` | When | Do |
+|---|---|---|
+| `DOWN` | The finger came down on the part | Remember where the value stood |
+| `MOVE` | It moved | Draw the value under the finger. Send nothing |
+| `UP` | It let go. `drag.moved` is false for a tap on the part | Send it once, with `tessera::wish` |
+| `LOST` | It was no drag of this part after all (the swipe to the next page), or the glass was taken away | Put back what stood there |
+
+- `drag.at` and `drag.from` are in the part's own pixels; `at` may lie outside it. A part that moves with the finger moves its pixels too: let a
+  part that stands still take the drag.
+- `tessera::Drags::UP_DOWN`, `ACROSS` or `ANY` says which way. Over a tile the other way stays the page's: with `UP_DOWN` a swipe that begins on
+  the part still turns the page.
+- While the finger is on it `on_state` may come: keep the value of Home Assistant, and draw it after the finger let go.
+- `ui::detent(drag, value, low, high)` lets the screen click as the value passes a step, as for Tessera's own sliders (a plugin such as Tap sound
+  makes the click).
+- The part takes no taps besides (`UP` with `moved` false is the tap), it is at least `ui::mm(9)` across, and it does not work in a `ui::scroller`
+  or on a screensaver.
+
+How a thing you drag is designed: [design/touch.md](../design/touch.md).
+
 ## The column of a page (0.36)
 
 A large screen's page can have a column of widgets beside its tiles: the time, the weather, the news. It is there to be
@@ -1428,7 +1452,7 @@ brought:
 | 0.36 | A tile in a page's column or console: `TileContext::place`; `PopupWidth::PAGE`, a popup to read; `ui::scroller`, a room a finger scrolls; `ui::pager`, the screen's own chevrons and dots under a list on a tile ("The column of a page"). |
 | 0.37 | `tessera::backlight(plugin, awake, standby)`: the brightness follows the light in the room, from a plugin that measures it. `tools/check.py` refuses it in a plugin of an older `api`. |
 | 0.38 | A tile over the whole page that takes the page over: `TileContext::backdrop`, the scenery behind the bars ("Taking the page over"). |
-| 0.39 | The parts that draw data: `ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, colours by `Hue`, and `ui::put`, `ui::show`, `ui::fit` to lay them out ("Drawing data"). The room of a tile has the same margin on all four sides, also on the compact look. |
+| 0.39 | The parts that draw data: `ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, colours by `Hue`, and `ui::put`, `ui::show`, `ui::fit` to lay them out ("Drawing data"). A part a finger drags: `ui::takes_drag`, `on_drag`, `ui::detent`. The room of a tile has the same margin on all four sides, also on the compact look. |
 
 A minor of the app's or the manifest's side only still counts: a plugin that uses what it brought needs an app that
 knows it ([MANIFEST.md](MANIFEST.md), "Which minor brought a field").
