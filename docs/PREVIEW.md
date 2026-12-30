@@ -123,6 +123,8 @@ python3 tools/preview.py plugins/<id> --strict    # or from the plugin's folder:
 - **It takes a while.** The first build of each of the four default screens takes a few minutes, later runs about half
   a minute each. Give the command a timeout of 20 minutes, or run it in the background and wait for it. A single
   `--board cyd` is the quickest round while the C++ still changes; the four defaults (or `--all`) before you are done.
+- **Does it compile?** After one bench `python3 tools/syntax.py plugins/<id>` answers that in a few seconds, with the compiler's own
+  words. It draws nothing, so it replaces no bench.
 - **Never `--window` or `--watch`.** Both wait for a person and never end on their own.
 - **The check comes first.** The bench runs `tools/check.py` on the plugin with its own Python (which has PyYAML) and
   stops when it fails, so a plugin the app would refuse is never benched.

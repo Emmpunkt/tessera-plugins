@@ -75,6 +75,7 @@ anything yourself: they are smooth, they know both looks, and they take any card
 |---|---|
 | `ui::value(parent, font)`, `ui::set_value(v, "21.4", "\u00b0C")` | The hero when it is a number: the unit small and quiet on its foot, a currency before it. Its box is exactly the digits |
 | `ui::fit(text, width, height, unit)` | The largest font the hero fits in |
+| `BigWord` in `recipes/components/recipes/pen.h` (copy the file) | A hero larger than the screen's largest font: on a page and on a 10-inch tile it nearly always is, and a word has no font over `Font::VALUE` at all |
 | `ui::put(part, x, y, width)` | Places a part by what is seen of it and returns where it ends, so a tile is one column of calls |
 | `ui::graph` | A course over time, with a dot at this moment |
 | `ui::bars` | Amounts per hour, day or month, one of them now; or ranges |
@@ -91,8 +92,10 @@ anything yourself: they are smooth, they know both looks, and they take any card
 1. Write the four sentences.
 2. Copy the nearest recipe's file and give it your data. `preview.yaml` gets a real answer first, with the longest name
    and the largest number you can find, and one with no data.
+   While the C++ changes, `python3 tools/syntax.py plugins/<id>` says in seconds whether it compiles (after one bench).
 3. Bench, then look at **every** picture at its real size, and at the overview with your eyes half closed.
 4. Go through [critique.md](critique.md) as somebody who did not make it and has to find what is wrong. Write down at
    least three things. There are always three in a first version.
-5. Change the design, not the pixels, when the same thing is wrong twice. Go back to 3. A tile that is good took three
-   rounds or more.
+5. Change the design, not the pixels, when the same thing is wrong twice. Go back to 3, and look at **every** size and state
+   again, not at the tile you changed: one function lays out six sizes, and what helped one took the words off another. The bench
+   warns of what lies over something, not of what is gone. A tile that is good took three rounds or more.

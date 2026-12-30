@@ -247,6 +247,7 @@ Two branches, as Tessera has, and each has its own `index.json`:
 pip install pyyaml                      # once: the check reads YAML (Homebrew's Python refuses: use the bench's,
                                         # tools/.cache/preview-venv/bin/python tools/check.py, which has it)
 python3 tools/check.py plugins/<id>     # must print "<id>: ok"
+python3 tools/syntax.py plugins/<id>    # while you write C++: does it compile, in seconds, after one bench
 python3 tools/preview.py plugins/<id> --strict   # the bench: exit 0, no warning in its findings (docs/PREVIEW.md)
 python3 tools/store_image.py plugins/<id>        # its picture on the Plugins page: plugins/<id>/store.png
 ```
