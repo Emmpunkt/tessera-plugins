@@ -55,6 +55,12 @@ Start here for a count of the day, and a tap that adds one.
 
 ![Coffee count on four screens, light and dark](pictures/coffee_count.png)
 
+### [cat_flap](cat_flap)
+
+Start here for in or out, home or away, with a place for each; a silhouette before a light.
+
+![Cat flap on four screens, light and dark](pictures/cat_flap.png)
+
 ### [pomodoro](pomodoro)
 
 Start here for a timer whose thing changes with it, with a break and a popup.

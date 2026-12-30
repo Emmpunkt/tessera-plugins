@@ -1,0 +1,25 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {
+    "cat": "The cat",
+    "out": "Out",
+    "in": "In",
+    "since": "Since {time}",
+    "usually_back": "Usually back",
+    "usually_out": "Usually out",
+    "by": "By {time}",
+    "back_by": "usually back by {time}",
+    "out_by": "usually out by {time}",
+    "in_time": "In {time}",
+    "tomorrow": "Tomorrow",
+    "outside_today": "Outside today",
+    "hours": "{h} h {m} min",
+    "minutes": "{m} min"
+  },
+  "app": {
+    "name": "Cat flap",
+    "summary": "Shows whether the cat is in or out: on the fence in front of the moon or the sun, or asleep in her basket.",
+    "tile_name": "Cat flap",
+    "tile_example": "Out since 21:10"
+  }
+}

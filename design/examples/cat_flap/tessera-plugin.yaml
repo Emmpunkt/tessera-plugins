@@ -1,0 +1,22 @@
+# Whether the cat is in or out. The cat and her day are made up in the C++: no entity, no fetch, no options. Every
+# field is explained in docs/MANIFEST.md.
+id: cat_flap
+version: 0.1.0
+api: "0.39"
+icon: cat
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 14
+
+tiles:
+  - id: cat
+    name: tile_name
+    icon: cat
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1200
+    example: tile_example

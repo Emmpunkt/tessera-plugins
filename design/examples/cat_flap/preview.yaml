@@ -1,0 +1,6 @@
+# What the bench shows (docs/PREVIEW.md), as a cat flap would send it, in minutes since midnight: Nala is out at noon and Pip is
+# in. Miso sends nothing, so she is the made-up cat of cat_flap.cpp: out on a night.
+tiles:
+  - { tile: cat, name: Nala, sizes: [1x1, 2x1, 1x2, 2x2, full], data: { out: true, since: 690, turns: 810, now: 740, trips: [[380, 470], [690, 740]] } }
+  - { tile: cat, name: Pip, sizes: [2x2, full, 1x2, 2x1], data: { out: false, since: 1120, turns: 420, now: 1310, trips: [[410, 570], [795, 1120]] } }
+  - { tile: cat, name: Miso, sizes: [full, 2x2] }
