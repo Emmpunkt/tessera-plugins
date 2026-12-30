@@ -52,11 +52,11 @@
   "utility_stats": 1,
   "vinyl_deck": 6,
   "voice_assist": 27,
-  "waste_collection": 28,
+  "waste_collection": 29,
   "waste_overview": 15,
   "waze_traveltime": 8,
   "weather_warnings": 2,
-  "wifi_qr": 18,
+  "wifi_qr": 19,
   "world_clock": 5
  }
 }
