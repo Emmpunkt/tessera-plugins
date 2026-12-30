@@ -1,0 +1,16 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {
+    "bathroom": "Bathroom",
+    "free": "FREE",
+    "minutes": "{n} min",
+    "nothing": "NO IDEA",
+    "taken": "TAKEN",
+    "waits": "{n} min. The cat waits too."
+  },
+  "app": {
+    "name": "Bathroom free",
+    "summary": "The light through the bathroom door says whether somebody is in there.",
+    "bathroom": "Bathroom"
+  }
+}

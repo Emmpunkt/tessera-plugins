@@ -1,0 +1,14 @@
+# Invented: the door open, somebody in there, and somebody in there for long.
+tiles:
+  - tile: bathroom
+    name: Free
+    sizes: [1x1, 2x1, 1x2, 2x2, full]
+    data: { taken: false }
+  - tile: bathroom
+    name: Taken
+    sizes: [1x1, 2x1, 1x2]
+    data: { taken: true, minutes: 4 }
+  - tile: bathroom
+    name: Long
+    sizes: [2x2, full]
+    data: { taken: true, minutes: 24 }

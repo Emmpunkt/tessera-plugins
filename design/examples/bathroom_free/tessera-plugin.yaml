@@ -1,0 +1,20 @@
+# Whether the bathroom is free, by the light through its door. An example of design/: its states are made up in preview.yaml.
+id: bathroom_free
+version: 0.1.0
+api: "0.39"
+icon: door
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 24
+
+tiles:
+  - id: bathroom
+    name: bathroom
+    icon: door
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 700

@@ -85,5 +85,11 @@ Start here for a way from here to there with something on it: a road, a line, a 
 
 ![Traffic on four screens, light and dark](pictures/traffic.png)
 
+### [bathroom_free](bathroom_free)
+
+Start here for yes or no, taken or free, that is read from the end of the landing.
+
+![Bathroom free on four screens, light and dark](pictures/bathroom_free.png)
+
 Not here on purpose: what looked like another time or another house (a boxing poster, an old concert programme), however well it was
 drawn. A tile hangs between a light and a clock of the screen itself, and belongs there.
