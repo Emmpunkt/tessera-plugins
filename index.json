@@ -1,7 +1,7 @@
 {
  "format": 1,
- "generated": "2026-12-29T14:50:37Z",
- "plugin_api": "0.38",
+ "generated": "2026-12-30T07:30:40Z",
+ "plugin_api": "0.39",
  "blocked": [],
  "featured": [
   "ov_departures",
@@ -31,6 +31,11 @@
   "buienradar": {
    "repo": "https://github.com/heronimonimo/tessera-buienradar",
    "repo_id": 1427704630,
+   "path": "."
+  },
+  "charades": {
+   "repo": "https://github.com/bwente/tessera-charades",
+   "repo_id": 1509122438,
    "path": "."
   },
   "cinema": {
@@ -116,6 +121,11 @@
   "loctek_desk": {
    "repo": "https://github.com/orishas/tessera-loctek-desk",
    "repo_id": 1453842998,
+   "path": "."
+  },
+  "ma_controller": {
+   "repo": "https://github.com/bwente/tessera-ma-controller",
+   "repo_id": 1504599345,
    "path": "."
   },
   "microplant": {
@@ -328,13 +338,13 @@
    "label": "tessera",
    "status": "ok",
    "release": {
-    "version": "0.3.0",
-    "sha": "b14fe9dc0727cd9d7216ced27844bbcf439b0559",
-    "date": "2026-12-12"
+    "version": "0.3.1",
+    "sha": "ebfa8e1c7143120e5fe17f3af4ddaf899eae7fa3",
+    "date": "2026-12-29"
    },
    "manifest": {
     "id": "air_quality",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "api": "0.26",
     "icon": "air-purifier",
     "maintainer": "MaxGramser",
@@ -1092,7 +1102,7 @@
     "nl": "# Luchtkwaliteit\n\nEén tegel die zegt hoe de lucht in een ruimte is. Je kiest de sensoren van de ruimte (een AirGradient ONE, of elke\nCO2-, fijnstof-, VOC-, NOx-, radon-, temperatuur- en vochtsensor die Home Assistant heeft) en wat voor ruimte het is. De tegel\ngeeft één oordeel, laat zien welke waarde afwijkt en noemt een eerste stap.\n\n- **De kaart is het oordeel.** Groen zolang alles goed is, geel als een waarde matig is, rood als er een slecht is.\n- **Een ring met een boog voor elke sensor.** Een boog is heel zolang zijn waarde ideaal is en wordt korter naarmate\n  hij afwijkt. Het getal in het midden is de score van de slechtste waarde, van 100 (ideaal) tot 0.\n- **Hoe groter de tegel, hoe meer hij toont.** Eén cel toont het oordeel en de reden. Grotere tegels krijgen een cel\n  per sensor met de waarde en een kleine schaal: het streepje is de waarde, het gekleurde deel de zone waarin hij valt.\n- **Een tik opent de kaart** met alle waarden. Wijkt er iets af, dan staat er een knop Wat te doen. Die knop, of een tik\n  op een waarde, opent de uitleg: waar het vandaan komt, een eerste stap, en de laatste 24 uur.\n\n## Instellen\n\n1. Voeg de plugin toe aan een scherm in de Tessera-app en laat het scherm bijwerken.\n2. Zet de tegel Luchtkwaliteit op een pagina.\n3. Kies in de instellingen van de tegel de **Soort ruimte**. Die bepaalt wat goed is: een slaapkamer wil koelere,\n   frissere lucht dan een werkplaats.\n4. Kies de sensoren. Met **Vul vanuit een apparaat** kies je één apparaat (een AirGradient ONE bijvoorbeeld) en elke\n   sensor die het heeft wordt ingevuld. Of kies elke sensor zelf: een veld dat je leeg laat telt niet mee. Eén\n   CO2-sensor is al genoeg.\n5. Als je wilt: onder **Eigen grenzen** stel je in waar \"goed\" ophoudt voor een waarde, en voor radon ook waar\n   \"slecht\" begint. Een leeg veld houdt de grens van de ruimte, die het veld toont.\n\n## Hoe hij oordeelt\n\nElke waarde krijgt een score: 100 is ideaal, bij 80 houdt goed op, bij 60 begint slecht. Het oordeel van de tegel is\ndat van de slechtste waarde, zodat één slechte waarde nooit wegvalt tegen vijf goede. De officiële luchtindexen werken\nnet zo.\n\nWat goed is, per soort ruimte:\n\n| Ruimte | CO2 goed tot | CO2 slecht vanaf | PM2.5 goed / slecht | Temperatuur goed | Vocht goed |\n|---|---|---|---|---|---|\n| Woonkamer | 1000 ppm | 1500 ppm | 10 / 25 µg/m³ | 19 tot 24 °C | 40 tot 60 % |\n| Slaapkamer | 800 | 1000 | 10 / 25 | 16 tot 20 °C | 40 tot 60 % |\n| Kantoor | 800 | 1000 | 10 / 25 | 20 tot 24 °C | 40 tot 60 % |\n| Muziekstudio | 800 | 1200 | 10 / 25 | 20 tot 24 °C | 45 tot 55 % |\n| Galerie of collectie | 1000 | 1500 | 5 / 10 | 16 tot 25 °C | 40 tot 60 % |\n| Werkplaats | 1000 | 1500 | 10 / 25 | 15 tot 25 °C | 35 tot 65 % |\n| Babykamer | 800 | 1000 | 10 / 25 | 16 tot 20 °C | 40 tot 60 % |\n| Keuken | 1000 | 1500 | 15 / 35 | 18 tot 25 °C | 40 tot 65 % |\n\n- **PM10** is goed tot twee keer de grens van PM2.5.\n- **VOC als index** (die van Sensirion, zoals een AirGradient hem geeft) is goed tot 150 en slecht vanaf 250. De index\n  is relatief aan de ruimte zelf: 100 is het gemiddelde van de laatste dag, dus hij zegt \"meer dan normaal\", niet\n  hoeveel. Een VOC-sensor in ppb is goed tot 220, een in µg/m³ tot 300.\n- **NOx als index** is goed tot 20.\n- **Radon** is goed tot 100 Bq/m³ en slecht vanaf 300, in elke soort ruimte. Een sensor in pCi/L wordt omgerekend (2,7\n  en 8,1). De grenzen verschillen per land, dus radon heeft er twee van jezelf, allebei in Bq/m³: **Radon goed tot**\n  en **Radon slecht vanaf**. Leeg begint slecht bij drie keer de grens van goed. Deze grenzen gelden\n  voor het gemiddelde van een jaar, en radon gaat per uur op en neer, dus kies een gemiddelde van een dag of langer als\n  je sensor dat heeft. Zonder radonsensor zie je niets van radon en telt het niet mee.\n- **Een muziekstudio en een galerie beoordelen ook hoe gelijk het vocht bleef**: hoe ver het in 24 uur bewoog. Een\n  studio is goed tot 15 punten en slecht vanaf 30, een galerie goed tot 10 en slecht vanaf 20. Hout en papier lijden\n  meer van vocht dat beweegt dan van vocht dat er net naast zit. Het heeft een vochtsensor met statistieken in Home\n  Assistant nodig (elke sensor met een state class heeft die).\n\nDe getallen volgen wat de Wereldgezondheidsorganisatie (fijnstof, radon), het Duitse Umweltbundesamt (CO2 onder 1000 ppm,\nVOC), de WELL-standaard en onderzoek naar slaap en werk (CO2 onder 800 ppm), het Bizot Green Protocol van musea (16 tot\n25 °C, 40 tot 60 %, hooguit 10 punten vocht in 24 uur) en de bouwers van gitaren en piano's (45 tot 55 %) zeggen. Waar\nze het oneens zijn, neemt de tegel het midden.\n\n## De tips\n\nDe uitleg zegt waar een waarde meestal vandaan komt en wat je eerst kunt proberen: een raam open bij CO2, de afzuigkap\nbij fijnstof en NOx, een bevochtiger bij droge lucht. Het zijn vuistregels voor een eerste stap, geschreven voor thuis.\nHet is geen medisch of professioneel advies, en de tegel is geen alarm: een rook- of koolmonoxidemelder blijft wat hij\nis.\n\n## Wat hij aan Home Assistant vraagt\n\nDe tegel leest de sensoren die je kiest. Voor de laatste 24 uur vraagt hij Home Assistant om de statistieken van één\nsensor (`recorder/statistics_during_period`): als je een uitleg opent, en elke tien minuten voor het vocht van een\nstudio of een galerie. Niets verlaat je huis.\n"
    },
    "changelog": {
-    "en": "# Changelog\n\n## 0.3.0 - 2026-12-12\n\n- Radon has a second limit of your own: **Radon poor from**, beside **Radon fine up to**. Countries differ in where\n  poor starts, so you can fill in the limit of yours. Left empty, nothing changes.\n\n## 0.2.0 - 2026-12-12\n\n- Radon, for who measures it: choose a radon sensor (Bq/m³ or pCi/L) and it counts in the verdict and the score, with\n  its own arc, value and explanation. Fine up to 100 Bq/m³, poor from 300, or a limit of your own. Choose an average of\n  a day or longer if your sensor has one. Without a radon sensor the tile stays as it was.\n- The card on a small screen with seven sensors or more: a name no longer runs into its value, it stands above it.\n\n## 0.1.1 - 2026-11-14\n\n- The tile said it keeps 12 KB inside the chip, so a screen with a few other tiles refused it. It keeps next to nothing there: its parts live in the larger memory beside the chip. A screen now takes it as any other tile.\n\n## 0.1.0 - 2026-11-14\n\n- The first version. One tile for the air of a room: a verdict in the colour of the card, a ring with an arc for\n  every sensor, a cell for each value on larger tiles, a card with all of them, and an explanation of each value\n  with where it comes from, a first step and its last 24 hours. Eight kinds of room, limits of your own, and the\n  sensors of one device filled in at once. Needs plugin API 0.26.\n",
+    "en": "# Changelog\n\n## 0.3.1 - 2026-12-29\n\n- On a 2.8-inch screen the tile of two rows keeps its ring beside the values, also with the even margins plugins get from Tessera's next version on.\n\n## 0.3.0 - 2026-12-12\n\n- Radon has a second limit of your own: **Radon poor from**, beside **Radon fine up to**. Countries differ in where\n  poor starts, so you can fill in the limit of yours. Left empty, nothing changes.\n\n## 0.2.0 - 2026-12-12\n\n- Radon, for who measures it: choose a radon sensor (Bq/m³ or pCi/L) and it counts in the verdict and the score, with\n  its own arc, value and explanation. Fine up to 100 Bq/m³, poor from 300, or a limit of your own. Choose an average of\n  a day or longer if your sensor has one. Without a radon sensor the tile stays as it was.\n- The card on a small screen with seven sensors or more: a name no longer runs into its value, it stands above it.\n\n## 0.1.1 - 2026-11-14\n\n- The tile said it keeps 12 KB inside the chip, so a screen with a few other tiles refused it. It keeps next to nothing there: its parts live in the larger memory beside the chip. A screen now takes it as any other tile.\n\n## 0.1.0 - 2026-11-14\n\n- The first version. One tile for the air of a room: a verdict in the colour of the card, a ring with an arc for\n  every sensor, a cell for each value on larger tiles, a card with all of them, and an explanation of each value\n  with where it comes from, a first step and its last 24 hours. Eight kinds of room, limits of your own, and the\n  sensors of one device filled in at once. Needs plugin API 0.26.\n",
     "nl": "# Changelog\n\n## 0.3.0 - 2026-12-12\n\n- Radon heeft een tweede eigen grens: **Radon slecht vanaf**, naast **Radon goed tot**. Waar slecht begint verschilt\n  per land, dus je kunt de grens van jouw land invullen. Laat je hem leeg, dan verandert er niets.\n\n## 0.2.0 - 2026-12-12\n\n- Radon, voor wie het meet: kies een radonsensor (Bq/m³ of pCi/L) en hij telt mee in het oordeel en de score, met een\n  eigen boog, waarde en uitleg. Goed tot 100 Bq/m³, slecht vanaf 300, of een eigen grens. Kies een gemiddelde van een\n  dag of langer als je sensor dat heeft. Zonder radonsensor blijft de tegel zoals hij was.\n- De kaart op een klein scherm met zeven sensoren of meer: een naam loopt niet meer in zijn waarde, hij staat erboven.\n\n## 0.1.1 - 2026-11-14\n\n- De tegel gaf op dat hij 12 KB in de chip houdt, waardoor een scherm met een paar andere tegels hem weigerde. Hij houdt daar bijna niets: zijn onderdelen staan in het grotere geheugen naast de chip. Een scherm neemt hem nu als elke andere tegel.\n\n## 0.1.0 - 2026-11-14\n\n- De eerste versie. Eén tegel voor de lucht in een ruimte: een oordeel in de kleur van de kaart, een ring met een boog\n  per sensor, een cel per waarde op grotere tegels, een kaart met alle waarden, en uitleg per waarde met waar het\n  vandaan komt, een eerste stap en de laatste 24 uur. Acht soorten ruimtes, eigen grenzen, en de sensoren van één\n  apparaat in één keer ingevuld. Heeft plugin-API 0.26 nodig.\n"
    },
    "image": "store.png"
@@ -2186,13 +2196,13 @@
    "label": "tessera",
    "status": "ok",
    "release": {
-    "version": "0.2.0",
-    "sha": "ae25258d1a8d96ae9d6a521ee313179532a7ea08",
-    "date": "2026-10-20"
+    "version": "0.2.1",
+    "sha": "7f4cccfa01f316900fbd8b67865373a8b38b0088",
+    "date": "2026-12-30"
    },
    "manifest": {
     "id": "new_music",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "api": "0.17",
     "icon": "album",
     "maintainer": "MaxGramser",
@@ -2418,7 +2428,7 @@
     "en": "# New music\n\nThe newest albums, EPs and singles of the artists you pick, as a cover flow on a tile: the release in the middle large,\n\"New\" on its cover for two weeks after it came out, its title, artist and kind under it, the releases beside it turned\ntowards it with a reflection under every cover. It moves on by itself every fifteen seconds and runs round. Tap left of\nthe middle cover to go back one, right of it to go on one, and tap the middle cover to open the release with its cover\nlarge: a key there plays it on your Music Assistant player.\n\nThe artists, their releases and the covers come from [Deezer](https://www.deezer.com). You do not need a Deezer\naccount, and the music plays from whatever service your Music Assistant has (Spotify, Apple Music, Tidal, Deezer, your\nown files).\n\n## Set up\n\n1. Add the plugin to a screen in Tessera. The screen builds once.\n2. In Layout, place the **New music** tile from the library's Plugins group. Two rows high or more shows the cover\n   flow; one row high shows a cover beside its title; one cell shows the cover alone.\n3. In the inspector, under **Artists**, type a name and pick the artist, up to eight. The newest releases of all of\n   them show together, newest first.\n4. To play from the screen, choose the tile's player: the inspector offers the players of\n   [Music Assistant](https://www.music-assistant.io) in Home Assistant. Without one the tile shows the releases, and the\n   release's card says how to add a player.\n5. **Show** leaves the singles out; **Next release every** sets how often the flow moves on (0 keeps it still).\n\n## Good to know\n\n- The releases are asked for every six hours, once for each artist. The tile shows the newest twelve of all artists\n  together; a release two of your artists share shows once.\n- Deezer lists a release a little ahead of its day: it shows \"Out in 3 days\" on its cover until it is out.\n- Music Assistant finds the release by its title and artist on its own services, so it plays the best match it finds\n  there. A release that is only on Deezer, with a Music Assistant without Deezer, may play another version or not at\n  all.\n- The screen must be allowed to perform Home Assistant actions (the ESPHome integration's option, which Tessera turns\n  on when it adds the screen).\n- A board without the memory for pictures (the CYD, the Waveshare 3.5-inch, the Hosyond 4-inch) shows a record for\n  every release instead of its cover, its label in a colour of the artist's own, in the same cover flow.\n\n## Privacy\n\nTessera (the app in Home Assistant, not the screen) asks Deezer's API for the artists whose name you type and for the\nreleases of the artists you picked, and fetches the covers from `cdn-images.dzcdn.net`. Deezer sees the address of\nyour Home Assistant and those artists; nothing else of your home. Playing goes from the screen to Home Assistant and\nMusic Assistant only. The screen never reaches the internet.\n"
    },
    "changelog": {
-    "en": "# Changelog\n\n## 0.2.0\n- The covers' places in the flow have no block of their own while a cover comes (plugin API 0.17), so no grey bars\n  stand in the flow when the screen fetches its pictures again. Needs a screen with plugin API 0.17.\n\n## 0.1.1\n- A long title on the release's card takes a smaller face instead of being cut, and Play is offered again when the\n  player has not started after twenty seconds.\n\n## 0.1.0\n- First version: the newest albums, EPs and singles of up to eight artists you pick, from Deezer, as a cover flow of\n  their covers that moves on by itself, with \"New\" on a release of the last two weeks. Tap left or right to go back or\n  on, tap the middle cover to open the release with its cover large and play it on a Music Assistant player. Needs a\n  screen with plugin API 0.13. A board without pictures shows a record for each release instead of its cover.\n"
+    "en": "# Changelog\n\n## 0.2.1\n- A long title keeps its two lines on a tile of one cell on a small screen, also with the wider margin of a newer Tessera.\n\n## 0.2.0\n- The covers' places in the flow have no block of their own while a cover comes (plugin API 0.17), so no grey bars\n  stand in the flow when the screen fetches its pictures again. Needs a screen with plugin API 0.17.\n\n## 0.1.1\n- A long title on the release's card takes a smaller face instead of being cut, and Play is offered again when the\n  player has not started after twenty seconds.\n\n## 0.1.0\n- First version: the newest albums, EPs and singles of up to eight artists you pick, from Deezer, as a cover flow of\n  their covers that moves on by itself, with \"New\" on a release of the last two weeks. Tap left or right to go back or\n  on, tap the middle cover to open the release with its cover large and play it on a Music Assistant player. Needs a\n  screen with plugin API 0.13. A board without pictures shows a record for each release instead of its cover.\n"
    },
    "image": "store.png"
   },
@@ -3188,13 +3198,13 @@
    "label": "tessera",
    "status": "ok",
    "release": {
-    "version": "0.5.1",
-    "sha": "e94c628c92f70724d95a84f28041670f7d4e4770",
+    "version": "0.5.2",
+    "sha": "ebfa8e1c7143120e5fe17f3af4ddaf899eae7fa3",
     "date": "2026-12-29"
    },
    "manifest": {
     "id": "plane_radar",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "api": "0.38",
     "icon": "airplane",
     "maintainer": "MaxGramser",
@@ -3599,7 +3609,7 @@
     "nl": "# Vliegtuigradar\n\nDe vliegtuigen die nu rond je huis in de lucht zijn, op een radar, met foto en route van het dichtstbijzijnde.\n\n- **Een radar die donker blijft**, in de lichte en de donkere stand, met een ring op een derde en twee derde van het\n  bereik, het noorden boven en je huis in het midden. Elk toestel is een vliegtuigje in zijn vliegrichting; het\n  dichtstbijzijnde licht op, met zijn naam ernaast.\n- **Ze bewegen.** Elke minuut komen de posities binnen (elke drie minuten als de radar tien minuten in beeld is), en\n  daartussen schuift het scherm elk toestel elke seconde langs zijn koers op, met zijn eigen snelheid.\n- **Hoe groter de tegel, hoe meer hij zegt.** Eén vak toont de radar en het dichtstbijzijnde toestel. Grotere tegels\n  geven zijn route, afstand, hoogte en snelheid, en zijn foto als er plek is.\n- **Tik voor de hele lucht.** De kaart toont de radar groot en een lijst van de toestellen, dichtstbij eerst. Tik op\n  een toestel, op de radar of in de lijst, en je ziet zijn foto, maatschappij en type, waar het vandaan komt en\n  naartoe gaat, en zijn getallen.\n\n## Instellen\n\n1. Voeg de plugin toe aan een scherm in de Tessera-app.\n2. Zet de tegel Vliegtuigradar op een pagina.\n3. Hij staat bij je huis (de zone Thuis van Home Assistant), tenzij je in de instellingen van de tegel een andere\n   **Plek** kiest: een zone, of een persoon of tracker die beweegt, zodat de radar meegaat.\n4. Kies het **Bereik** (10, 25 of 50 km) en de **Eenheden**: metrisch (km, m, km/h) of luchtvaart (nm, ft, kt).\n\n## Als er geen vliegtuigen staan\n\n| Er staat | Dat betekent |\n|---|---|\n| Vliegtuigen ophalen | Het eerste antwoord is onderweg. |\n| Geen vliegtuigen | Alles werkt, en er vliegt nu niets binnen je bereik. |\n| Nu geen gegevens | De vliegtuigdienst antwoordt niet, of je huis heeft zijn 500 vragen van die dag op. De radar blijft het vanzelf proberen. |\n| Geen verbinding | De Tessera-app in Home Assistant antwoordt niet. Draait die? |\n| Kies een plek | De tegel heeft geen plek met een positie. Kies er een in de instellingen. |\n\n## Waar de gegevens vandaan komen\n\n| Wat | Van | Voorwaarden |\n|---|---|---|\n| Posities | [adsb.lol](https://adsb.lol), live ADS-B van ontvangers van vrijwilligers | Open data (ODbL) |\n| Foto's | [planespotters.net](https://www.planespotters.net) | Elke foto toont zijn fotograaf en planespotters.net |\n| Routes en types | [adsbdb](https://www.adsbdb.com) | Gratis |\n\nToestellen aan de grond, en de auto's van een vliegveld, laat de radar weg: hij toont wat vliegt. Een toestel waarvan\nde transponder geen positie stuurt, zoals sommige militaire, verschijnt niet. Een route is wat het vluchtnummer meestal\nvliegt; op een bijzondere dag kan het een andere zijn.\n\n## Wat je huis verlaat\n\n- Naar adsb.lol, elke één tot drie minuten, alleen zolang een radar in beeld is op een scherm dat wakker is: de\n  positie van je plek afgerond op twee decimalen, ongeveer een kilometer, en het bereik. Verder niets.\n- Naar planespotters.net en adsbdb, voor het toestel dat een tegel, de kaart of een pop-up toont: zijn\n  transpondercode en vluchtnummer. Je plek gaat daar niet heen.\n\nDe Tessera-app vraagt deze diensten; het scherm zelf bereikt geen van alle.\n"
    },
    "changelog": {
-    "en": "# Changelog\n\n## 0.5.1 - 2026-12-29\n\n- The radar no longer runs out of aircraft halfway the day. The free service it asks, adsb.lol, now allows 500 questions a day for one home, and the radar used them up by asking every 30 seconds, also when nobody looked. It now asks only while it is in view on a screen that is awake: every minute at first, every three minutes once it has been in view for ten minutes. In between, every aircraft moves on along its course as before.\n- Over the whole page the radar comes into view sooner: the rings beyond your range are fine dots now, which take far less drawing than whole circles.\n- An empty radar says why. \"Getting aircraft\": the first answer is on its way. \"No aircraft\": nothing flies within your range. \"No data for now\": the aircraft service does not answer. \"No connection\": the Tessera app does not answer. All of these but the second read \"Looking up\" before.\n- Radars with different places or ranges each ask for themselves; with the same place and range, all your screens share one answer.\n\n## 0.5.0 - 2026-12-29\n\n- The radar takes the page over: as a tile over the whole page its face runs on behind the top bar and the page buttons, to every edge of the glass. Switch it off with Takeover in the tile's settings. Swiping, the page buttons and the top bar work as ever. Needs plugin API 0.38.\n\n## 0.4.0 - 2026-11-15\n\n- The radar can be the whole tile, and is at first: its face reaches every edge, dark in both looks, and what flies over you lies on a card at the bottom, as a map's card does (where it flies, its flight, how far and how high), where the tile is large enough. A tap on an aircraft or on the card opens it, anywhere else the card with the whole sky. The radar with its details, as before, is the other choice of the new View setting. Needs plugin API 0.28. The photo comes at last: its address reached the screen cut at 48 characters, so planespotters answered \"not found\".\n\n## 0.3.0 - 2026-11-15\n\n- What flies over you: under or beside the radar, where the tile has room, the nearest aircraft within a reach you choose (1, 2, 3, 5 or 10 km, or the whole range; 3 km at first), with its route, photo and numbers; farther away, the tile says how far the nearest is. Two new settings: Show what flies over (off: the radar alone, as large as the tile) and Over you is within. A tap on an aircraft of the tile, or on the words and photo of the one shown, opens that aircraft at once; anywhere else the card with the whole sky.\n\n## 0.2.0 - 2026-11-15\n\n- Where an aircraft flies comes first: the tile, the card's list and the popup lead with its route (\"Milan to Chicago\", or its airports' codes where the cities do not fit), with its flight and airline under it, and the radar says where the nearest one goes. The photo comes higher: above the words wherever a tile has room for it, and right under the route in the popup. The count of aircraft moved to the end.\n\n## 0.1.1 - 2026-11-15\n\n- The count says how many aircraft the radar shows, within its range of the place, not how many the service sent.\n\n## 0.1.0 - 2026-11-15\n\n- The first version: a radar of the aircraft around your home, with the nearest one's photo and route, a card with\n  every aircraft and a popup for each. Needs plugin API 0.27.\n",
+    "en": "# Changelog\n\n## 0.5.2 - 2026-12-29\n\n- On a 2.8-inch screen the radar over the whole page keeps the card that says what flies over you, also with the even margins plugins get from Tessera's next version on.\n- With those margins, the tile with the photo or the details leaves out how many aircraft there are on a 2.8-inch screen.\n\n## 0.5.1 - 2026-12-29\n\n- The radar no longer runs out of aircraft halfway the day. The free service it asks, adsb.lol, now allows 500 questions a day for one home, and the radar used them up by asking every 30 seconds, also when nobody looked. It now asks only while it is in view on a screen that is awake: every minute at first, every three minutes once it has been in view for ten minutes. In between, every aircraft moves on along its course as before.\n- Over the whole page the radar comes into view sooner: the rings beyond your range are fine dots now, which take far less drawing than whole circles.\n- An empty radar says why. \"Getting aircraft\": the first answer is on its way. \"No aircraft\": nothing flies within your range. \"No data for now\": the aircraft service does not answer. \"No connection\": the Tessera app does not answer. All of these but the second read \"Looking up\" before.\n- Radars with different places or ranges each ask for themselves; with the same place and range, all your screens share one answer.\n\n## 0.5.0 - 2026-12-29\n\n- The radar takes the page over: as a tile over the whole page its face runs on behind the top bar and the page buttons, to every edge of the glass. Switch it off with Takeover in the tile's settings. Swiping, the page buttons and the top bar work as ever. Needs plugin API 0.38.\n\n## 0.4.0 - 2026-11-15\n\n- The radar can be the whole tile, and is at first: its face reaches every edge, dark in both looks, and what flies over you lies on a card at the bottom, as a map's card does (where it flies, its flight, how far and how high), where the tile is large enough. A tap on an aircraft or on the card opens it, anywhere else the card with the whole sky. The radar with its details, as before, is the other choice of the new View setting. Needs plugin API 0.28. The photo comes at last: its address reached the screen cut at 48 characters, so planespotters answered \"not found\".\n\n## 0.3.0 - 2026-11-15\n\n- What flies over you: under or beside the radar, where the tile has room, the nearest aircraft within a reach you choose (1, 2, 3, 5 or 10 km, or the whole range; 3 km at first), with its route, photo and numbers; farther away, the tile says how far the nearest is. Two new settings: Show what flies over (off: the radar alone, as large as the tile) and Over you is within. A tap on an aircraft of the tile, or on the words and photo of the one shown, opens that aircraft at once; anywhere else the card with the whole sky.\n\n## 0.2.0 - 2026-11-15\n\n- Where an aircraft flies comes first: the tile, the card's list and the popup lead with its route (\"Milan to Chicago\", or its airports' codes where the cities do not fit), with its flight and airline under it, and the radar says where the nearest one goes. The photo comes higher: above the words wherever a tile has room for it, and right under the route in the popup. The count of aircraft moved to the end.\n\n## 0.1.1 - 2026-11-15\n\n- The count says how many aircraft the radar shows, within its range of the place, not how many the service sent.\n\n## 0.1.0 - 2026-11-15\n\n- The first version: a radar of the aircraft around your home, with the nearest one's photo and route, a card with\n  every aircraft and a popup for each. Needs plugin API 0.27.\n",
     "nl": "# Changelog\n\n## 0.5.1 - 2026-12-29\n\n- De radar zit niet meer halverwege de dag zonder vliegtuigen. De gratis dienst erachter, adsb.lol, staat nu 500 vragen per dag per huis toe, en die gingen op doordat de radar elke 30 seconden vroeg, ook als niemand keek. Hij vraagt nu alleen als hij in beeld is op een scherm dat wakker is: eerst elke minuut, en elke drie minuten als hij tien minuten in beeld is. Daartussen vliegt elk toestel verder langs zijn koers, zoals voorheen.\n- Over de hele pagina komt de radar sneller in beeld: de ringen buiten je bereik zijn nu fijne stippen, en die kosten veel minder tekenwerk dan hele cirkels.\n- Een lege radar zegt waarom hij leeg is. \"Vliegtuigen ophalen\": het eerste antwoord is onderweg. \"Geen vliegtuigen\": er vliegt niets binnen je bereik. \"Nu geen gegevens\": de vliegtuigdienst antwoordt niet. \"Geen verbinding\": de Tessera-app antwoordt niet. Voorheen stond er bij alles behalve het tweede \"Zoeken\".\n- Radars met een andere plek of een ander bereik vragen elk voor zich; met dezelfde plek en hetzelfde bereik delen al je schermen één antwoord.\n\n## 0.5.0 - 2026-12-29\n\n- De radar neemt de pagina over: als tegel over de hele pagina loopt hij door achter de bovenbalk en de paginaknoppen, tot elke rand van het glas. Uitzetten kan met Takeover in de instellingen van de tegel. Vegen, de paginaknoppen en de bovenbalk werken zoals altijd. Vraagt plugin-API 0.38.\n\n## 0.4.0 - 2026-11-15\n\n- De radar kan de hele tegel zijn, en is dat eerst: het vlak loopt tot elke rand, donker in beide standen, en wat boven je vliegt ligt op een kaartje onderaan, zoals bij een kaart (waar het heen gaat, de vlucht, hoe ver en hoe hoog), waar de tegel groot genoeg is. Een tik op een toestel of op het kaartje opent het, elders de kaart met de hele lucht. De radar met details, zoals eerst, is de andere keuze van de nieuwe instelling Weergave. Vraagt plugin-API 0.28. De foto komt nu echt: het adres kwam afgekapt op 48 tekens bij het scherm, waardoor planespotters \"niet gevonden\" antwoordde.\n\n## 0.3.0 - 2026-11-15\n\n- Wat er boven je vliegt: onder of naast de radar, waar de tegel ruimte heeft, het dichtstbijzijnde toestel binnen een afstand die je kiest (1, 2, 3, 5 of 10 km, of het hele bereik; eerst 3 km), met route, foto en getallen; verder weg zegt de tegel hoe ver het dichtstbijzijnde is. Twee nieuwe instellingen: Laat zien wat overvliegt (uit: alleen de radar, zo groot als de tegel) en Boven je is binnen. Een tik op een toestel op de tegel, of op de tekst en foto van het getoonde, opent dat toestel meteen; elders de kaart met de hele lucht.\n\n## 0.2.0 - 2026-11-15\n\n- Waar een toestel vandaan komt en heen gaat staat voorop: de tegel, de lijst op de kaart en de pop-up beginnen met de route (\"Milaan naar Chicago\", of de codes van de luchthavens waar de steden niet passen), met vlucht en maatschappij eronder, en de radar zegt waar het dichtstbijzijnde heen gaat. De foto staat hoger: boven de tekst waar een tegel er plek voor heeft, en direct onder de route in de pop-up. Het aantal toestellen staat nu onderaan.\n\n## 0.1.1 - 2026-11-15\n\n- Het getal zegt hoeveel toestellen de radar toont, binnen zijn bereik van de plek, niet hoeveel de dienst stuurde.\n\n## 0.1.0 - 2026-11-15\n\n- De eerste versie: een radar van de vliegtuigen rond je huis, met foto en route van het dichtstbijzijnde, een kaart met\n  alle toestellen en een pop-up per toestel. Heeft plugin-API 0.27 nodig.\n"
    },
    "image": "store.png"
@@ -3612,13 +3622,13 @@
    "label": "tessera",
    "status": "ok",
    "release": {
-    "version": "0.1.1",
-    "sha": "ee71f05371ca547f9ce7bc1efd8792baf73f5d85",
-    "date": "2026-12-21"
+    "version": "0.1.2",
+    "sha": "ebfa8e1c7143120e5fe17f3af4ddaf899eae7fa3",
+    "date": "2026-12-29"
    },
    "manifest": {
     "id": "samsung_washer",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "api": "0.31",
     "icon": "washing-machine",
     "maintainer": "MaxGramser",
@@ -3906,7 +3916,7 @@
     "nl": "# Samsung-wasmachine\n\nWat je Samsung-wasmachine doet en hoe lang hij nog moet, in Home Assistant. Werkt met de integratie **SmartThings** en\nmet [LocalThings](https://github.com/mbillow/localthings), dat de machine over je eigen netwerk uitleest, zonder cloud.\n\n- **Een machine die doet wat de jouwe doet.** De was tuimelt door het sop tijdens het wassen, door meer en helder water\n  tijdens het spoelen, en plakt tegen de trommelwand tijdens het centrifugeren. De ring om de deur is hoe ver hij is.\n- **De tijd die hij nog nodig heeft**, op de tegel en in de bovenbalk, en hoe laat hij klaar is.\n- **Klaar blijft klaar.** De tegel wordt groen en blijft dat tot je op dat scherm zegt dat de machine leeg is, tot de\n  volgende was, of twaalf uur lang.\n- **Een tik opent het detailvenster**: de machine groot, met wanneer hij begon, hoe ver hij is, het water en de toeren.\n- **Een popup als de was klaar is**, als je die aanzet.\n\nHome Assistant heeft geen eigen soort voor een wasmachine, dus de plugin leest de sensoren die deze twee ervan maken. Een\nwasmachine van een ander merk heeft andere sensoren en werkt er niet mee.\n\n## Instellen\n\n1. Zorg dat je wasmachine in Home Assistant staat, via **SmartThings** of **LocalThings**.\n2. Voeg de plugin toe aan een scherm in de Tessera-app. Hij vraagt drie sensoren. Zoek op de naam van je wasmachine en\n   kies:\n\n   | De plugin vraagt | In SmartThings | In LocalThings |\n   |---|---|---|\n   | Machinestatus | Machinestatus | Machinestatus |\n   | Taakstatus | Taakstatus | Voortgang (niet het percentage) |\n   | Voltooiingstijd | Voltooiingstijd | Geschatte eindtijd |\n\n3. Zet de tegel **Wasmachine** op een pagina. Die toont de machine die je net koos.\n4. Optioneel: vul in de instellingen van de tegel de opties vanuit een apparaat en kies de wasmachine. De tegel toont dan\n   ook de voortgang die de machine zelf geeft, de temperatuur en de centrifugesnelheid.\n5. Optioneel: zet **Wasmachine: tijd tot klaar** in de bovenbalk van een pagina. Die staat er alleen als er iets te\n   zeggen is.\n6. Optioneel: zet **Popup als de was klaar is** aan in de instellingen van de plugin.\n\nStap je over van de ene integratie naar de andere? Houden de sensoren hun entiteits-id, dan hoef je niets te doen. Met\nandere id's kies je de drie sensoren opnieuw in de instellingen van de plugin en bouw je het scherm.\n\n## Goed om te weten\n\n- De tijd is de schatting van de machine zelf. Die schuift tijdens een was een paar minuten.\n- Alles aan de machine beweegt mee met wat hij doet: water, bellen, was, stoom en het display. Alleen dat stukje van het\n  scherm wordt opnieuw getekend: zo'n dertig keer per seconde op een scherm dat foto's toont, vier keer per\n  seconde op de andere en in de editor. Het gaat rustiger als het scherm het druk heeft, en staat stil onder een open kaart.\n"
    },
    "changelog": {
-    "en": "# Changelog\n\n## 0.1.1\n\n- The drum turns smoothly: up to thirty steps a second instead of four, on every screen that shows pictures (the 4-inch\n  Guition among them), with less work for the screen in each step. The CYD and other screens without that memory keep\n  four a second.\n- Nothing moves behind an open card, a popup or the screensaver.\n\n## 0.1.0\n\n- The first version: a tile with a drawn washing machine, the time left in the top bar, and a popup when the laundry is\n  done. For SmartThings and LocalThings.\n",
+    "en": "# Changelog\n\n## 0.1.2 - 2026-12-29\n\n- On a 2.8-inch screen the tile of two rows keeps the machine beside the words, also with the even margins plugins get from Tessera's next version on.\n\n## 0.1.1\n\n- The drum turns smoothly: up to thirty steps a second instead of four, on every screen that shows pictures (the 4-inch\n  Guition among them), with less work for the screen in each step. The CYD and other screens without that memory keep\n  four a second.\n- Nothing moves behind an open card, a popup or the screensaver.\n\n## 0.1.0\n\n- The first version: a tile with a drawn washing machine, the time left in the top bar, and a popup when the laundry is\n  done. For SmartThings and LocalThings.\n",
     "nl": "# Wijzigingen\n\n## 0.1.0\n\n- De eerste versie: een tegel met een getekende wasmachine, de resterende tijd in de bovenbalk, en een popup als de was\n  klaar is. Voor SmartThings en LocalThings.\n"
    },
    "image": "store.png"
@@ -6115,6 +6125,234 @@
    "image": "store.png"
   },
   {
+   "id": "charades",
+   "repo": "https://github.com/bwente/tessera-charades",
+   "repo_id": 1509122438,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.5.1",
+    "sha": "c0ca5d4e266fbde97d76b53f5975270ad9910174",
+    "date": "2026-12-24",
+    "tag": "v0.5.1"
+   },
+   "manifest": {
+    "id": "charades",
+    "version": "0.5.1",
+    "api": "0.31",
+    "icon": "party-popper",
+    "maintainer": "bwente",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "fun"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 40,
+    "permissions": {
+     "ha_commands": [
+      "call_service:script.charades_packs"
+     ]
+    },
+    "tiles": [
+     {
+      "id": "game",
+      "name": "tile_name",
+      "icon": "party-popper",
+      "sizes": {
+       "min": "1x1",
+       "max": "3x2"
+      },
+      "memory": 1500,
+      "example": "tile_example",
+      "options": [
+       {
+        "id": "team_names",
+        "kind": "text",
+        "multiple": 4,
+        "label": "team_names",
+        "hint": "team_names_hint"
+       },
+       {
+        "id": "own_clues",
+        "kind": "text",
+        "multiple": 16,
+        "label": "own_clues",
+        "hint": "own_clues_hint"
+       }
+      ]
+     }
+    ],
+    "cards": [
+     {
+      "id": "game",
+      "name": "card_name",
+      "wide": true
+     }
+    ],
+    "settings": [
+     {
+      "key": "charades_teams",
+      "label": "setting_teams"
+     },
+     {
+      "key": "charades_rounds",
+      "label": "setting_rounds",
+      "hint": "setting_rounds_hint"
+     },
+     {
+      "key": "charades_seconds",
+      "label": "setting_seconds"
+     },
+     {
+      "key": "charades_skips",
+      "label": "setting_skips",
+      "hint": "setting_skips_hint"
+     },
+     {
+      "key": "charades_category",
+      "label": "setting_category",
+      "hint": "setting_category_hint"
+     },
+     {
+      "key": "charades_clues",
+      "label": "setting_level",
+      "hint": "setting_level_hint"
+     }
+    ],
+    "parts": [
+     {
+      "id": "sounds",
+      "file": "parts/sounds.yaml",
+      "label": "part_sounds",
+      "hint": "part_sounds_hint",
+      "features": [
+       "speaker"
+      ],
+      "flash_kb": 84,
+      "default": true
+     }
+    ]
+   },
+   "translations": {
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "title": "Charades",
+      "tap_to_play": "Tap to play",
+      "tap_to_go_on": "Tap to go on",
+      "teams": "Teams",
+      "rounds": "Rounds",
+      "seconds": "Time per turn",
+      "skips": "Skips per turn",
+      "category": "Category",
+      "level": "Clues",
+      "seconds_value": "{n} s",
+      "no_limit": "No limit",
+      "none": "None",
+      "level_easy": "Easy",
+      "level_both": "Easy and hard",
+      "level_hard": "Hard",
+      "cat_mix": "Mix",
+      "cat_movies": "Movies",
+      "cat_tv": "TV shows",
+      "cat_books": "Books",
+      "cat_songs": "Songs",
+      "cat_animals": "Animals",
+      "cat_actions": "Actions",
+      "cat_characters": "Characters",
+      "cat_own": "Our own",
+      "packs_asking": "Looking for game packs...",
+      "packs_none": "No game packs found in Home Assistant.",
+      "pack_loading": "Loading the pack...",
+      "pack_failed": "That pack did not load. Try again.",
+      "back": "Back",
+      "team_1": "Blue",
+      "team_2": "Green",
+      "team_3": "Purple",
+      "team_4": "Yellow",
+      "start_game": "Start game",
+      "round_of": "Round {n} of {total}",
+      "tiebreak": "Tiebreak",
+      "ready_hint": "Turn the screen so only the actor sees it.",
+      "acts_now": "{team}: your turn",
+      "start_turn": "Start",
+      "get_ready": "Get ready",
+      "got_it": "Got it",
+      "skip": "Skip",
+      "skips_left": "Skip ({n})",
+      "paused": "Paused",
+      "paused_hint": "The clue is hidden until you go on.",
+      "resume": "Go on",
+      "end_turn": "End turn",
+      "times_up": "Time's up",
+      "recap_hint": "Tap a clue to change it",
+      "guessed": "1 guessed | {n} guessed",
+      "more": "More",
+      "done": "Done",
+      "next_team": "Next: {team}",
+      "end_game": "End game",
+      "tap_again": "Sure?",
+      "wins": "Winner: {team}",
+      "tie": "It's a tie!",
+      "play_again": "Play again",
+      "seconds_left": "{n} s left",
+      "open_game": "Open the game",
+      "clues_movies_easy": "Jaws|Titanic|Frozen|Toy Story|Finding Nemo|The Lion King|Shrek|Home Alone|Star Wars|Cinderella|Peter Pan|Aladdin|Moana|Up|Cars|Ghostbusters|King Kong|Spider-Man|Batman|Superman|The Little Mermaid|Beauty and the Beast|Kung Fu Panda|Madagascar|Ratatouille|The Jungle Book|Monsters, Inc.|Jurassic Park|Mary Poppins|The Wizard of Oz|Pinocchio|Bambi|Paddington|Happy Feet|Chicken Run",
+      "clues_movies_hard": "The Godfather|Inception|The Matrix|Forrest Gump|Gravity|Rocky|Psycho|The Shining|Gladiator|Top Gun|Dirty Dancing|Back to the Future|The Terminator|Mission: Impossible|Raiders of the Lost Ark|The Silence of the Lambs|Pulp Fiction|Cast Away|Edward Scissorhands|Singin' in the Rain|Black Swan|The Sixth Sense|Fight Club|Groundhog Day|Life of Pi|Slumdog Millionaire|The Birds|Vertigo|Casablanca|La La Land|Oppenheimer|Die Hard|Speed|The Truman Show|Catch Me If You Can",
+      "clues_tv_easy": "SpongeBob SquarePants|The Simpsons|Sesame Street|Scooby-Doo|Bluey|Paw Patrol|Peppa Pig|Tom and Jerry|Pokemon|The Muppet Show|Teletubbies|The Flintstones|Thomas the Tank Engine|Wheel of Fortune|Dancing with the Stars|American Idol|The Masked Singer|Ninja Warrior|Doctor Who|Friends|MasterChef|Shaun the Sheep|Power Rangers|Bob the Builder",
+      "clues_tv_hard": "Game of Thrones|Breaking Bad|Stranger Things|The Walking Dead|The Office|Lost|Sherlock|The Crown|Survivor|Squid Game|Grey's Anatomy|House|Baywatch|The X-Files|Mad Men|Prison Break|Downton Abbey|Black Mirror|The Great British Bake Off|Bridgerton|Dexter|Twin Peaks|Knight Rider|The Mandalorian|Ted Lasso|Succession|MacGyver|Star Trek",
+      "clues_books_easy": "Harry Potter|The Very Hungry Caterpillar|The Cat in the Hat|Goldilocks|Little Red Riding Hood|The Three Little Pigs|Winnie-the-Pooh|Where the Wild Things Are|Alice in Wonderland|Charlie and the Chocolate Factory|Matilda|The Gruffalo|Jack and the Beanstalk|Green Eggs and Ham|Charlotte's Web|Treasure Island|Rapunzel|The Ugly Duckling|Humpty Dumpty|Snow White|Hansel and Gretel|The Tortoise and the Hare|Goodnight Moon|Diary of a Wimpy Kid|Captain Underpants",
+      "clues_books_hard": "Moby-Dick|Dracula|Frankenstein|The Hobbit|The Hunger Games|Romeo and Juliet|Hamlet|The Da Vinci Code|Pride and Prejudice|War and Peace|Lord of the Flies|The Great Gatsby|Don Quixote|Robinson Crusoe|The Old Man and the Sea|The Time Machine|Around the World in 80 Days|Gulliver's Travels|The Invisible Man|Twilight|Fahrenheit 451|The Girl with the Dragon Tattoo|A Christmas Carol|The Three Musketeers|Eat, Pray, Love|Of Mice and Men|Little Women|The Odyssey",
+      "clues_songs_easy": "Jingle Bells|Happy Birthday|Twinkle Twinkle Little Star|Baby Shark|Let It Go|Old MacDonald Had a Farm|The Wheels on the Bus|Row, Row, Row Your Boat|Itsy Bitsy Spider|If You're Happy and You Know It|YMCA|Macarena|We Will Rock You|Yellow Submarine|Rudolph the Red-Nosed Reindeer|Head, Shoulders, Knees and Toes|Chicken Dance|Umbrella|Happy|Eye of the Tiger|Who Let the Dogs Out|Thriller|Hakuna Matata|I'm a Little Teapot",
+      "clues_songs_hard": "Bohemian Rhapsody|Stairway to Heaven|Stayin' Alive|Dancing Queen|Walking on Sunshine|Smooth Criminal|Purple Rain|Hotel California|Wrecking Ball|Rolling in the Deep|Shake It Off|Single Ladies|Like a Virgin|Knockin' on Heaven's Door|Losing My Religion|Smells Like Teen Spirit|Here Comes the Sun|I Will Survive|Billie Jean|Walk Like an Egyptian|Ring of Fire|Another One Bites the Dust|Splish Splash|Uptown Funk|Livin' on a Prayer|Blinding Lights|Under Pressure|Sweet Dreams",
+      "clues_animals_easy": "Elephant|Monkey|Penguin|Kangaroo|Giraffe|Lion|Snake|Rabbit|Duck|Chicken|Dog|Cat|Horse|Cow|Pig|Frog|Bear|Fish|Butterfly|Bee|Spider|Crab|Turtle|Owl|Mouse|Shark|Crocodile|Tiger|Gorilla|Snail|Octopus|Dolphin|Camel|Sheep|Parrot",
+      "clues_animals_hard": "Flamingo|Sloth|Peacock|Hedgehog|Scorpion|Woodpecker|Ostrich|Praying mantis|Chameleon|Skunk|Porcupine|Seahorse|Jellyfish|Lobster|Hummingbird|Vulture|Platypus|Armadillo|Anteater|Meerkat|Walrus|Beaver|Bat|Raccoon|Mosquito|Rhinoceros|Hippopotamus|Swan|Pufferfish|Stick insect|Koala|Caterpillar|Eagle|Squirrel|Llama",
+      "clues_actions_easy": "Brushing your teeth|Riding a bike|Swimming|Sleeping|Eating spaghetti|Washing your hair|Playing the guitar|Driving a car|Blowing out candles|Flying a kite|Climbing a ladder|Throwing a snowball|Taking a photo|Walking the dog|Reading a book|Skipping rope|Painting a wall|Baking a cake|Building a sandcastle|Blowing bubbles|Playing the drums|Mowing the lawn|Licking an ice cream|Opening a present|Rowing a boat|Bowling|Fishing|Playing tennis|Putting on socks|Sneezing",
+      "clues_actions_hard": "Changing a diaper|Assembling furniture|Parallel parking|Threading a needle|Walking on the moon|Milking a cow|Conducting an orchestra|Bungee jumping|Doing a magic trick|Walking a tightrope|Proposing marriage|Defusing a bomb|Losing your keys|Carving a turkey|Untangling Christmas lights|Taking a selfie|Being stuck in an elevator|Removing a splinter|Herding cats|Fencing|Doing your taxes|Arm wrestling|Sculpting a statue|Directing traffic|Getting a tattoo|Waiting for the bathroom|Water skiing|Missing the bus|Eating something too spicy|Folding a fitted sheet",
+      "clues_characters_easy": "Santa Claus|Mickey Mouse|Pikachu|Super Mario|Elsa|The Easter Bunny|The Tooth Fairy|A pirate|A clown|A robot|A zombie|A mermaid|A superhero|A ballerina|A cowboy|A firefighter|A chef|An astronaut|A magician|Tarzan|The Grinch|Buzz Lightyear|A ninja|A witch|A king",
+      "clues_characters_hard": "Sherlock Holmes|Charlie Chaplin|Albert Einstein|Cleopatra|Napoleon|Elvis Presley|Michael Jackson|Mona Lisa|Darth Vader|James Bond|Indiana Jones|Frankenstein's monster|The Statue of Liberty|Zorro|Robin Hood|Julius Caesar|Leonardo da Vinci|Marilyn Monroe|Beethoven|Gandalf|Medusa|Cupid|Wonder Woman|Usain Bolt|Freddie Mercury|Isaac Newton|Neil Armstrong|Mr. Bean"
+     },
+     "app": {
+      "name": "Charades",
+      "summary": "Host charades with teams, a timer and over 400 clues, with the screen facing the actor.",
+      "tile_name": "Charades",
+      "tile_example": "Tap to play",
+      "card_name": "Charades",
+      "team_names": "Team names",
+      "team_names_hint": "Up to four, in the order they play. Empty: Blue, Green, Purple and Yellow.",
+      "own_clues": "Your own clues",
+      "own_clues_hint": "Up to 16: inside jokes, places, people you know. They join the Mix, and are a category of their own.",
+      "setting_teams": "Teams",
+      "setting_rounds": "Rounds",
+      "setting_rounds_hint": "In a round every team acts once.",
+      "setting_seconds": "Seconds per turn",
+      "setting_skips": "Skips per turn",
+      "setting_skips_hint": "How many clues an actor may pass on in one turn.",
+      "setting_category": "Category",
+      "setting_category_hint": "A team can still change it before its turn.",
+      "setting_level": "Clues",
+      "setting_level_hint": "Easy suits children.",
+      "part_sounds": "Sounds",
+      "part_sounds_hint": "The countdown, each guess, the last ten seconds and the buzzer, on the screen's speaker."
+     }
+    }
+   },
+   "readme": {
+    "en": "# Charades\n\nA round of charades, hosted by the screen. Turn it towards the player who acts: it shows them one clue after another,\nruns the clock and keeps the score. The other players guess, and can follow the game on a TV. Two to four teams take\nturns, for as many rounds as you like, with 410 clues to act out in seven categories: movies, TV shows, books, songs,\nanimals, actions and characters.\n\n> Update Tessera and the screen's firmware first (it needs plugin API 0.31). This is a beta, so please report what goes\n> wrong at https://github.com/bwente/tessera-charades/issues\n\n![Charades on three screens](store.png)\n\n![A game: the choices, whose turn it is, a clue, the last ten seconds, the list of the turn and the scores](docs/how-a-turn-looks.png)\n\n## Set up\n\n1. In Tessera, open **Plugins**, choose **Add with a link**, and fill in `https://github.com/bwente/tessera-charades`.\n   Add the plugin to\n   your screen. The screen builds once.\n2. On a screen with a speaker, leave **Sounds** on: the guessers cannot see the timer, so they hear it.\n3. In Layout, place the **Charades** tile from the library's Plugins group. One cell is enough. The art grows with the\n   tile, and a tall tile also shows the scores.\n4. In the inspector you may type your **team names** and up to sixteen **clues of your own** (family jokes, friends,\n   that one holiday). Left empty, the teams are called by their color.\n\nThat is enough to play. Two things are worth adding from Home Assistant, both below: **Game packs** and the **scoreboard\non a TV**.\n\n## Game packs\n\nA game pack is a themed set of clues you load from Home Assistant. Fourteen come with the plugin, 40 clues each:\nChristmas, Halloween, Holidays all year, Little kids, 80s movies, 80s and 90s, Family movies, Superheroes, Food and\ndrink, Sports and games, Around the house, Jobs, Places and travel, and Sayings.\n\n![The category page with the game packs](docs/choosing-a-pack.png)\n\nAll packs live in one script in Home Assistant. Load it once:\n\n1. In Home Assistant, open **Settings**, **Automations & scenes**, **Scripts**, and choose **Create script**, **Create\n   new script**.\n2. In the menu with the three dots choose **Edit in YAML**, replace what is there with the whole of\n   [`packs/charades_packs.yaml`](https://github.com/bwente/tessera-charades/blob/main/packs/charades_packs.yaml), and\n   save it under the name **Charades packs**. The screen\n   asks for `script.charades_packs`, and Home Assistant makes that from the name the first time you save.\n3. On the screen tap **Category**. The packs stand after the built-in categories. Tap one and it loads.\n\n**To add a pack of your own**, open the script, and under `packs:` add a name with its clues under it, one per line:\n\n```yaml\n        Our family: |\n          Grandpa's fishing trip\n          The time the car broke down\n          Aunt Linda dancing\n```\n\nSave, and it is on the screen the next time you open the category page: nothing is built. Remove a pack the same way.\n\n- A pack holds up to 240 clues, or about 6000 characters. A clue is cut at 48 characters.\n- Up to 60 packs. A name of up to about 17 characters fits its key on a 4-inch screen. Put quotes around a name that is\n  only a number (`\"1999\"`).\n- A pack is played on its own, so its clues are not in the Mix, and it has no easy and hard.\n- \"No game packs found\" means there is no `script.charades_packs`. If the script was first saved under another name,\n  delete it and make it again as Charades packs: changing its entity id later does not change what the screen asks for.\n- After a restart of the screen, choose the pack again.\n\n## Playing\n\n1. Tap the tile. Tap a choice to change it: teams, rounds, time per turn, skips per turn, category or game pack,\n   and how hard the clues are. Then **Start game**.\n2. The screen says whose turn it is. Give it to the player who acts, with the back to everyone else. They may still\n   change the category, then tap **Start** and get three seconds.\n3. Act out the clue: no talking. **Got it** counts a point and brings the next clue; **Skip** passes, while there are\n   skips left. The last ten seconds turn red.\n4. When the time is up, the list of this turn's clues comes. Tap a clue to turn it into guessed or missed, then\n   **Done**.\n5. The next team plays. When every round is played, the team with the most points wins. Teams that\n   tie play on, 30 seconds each, until one leads.\n\nThe back arrow during a turn pauses it and hides the clue. A screen that goes to standby or shows an alert pauses the\nturn too.\n\n## A scoreboard on the TV\n\nThe guessers can follow the game on a TV or any other second screen: whose turn it is, a live countdown, the guesses of\nthe turn, the points and the winner. The clue is never sent, so it cannot show there.\n\n![The scoreboard on a TV](docs/tv-scoreboard.png)\n\nIt is a Home Assistant dashboard, so any TV with a web browser will do. In short:\n\n1. Copy [`charades-scoreboard.js`](https://github.com/bwente/tessera-charades/raw/main/tv/charades-scoreboard.js) into\n   the folder\n   `www` of your Home Assistant configuration, and add `/local/charades-scoreboard.js` as a **JavaScript module** under\n   **Settings**, **Dashboards**, **Resources**.\n2. Make a dashboard with the card `custom:charades-scoreboard`.\n3. Open that dashboard in the TV's browser.\n\nThe [TV setup guide](https://github.com/bwente/tessera-charades/blob/main/docs/tv-setup.md) has every step, also for a\nFire TV, for keeping the TV awake, and for what to do when it does not work.\n\n## With Home Assistant\n\nA helper with a phone can keep the score while the player acts: the buttons **Charades got it**, **Charades skip** and\n**Charades next** do what the keys on the screen do.\n\n**Charades phase** says where the game is: `setup`, `ready`, `countdown`, `acting`, `last_seconds`, `paused`, `recap`,\n`scores` or `over`. **Charades scores** holds the points. The clue itself never leaves the screen.\n\nSome fun to have with it, ready to paste from [Automation\nideas](https://github.com/bwente/tessera-charades/blob/main/docs/automations.md):\n\n- The room takes the team's color, and turns red for the last ten seconds.\n- A voice calls the next team and names the winner.\n- Every team has a victory song.\n- A button in your hand keeps the score.\n\n## Good to know\n\n- A clue does not come back until all the others of its category were shown.\n- The game lives in the screen's memory: a restart ends it. Your choices are kept.\n- The built-in clues are in English. They are in `translations/en.json`, separated by `|`, so a translation brings its own.\n- Made for every screen Tessera supports. It was checked on Tessera's preview bench, on simulated screens from 2.8 to 10.1\n  inches. Played it on a real one? [Say which](https://github.com/bwente/tessera-charades/issues), and how it went.\n\n## Privacy\n\nEverything runs on the screen and in your Home Assistant. The screen asks one script there for its game packs. Nothing is\nfetched from the internet.\n\n## Thanks and license\n\nMade for [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) by Max Gramser. MIT license, see\n[LICENSE](https://github.com/bwente/tessera-charades/blob/main/LICENSE). Names of films, shows, books, songs and\ncharacters belong to their owners, and are here only as clues to act out.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.5.1 - 2026-12-24\n- A game pack that a team chooses for its own turn is now for that turn only. The next team plays the pack of the game again.\n- The scoreboard on a TV takes only numbers for the points, the rounds and the guesses. To have this too, copy `tv/charades-scoreboard.js` into Home Assistant again; the one you have keeps working.\n\n## 0.5.0 - 2026-12-23\n- First public release. The game on the screen is the same as in 0.4.0.\n- A guide for the scoreboard on a TV, with the steps for a Fire TV: `docs/tv-setup.md`.\n- Automation ideas, ready to paste: lights in the team's color, a voice that hosts, victory songs, a score button and more: `docs/automations.md`.\n\n## 0.4.0 - 2026-12-23\n- Art on the tile: four mime actors, one in each team's color, acting beside or above the words. During a game the tile shows the actor of the team whose turn it is. A tile too small for them keeps its icon.\n\n## 0.3.0 - 2026-12-23\n- A scoreboard for the guessers on a TV or any second screen, as a Home Assistant dashboard card: whose turn it is, a live countdown, the guesses, the points and the winner. Copy `tv/charades-scoreboard.js` into Home Assistant; the README has the steps.\n- Two new sensors feed it: \"Charades board\" and \"Charades team names\". The clue is in neither.\n\n## 0.2.0 - 2026-12-23\n- Game packs: themed sets of clues that live in one script in Home Assistant. Add or change a pack there and the screen has it at once, without a build.\n- Fourteen packs to start with, 560 clues: `packs/charades_packs.yaml`.\n- The category is now chosen from a page with every category and pack.\n\n## 0.1.0 - 2026-12-22\n- First version.\n"
+   },
+   "image": "store.png"
+  },
+  {
    "id": "code_lock",
    "repo": "https://github.com/mifricke/tessera-keypad",
    "repo_id": 1444669159,
@@ -7064,331 +7302,6 @@
    },
    "changelog": {
     "en": "# Changelog\n\n## 0.1.0 - 2026-11-20\n- First version: a printer tile (state, file, progress, time left and when it is done, temperatures, layer) and a\n  control card (pause or resume, stop with a second tap to confirm, and the light). For the camera, use Tessera's own\n  camera tile. Needs the Creality WebSocket integration from HACS (see the README).\n"
-   },
-   "image": "store.png"
-  },
-  {
-   "id": "cronotermostato",
-   "repo": "https://github.com/alexcoscia/tessera-cronotermostato",
-   "repo_id": 1444893576,
-   "path": ".",
-   "label": "community",
-   "status": "ok",
-   "release": {
-    "version": "0.2.5",
-    "sha": "a049c956738c209d3045ea7ec1d5164802b09344",
-    "date": "2026-11-24",
-    "tag": "v0.2.5"
-   },
-   "manifest": {
-    "id": "cronotermostato",
-    "version": "0.2.5",
-    "api": "0.24",
-    "icon": "thermometer",
-    "maintainer": "alexcoscia",
-    "license": "MIT",
-    "stage": "beta",
-    "topics": [
-     "home"
-    ],
-    "requires": {
-     "esphome": "2026.6.2"
-    },
-    "boards": "any",
-    "flash_kb": 64,
-    "permissions": {
-     "home_assistant_actions": [
-      "cronotermostato.set_manual",
-      "cronotermostato.resume_auto",
-      "cronotermostato.set_day"
-     ]
-    },
-    "cards": [
-     {
-      "id": "day",
-      "name": "card_name"
-     }
-    ],
-    "tiles": [
-     {
-      "id": "room",
-      "name": "tile_name",
-      "icon": "thermometer",
-      "sizes": {
-       "min": "1x1",
-       "max": "3x2"
-      },
-      "memory": 5000,
-      "domains": [
-       "climate"
-      ],
-      "attributes": [
-       "temperature",
-       "current_temperature",
-       "min_temp",
-       "max_temp",
-       "target_temp_step",
-       "hvac_action"
-      ],
-      "example": "tile_example",
-      "preview": {
-       "title": "{name}",
-       "value": "{temperature}"
-      },
-      "options": [
-       {
-        "id": "room",
-        "kind": "entity",
-        "domains": [
-         "sensor"
-        ],
-        "attributes": [
-         "today_start",
-         "today_end",
-         "today_mode",
-         "today_temp",
-         "today_flags",
-         "today_preset",
-         "slot_end_time",
-         "next_mode",
-         "next_temp",
-         "next_start_time",
-         "manual",
-         "override_until_time",
-         "status",
-         "edit_info",
-         "edit_seq",
-         "edit_n"
-        ],
-        "label": "room",
-        "hint": "room_hint"
-       },
-       {
-        "id": "edit",
-        "kind": "toggle",
-        "label": "edit",
-        "hint": "edit_hint",
-        "default": true
-       }
-      ]
-     }
-    ]
-   },
-   "translations": {
-    "en": {
-     "_meta": {
-      "name": "English"
-     },
-     "screen": {
-      "now": "Now {n}",
-      "right_now": "Now",
-      "auto": "Auto",
-      "auto_named": "Auto · {name}",
-      "manual": "Manual",
-      "manual_until": "Manual until {time}",
-      "until": "Until {time}",
-      "then": "Then {value} at {time}",
-      "paused": "Paused",
-      "unavailable": "Unavailable",
-      "holiday": "Holiday",
-      "no_room": "Choose a room",
-      "no_program": "No program",
-      "problem": "Problem",
-      "heat": "Heating",
-      "cool": "Cooling",
-      "off": "Off",
-      "heat_s": "Heat",
-      "cool_s": "Cool",
-      "decimal": ".",
-      "no_bands": "No bands today",
-      "more": "+{n} more",
-      "edit_open": "Edit",
-      "edit_start": "Start",
-      "edit_end": "End",
-      "edit_delete": "Delete",
-      "edit_back": "Back",
-      "confirm_q": "Delete this band?",
-      "confirm_q_s": "Delete?",
-      "confirm_shared": "Shared program: {n} rooms",
-      "confirm_shared_s": "{n} rooms",
-      "confirm_yes": "Confirm",
-      "confirm_no": "Cancel",
-      "edit_empty": "No bands. Tap + to add one",
-      "room_one": "room",
-      "room_many": "rooms",
-      "locked_band": "Locked",
-      "save": "Save",
-      "saving": "...",
-      "saved": "Saved",
-      "error": "Error",
-      "not_saved": "Not saved",
-      "msg_saving": "Saving...",
-      "msg_saved": "Saved",
-      "msg_edit_blocked": "Cannot move any further",
-      "msg_edit_blocked_s": "Limit",
-      "msg_locked": "Locked band: not editable here",
-      "msg_locked_s": "Locked",
-      "msg_full": "Full: 16 bands",
-      "msg_full_s": "Full",
-      "msg_no_space": "No room for a new band",
-      "msg_no_space_s": "No room",
-      "notice_elsewhere": "Changed elsewhere",
-      "notice_elsewhere_s": "Changed",
-      "notice_day": "New day: bands reloaded",
-      "notice_day_s": "New day",
-      "block_locked": "Locked band: cannot save from here",
-      "block_locked_s": "Locked",
-      "block_damaged": "Not editable from here",
-      "block_damaged_s": "Not here",
-      "block_not_dirty": "Nothing changed",
-      "block_not_dirty_s": "Same",
-      "block_too_long": "Too long to send",
-      "block_too_long_s": "Too long",
-      "block_invalid": "Bands not valid",
-      "block_invalid_s": "Not valid",
-      "err_stale_day": "Not saved: the day has changed",
-      "err_stale_day_s": "New day",
-      "err_conflict": "Not saved: changed elsewhere",
-      "err_conflict_s": "Changed",
-      "err_day_locked": "Not saved: the day has a locked band",
-      "err_day_locked_s": "Locked",
-      "err_invalid_bands": "Not saved: bands not valid",
-      "err_invalid_bands_s": "Not valid",
-      "err_temp_range": "Not saved: temperature out of range",
-      "err_temp_range_s": "Out of range",
-      "err_invalid_program": "Not saved: program not valid",
-      "err_invalid_program_s": "Not valid",
-      "err_room_not_ready": "Not saved: room not ready",
-      "err_room_not_ready_s": "Not ready",
-      "err_not_sent": "Not sent to Home Assistant",
-      "err_not_sent_s": "Not sent",
-      "err_timeout": "Not saved: no answer",
-      "err_timeout_s": "No answer",
-      "err_unknown": "Not saved",
-      "err_unknown_s": "Not saved"
-     },
-     "app": {
-      "name": "Cronotermostato",
-      "summary": "Weekly heating programs for your rooms: set the temperature and see today's bands on a bar.",
-      "tile_name": "Room program",
-      "tile_example": "21.5, until 18:00",
-      "card_name": "Today's bands",
-      "room": "Room program sensor",
-      "room_hint": "The room's program sensor of the cronotermostato integration, such as sensor.living_room_program. The list shows every sensor: pick the one that ends in _program.",
-      "edit": "Allow editing the bands",
-      "edit_hint": "Shows the key Edit on the card of the bands, to change today's bands from the screen. The program is shared: the change reaches every room that uses it. Needs the integration 0.3.2 or later."
-     }
-    },
-    "it": {
-     "_meta": {
-      "name": "Italiano"
-     },
-     "screen": {
-      "now": "Adesso {n}",
-      "right_now": "Adesso",
-      "auto": "Auto",
-      "auto_named": "Auto · {name}",
-      "manual": "Manuale",
-      "manual_until": "Manuale fino alle {time}",
-      "until": "Fino alle {time}",
-      "then": "Poi {value} alle {time}",
-      "paused": "In pausa",
-      "unavailable": "Non disponibile",
-      "holiday": "Festivo",
-      "no_room": "Scegli una stanza",
-      "no_program": "Nessun programma",
-      "problem": "Problema",
-      "heat": "Riscaldamento",
-      "cool": "Raffrescamento",
-      "off": "Spento",
-      "heat_s": "Caldo",
-      "cool_s": "Freddo",
-      "decimal": ",",
-      "no_bands": "Nessuna fascia oggi",
-      "more": "+{n} altre",
-      "edit_open": "Modifica",
-      "edit_start": "Inizio",
-      "edit_end": "Fine",
-      "edit_delete": "Elimina",
-      "edit_back": "Indietro",
-      "confirm_q": "Eliminare questa fascia?",
-      "confirm_q_s": "Eliminare?",
-      "confirm_shared": "Programma condiviso da {n} stanze",
-      "confirm_shared_s": "{n} stanze",
-      "confirm_yes": "Conferma",
-      "confirm_no": "Annulla",
-      "edit_empty": "Nessuna fascia. Tocca + per aggiungerne una",
-      "room_one": "stanza",
-      "room_many": "stanze",
-      "locked_band": "Bloccata",
-      "save": "Salva",
-      "saving": "...",
-      "saved": "Salvato",
-      "error": "Errore",
-      "not_saved": "Non salvato",
-      "msg_saving": "Salvataggio...",
-      "msg_saved": "Salvato",
-      "msg_edit_blocked": "Non si può spostare oltre",
-      "msg_edit_blocked_s": "Limite",
-      "msg_locked": "Fascia bloccata: non modificabile da qui",
-      "msg_locked_s": "Bloccata",
-      "msg_full": "Pieno: 16 fasce",
-      "msg_full_s": "Pieno",
-      "msg_no_space": "Nessuno spazio per una fascia",
-      "msg_no_space_s": "No spazio",
-      "notice_elsewhere": "Cambiato altrove",
-      "notice_elsewhere_s": "Cambiato",
-      "notice_day": "Giorno cambiato: fasce ricaricate",
-      "notice_day_s": "Nuovo giorno",
-      "block_locked": "Fascia bloccata: non si salva da qui",
-      "block_locked_s": "Bloccata",
-      "block_damaged": "Non modificabile da qui",
-      "block_damaged_s": "Non qui",
-      "block_not_dirty": "Nessuna modifica",
-      "block_not_dirty_s": "Uguale",
-      "block_too_long": "Troppo lungo da inviare",
-      "block_too_long_s": "Troppo",
-      "block_invalid": "Fasce non valide",
-      "block_invalid_s": "Non valide",
-      "err_stale_day": "Non salvato: il giorno è cambiato",
-      "err_stale_day_s": "Nuovo giorno",
-      "err_conflict": "Non salvato: cambiato altrove",
-      "err_conflict_s": "Cambiato",
-      "err_day_locked": "Non salvato: il giorno ha una fascia bloccata",
-      "err_day_locked_s": "Bloccata",
-      "err_invalid_bands": "Non salvato: fasce non valide",
-      "err_invalid_bands_s": "Non valide",
-      "err_temp_range": "Non salvato: temperatura fuori limite",
-      "err_temp_range_s": "Fuori limite",
-      "err_invalid_program": "Non salvato: programma non valido",
-      "err_invalid_program_s": "Non valido",
-      "err_room_not_ready": "Non salvato: stanza non pronta",
-      "err_room_not_ready_s": "Non pronta",
-      "err_not_sent": "Non inviato a Home Assistant",
-      "err_not_sent_s": "Non inviato",
-      "err_timeout": "Non salvato: nessuna risposta",
-      "err_timeout_s": "Nessuna risposta",
-      "err_unknown": "Non salvato",
-      "err_unknown_s": "Non salvato"
-     },
-     "app": {
-      "name": "Cronotermostato",
-      "summary": "Programmi settimanali di riscaldamento per le stanze: imposta la temperatura e vedi le fasce di oggi.",
-      "tile_name": "Programma stanza",
-      "tile_example": "21,5, fino alle 18:00",
-      "card_name": "Fasce di oggi",
-      "room": "Sensore programma della stanza",
-      "room_hint": "Il sensore programma della stanza dell'integrazione cronotermostato, per esempio sensor.soggiorno_programma. L'elenco mostra tutti i sensori: scegli quello che finisce per _programma.",
-      "edit": "Consenti la modifica delle fasce",
-      "edit_hint": "Mostra il tasto Modifica nella card delle fasce, per cambiare le fasce di oggi dallo schermo. Il programma è condiviso: la modifica arriva a tutte le stanze che lo usano. Richiede l'integrazione 0.3.2 o successiva."
-     }
-    }
-   },
-   "readme": {
-    "en": "# Cronotermostato\n\nA room tile for the cronotermostato integration of Home Assistant. It shows the room's target temperature with **+** and\n**-** keys, the program that rules the room, and a bar with today's bands (heating, cooling, off). A tap on the bar opens\nthe list of today's bands.\n\n> **Tried on a real screen: the Waveshare 7B** (by the author, with the integration 0.3.2 or newer). The other boards\n> (the 2.8-inch CYD, the 4-inch and 10.1-inch Guition) were checked on the plugin bench only. See \"What is not tried yet\".\n\n## Needs\n\n- The **[cronotermostato integration](https://github.com/alexcoscia/cronotermostato) 0.2.0 or later** in Home Assistant (not the other Home Assistant package with a similar name). Older versions do not give the tile today's bands.\n  To **edit the bands from the display** (see below) it must be **0.3.2 or later**: the screen reads `edit_info`,\n  `edit_seq`, `edit_n` and `today_flags`, and calls `cronotermostato.set_day`. **Update the integration first, then the\n  plugin** (never the other way round). With an older integration the editing is not offered or cannot save: before 0.3.1\n  the card is read-only; with 0.3.1 it shows the key Edit but Save always says \"Not editable from here\" (no `edit_n`). The\n  bar also needs `today_flags` to tell the automatic bands apart, so use 0.3.2 with this plugin version.\n- A `climate` entity for the room, and the room's program sensor from the integration, `sensor.<room>_program` (in an\n  Italian Home Assistant `sensor.<room>_programma`).\n- The screen must be allowed to call three Home Assistant actions: `cronotermostato.set_manual` and\n  `cronotermostato.resume_auto` (the keys and the pill) and `cronotermostato.set_day` (Save in the editing of the bands).\n\n## Set up\n\n**First, the integration in Home Assistant** (skip this if it is already installed and a room has a program):\n\n1. Install [cronotermostato](https://github.com/alexcoscia/cronotermostato) with HACS: search **Cronotermostato** and\n   **Download** it. Restart Home Assistant. (If it does not show up in the search, add\n   `https://github.com/alexcoscia/cronotermostato` under **Custom repositories**, category **Integration**.)\n2. **Settings**, **Devices & services**, **Add integration**, search **Cronotermostato**, and add it.\n3. Make a program and assign it to the room: open **Cronotermostato** in the sidebar (the editor), create a program\n   (a name, seven days of slots), and assign it to the room's `climate` entity. The integration then creates\n   `sensor.<room>_program` (`sensor.<room>_programma` in an Italian Home Assistant), the sensor the tile needs.\n\n**Then, in Tessera:**\n\n1. In the Tessera app, open **Plugins** and enable **Cronotermostato** for the screen. The screen builds once.\n2. Open the screen's **Layout** and place the **Room program** tile on a page. It starts at one cell and you can grow it\n   with the handles up to 3 columns by 2 rows; the full look needs about 2x2 (see \"Sizes\").\n3. In the tile's inspector, choose the room's **climate entity** (for example `climate.living_room`).\n4. Choose the **room program sensor**. The list shows every sensor: pick the one of the same room that ends in\n   `_program` (`_programma` in Italian).\n5. Allow the actions `cronotermostato.set_manual`, `cronotermostato.resume_auto` and `cronotermostato.set_day` for this\n   display, if the app asks. Without the first two the keys do nothing; without the third Save does nothing.\n6. Make sure the integration in Home Assistant is version 0.3.2 or later (0.2.0 is enough without the editing), and that\n   the room has a program assigned.\n7. Optional: the tile's option **Allow editing the bands** is on by default; turn it off for a screen that must only show.\n\n## What the tile shows\n\n- The room's name (when the tile is tall enough), the target in large digits between the **+** key (left) and the\n  **-** key (right), and under it the temperature now, with a small amber dot while the thermostat heats and a blue one\n  while it cools.\n- A line that says the state of the program: \"Auto\" and the program's name, \"Manual until 18:00 x\", \"Paused\",\n  \"No program\", \"Problem\" or \"Unavailable\". A line \"Then Heating 21.5 at 17:00\" shows when there is room for it.\n- A bar with today's bands, from 00:00 to 24:00: warm colours for heating, cool ones for cooling, grey for off, and a dark tick for\n  now. Bands of the same mode that differ in value are told apart, as in the editor in Home Assistant:\n  - **Not merged.** Neighbouring bands with another temperature or another preset stay two bands (the same preset, one).\n  - **A tint per value.** The value is the temperature, or the preset when the band has no temperature. In a day, the same\n    mode and value always have the same tint (up to 4, then it starts again). The tints are colours of the screen's own\n    theme (its roles, or a mix of two), so they follow its light and dark look: heat amber, orange, red, purple; cool blue,\n    deep blue, sky blue, aqua; off four greys. The text on a band is the more readable of the screen's ink and its text on\n    a key.\n  - **A joint of 2 px** between neighbours (the track shows through); a band keeps at least 1 px.\n  - **The value on the band** (from 2 cells up, never in a 1x1 tile, which has colours and joints only): the temperature, or\n    the preset, cut with dots when long; a narrow band shows two letters of the preset or the temperature without its\n    degree sign; under about 12 px nothing. The bar is one line of text high when the tile keeps its look with that, else\n    thin and without labels. The label steps aside, or goes, when the \"now\" tick would stand on it.\n  - Example, the program \"Casa\" on a Tuesday: heat with the preset away 00:00-15:00, home 15:00-22:30, away 22:30-24:00, no\n    temperature: three bands, away and home in two clearly different colours (amber and orange), the two aways in the same one (`preview.yaml`, tile \"Casa\").\n  - Needs no new attribute: the presets come in `today_preset`, already one of the 16 of the manifest.\n\n## Sizes\n\nThe tile is offered from 1x1 up to 3x2. It starts at 1x1 because the layout editor starts a tile at one cell and grows it\none axis at a time: a larger minimum would show no resize handles at all. What it draws depends on the pixels of the\ncell on your screen, not on the number of cells, so the same size can look different on a small and on a large screen.\n\n| Room it has | What is drawn |\n|---|---|\n| Tall and wide enough (a 2x2 or more; also a 1x1 or 2x1 on a large screen) | The full look above: name, target, temperature now, \"Then\" line, state line and bar, with the **+** and **-** keys. |\n| Wide but low (a 2x1 on a small screen) | **+** at the left, the target between, **-** at the right. No bar and no state line; the temperature now only if it fits under the target (the dot then stands beside the target). A tap between the keys opens the list of today's bands. |\n| Narrow but tall (a 1x2, or a 1x1) | The target with the dot beside it, and the bar of today's bands under it. No keys. A tap anywhere opens the list of bands. |\n| Narrow and low (a 1x1 on a small screen) | The target (the temperature now if the room has no target) and the dot of heating or cooling beside it, with the bar under it when the height holds it (on the screens of the bench it does). A tap anywhere opens the list of bands. |\n\nWithout the keys the tile never commands a temperature. Without the state line a manual override is not shown on the tile\n(the list of bands opened by a tap does not show it either): use a 2x2 for a room you force often.\n\n## What a tap does\n\n| Where | What happens |\n|---|---|\n| **+** (left) or **-** (right) | The target moves one step (the thermostat's own step and limits) and shows at once. 600 ms after the last tap one command goes out, `cronotermostato.set_manual` with the new temperature: the room is forced **until the end of the current band**, then the program takes over again. If Home Assistant does not report the new target within 5 seconds, the tile shows the real one again. |\n| The pill, while it says **Manual ... x** | Back to the program: one command, `cronotermostato.resume_auto`. The pill is drawn as a key (a chip behind it) only then. |\n| The bar, and the strip just over it | Opens the list of today's bands, the one of now marked, with the key **Edit** (see the next section). |\n| Anywhere else | Nothing. |\n\n## Editing the bands from the display\n\nThe card of the bands has a key **Edit** (top right) when the room can be commanded (it has a program, is not paused and\nis available), the integration is 0.3.2 or later and the tile's option **Allow editing the bands** is on (it is, by\ndefault). Without any of these the card is the plain list of bands, as before.\n\nWhat it does:\n\n1. **Edit** shows the **user bands** of today, one row each (a chip in the colour the band has on the bar, start and end, mode,\n   temperature and preset: both when there is room, else the temperature, or the preset cut with dots). The automatic\n   \"off\" bands the integration fills in between are gaps, not rows. The title says which program and how many rooms use it\n   (\"Home - 3 rooms\"). Rows are at least 7 mm high where the glass allows it; as many as fit stand on a page, and **<** **>**\n   turn the pages. **+** adds a band of one hour in the first gap that holds one, with the mode and temperature of the band\n   before it.\n2. A tap on a row opens the band: **Start** and **End** each with **-1 h, -15, +15, +1 h** (the steps are big on purpose:\n   two taps on the same spot within 0.6 s count as one), the mode key (heat, cool, off), the temperature with the step\n   and the limits of the thermostat, **Delete**, **Save** and **Back**. A band cannot be made shorter than 15 minutes nor\n   run into its neighbours; the key says \"Limit\" when it cannot move.\n3. **Save** sends one `cronotermostato.set_day` with `climate_entity_id`, the day it saw (`day_kind`), the whole list of\n   bands (`bands`, as text) and the revision of the program it saw (`base_revision`). The key says **...** while it waits,\n   **Saved** (and the list comes back with the new bands) or **Error** / the reason, or **Not saved** after 5 seconds\n   without an answer. **Back** drops what was changed and not saved.\n4. **Delete** asks first. It opens a question inside the card (not a popup) with the band (\"08:30-10:30 Heating 21.5°\"),\n   \"Shared program: 3 rooms\" when the program is used by more than one room, and two big keys: **Cancel** at the left and\n   **Confirm** at the right, a thumb apart. Nothing is sent by Delete itself. **Cancel** goes back to the band as it was.\n   **Confirm** deletes the band and saves at once (one `set_day`, with the revision seen); if that fails the list shows the\n   band again. Two things guard against a stray tap: Confirm does not stand where Delete stood, and it ignores taps for\n   the first 600 ms after the question opens (Cancel works at once). The question closes without sending if the room can\n   no longer be commanded (paused, unavailable, no program, `edit_info` unreadable) or if the bands change elsewhere or the\n   day changes while it is open; damaged data, a locked band or a save under way stop Delete before it asks.\n\nGood to know:\n\n- **The program is shared.** A change reaches **every room that uses the program**, not only this one. The title shows how\n  many rooms (\"3 rooms\"). There is no copy per room: to give a room its own bands, assign it another program in Home\n  Assistant.\n- **Only today** can be changed here: today's day of the week, or the holiday part when today is a holiday. The other days\n  stay in the editor in Home Assistant. If midnight passes while the list is open, it reloads on the new day (\"New day\").\n- **Whoever saves last wins, unless somebody saved in between.** The screen sends the revision of the program it saw; if\n  the program changed meanwhile the integration refuses (`conflict`) and the screen says so (\"Changed elsewhere\"), and\n  the list reloads with the new bands. A change made in Home Assistant while the list is open does the same. What was\n  being edited is lost; do it again.\n- **Locked bands** (a preset or temperature the display cannot write back, or bands the integration locks) are shown and\n  marked **Locked**, never changed, and a day that has one cannot be saved from here: Save says why.\n- A day the display reads incompletely (lists cut by the screen's limit, an old integration) is shown but never saved.\n- At most **16 bands** a day (the limit of the display; the integration accepts up to 24); **+** says \"Full\" at 16 and \"No room\" when no gap is an hour long.\n- The tile's option **Allow editing the bands** (default on). Turn it off per tile to keep the card read-only.\n- **Small boards.** On the 2.8-inch CYD there is no room for a title line: the middle of the footer carries the program, the\n  number of rooms and the page, or the message of the moment, and the band has no status line: the **Save** key carries\n  the word. Everything is still 7 mm high (the CYD band has only 7 px to spare).\n- The card keeps the copy of the bands in the memory inside the chip while it is open (about 1 to 2 KB for a day of eight\n  bands, up to about 6 KB for 16, freed when you leave the list). The objects of the screen are in the card, which Tessera\n  makes in PSRAM on the boards that have it. The CYD has no PSRAM: it was not measured there.\n- It needs the Tessera API 0.24 (a card with taps and `tap_point()`); nothing else changes in the tile.\n\n## Limits\n\n- **+** and **-** work only while the thermostat is in `heat` or `cool`, and they send that same mode with `set_manual`.\n  They never switch a room on and never change its mode. In any other state (off, auto, heat_cool, dry, fan_only,\n  unavailable) the keys are dimmed and do nothing.\n- The keys are also dimmed and do nothing when the room has no program assigned, is paused, is unavailable, or the tile\n  has no usable climate entity.\n- There is no separate \"Manual\" key: pressing **+** or **-** already forces the room, and the pill then says \"Manual\".\n- The tile is offered from 1x1 up to 3x2. The keys and the full look need room: on a small screen only the 2x1 keeps the\n  keys, and a 1x1 or 1x2 is read-only (see \"Sizes\").\n- On a screen with one column in its layout (a vertical CYD or the Waveshare 4.3-inch) only 1x1 and 1x2 fit (read-only, see \"Sizes\"); the 2x1 and larger do not.\n- The times in the list of bands are always 24-hour (\"17:00\"), also on a screen set to AM/PM. The pill and the \"then\"\n  line follow the screen's own clock format.\n- With more bands than the list has rows, its last row says how many are left out (\"+3 more\"), and the rows shown are\n  the ones around now.\n- On a small tile (the 2.8-inch CYD) the pill's touch zone is about 4.4 mm high, less than the 7 mm of a comfortable key;\n  on the larger screens it is 7 mm. The keys' zones are at least 11 mm wide.\n- A screen that cannot say where the finger touched does nothing on a tap.\n\n## Good to know\n\n- It lives beside Home Assistant's other schedules (the Scheduler, for example). It only commands the rooms you give a\n  program to in the integration.\n- A manual change lasts until the end of the current band. To keep a room at a temperature for longer, change the\n  program in the integration.\n\n## What is not tried yet\n\n- **Other real screens.** The tile and the card were run on the Waveshare 7B only. On the 2.8-inch CYD, the 4-inch and the\n  10.1-inch Guition they were drawn and their touch zones checked on the plugin bench, light and dark, but not built for\n  and run on the glass. How the 7 mm keys fall under a finger there, the colours in the room's light and, on the CYD (no\n  PSRAM), the memory the card takes on the chip are unknown.\n- **Long use.** The editing works on the author's own setup; a long list of strings in the real core (presets with long\n  names, many bands) and the way Home Assistant answers under load were not measured. Try it first with a program of its\n  own assigned to one test room.\n\n## Development\n\nTests, the editor parity data and the bench are described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).\n"
-   },
-   "changelog": {
-    "en": "# Changelog\n\n## 0.2.5\n- Changes asked in the review of the store listing (tessera-plugins #44):\n- **The bands are painted with theme roles**, no longer with a palette of rgb() constants. Each tint is a role of the screen\n  (`MARK_AMBER`, `MARK_PURPLE`, `MARK_BLUE`, `MARK_GREEN`, `ACCENT_PRESSED`, the tone `ALERT`, `SUBTLE`, `MUTED`, `INK_SOFT`) or a\n  mix of two, so the bar follows the screen's light and dark look and its colour table. The text on a band is the more readable\n  of `INK` and `ON_ACCENT`. The four tints per mode keep their hues (heat amber, orange, red, purple; cool blue, deep blue, sky,\n  aqua; off four greys); the exact colours are no longer those of the editor in Home Assistant.\n- Tests: the palette parity with the editor (`palette.inc`) and the colour-distance tests are gone; the table is checked for\n  distinct recipes and for clamping.\n- **README**: how to get the integration (link, HACS, add the integration, make a program and assign it\n  to a room), and the development notes moved to `docs/DEVELOPMENT.md`.\n- `flash_kb` 8 -> 64, measured from the linked image of a Waveshare 7B build.\n- The card's `CRONOPAD` line is logged at debug level, not info.\n\n## 0.2.4\n- **More different colours.** The palette of 0.2.3 (editor commit 4e529dc) still had tints that looked alike (v0 was a pale wash,\n  gold and olive near each other). It is replaced by the new palette of the editor in Home Assistant (integration commit\n  c6a71a1): every fill is full and saturated, in the light and in the dark look.\n  - Heat: amber, orange, red, purple. Cool: azure, deep blue, sky blue, aqua. Off: four greys.\n  - Light look fills: heat 255,179,0 / 255,122,26 / 214,40,40 / 142,36,170; cool 74,158,255 / 30,63,174 / 143,224,250 / 18,179,173;\n    off 188,194,203 / 125,133,147 / 79,87,102 / 30,35,44. Dark look fills: heat 230,154,0 / 242,106,27 / 198,40,40 / 162,60,192;\n    cool 74,158,255 / 35,71,200 / 155,227,251 / 20,184,176; off 72,80,96 / 118,128,143 / 171,178,191 / 241,243,246.\n  - Text on each fill at least 4.5 to 1 (tested). Used for the bar and the chips of the card, as before.\n- Tests: **every** fill is at least 15 apart (CIEDE2000) from every other fill, also of another mode and tint 0 included; the\n  exception of 7 between cool and off is gone. A new test keeps each tint in its colour family (hue ranges: amber, orange, red,\n  purple; azure, deep blue, sky blue, aqua). `tests/palette.inc` regenerated from the editor's `styles.js`.\n- Works with integration 0.3.2 or later (the data is the same; the editor must have the new palette to show the same colours).\n\n## 0.2.3\n- **Sharp colours per value.** The shades of 0.2.2 (a share of ink mixed into the colour of the mode) were too faint on the\n  panel, as they were in the editor. The tile now takes the **palette of the editor in Home Assistant** (integration commit\n  4e529dc, `bandTints`): for each mode 4 tints of different hue, not only of different lightness.\n  - Heat: amber, brick red, gold, olive. Cool: pale blue, cyan, violet, azure. Off: four greys.\n  - Used for the fill of the bar and for the chip of the rows of the card (reading and editing lists).\n  - The text on a band is the text colour of the palette for that tint, no longer \"ink or the card's ground\": at least 4.5 to 1\n    on every fill, in both looks (tested).\n  - Tint 0, the plain colour of the mode, now comes from the palette too (before: Tessera's amber and blue). The old amber\n    and blue were too near gold and azure (CIEDE2000 13 from the azure, 17 from the gold); the palette's first tints are paler\n    in the light look and deeper in the dark one, as in the editor.\n  - The look (light or dark) of the screen picks the column of colours. Plain colour constants in the code: no word, no translation.\n- Tests: the palette is checked against the editor's `styles.js` (`tools/gen_parity.mjs` makes `tests/palette.inc`), text\n  4.5 to 1 and tints of one mode at least 15 apart (CIEDE2000) in both looks, heat at least 15 from cool and off. Cool against off\n  has less room: the editor's pale blue and pale grey of tint 0 are 7.8 apart in the light look, so the test asks 7 (an off band\n  also says \"Off\" in the list).\n- Works with integration 0.3.2 or later; the tile reads the same data.\n\n## 0.2.2\n- **Bands that differ in value are told apart.** Until now two neighbouring heating bands with another preset or another\n  temperature looked the same on the bar (the colour only followed the mode). Now, like the bar of the editor in Home\n  Assistant (the integration after 0.3.2, commit 7c9113d):\n  - Neighbouring bands with the same mode and temperature but **another preset are no longer merged** (the same preset\n    still is). The preset is read from `today_preset`, which the tile already had: no new attribute (the manifest stays at\n    16) and no new permission.\n  - **A tint per value.** In a day, the same mode and the same value (the temperature, or the preset when the band has no\n    temperature) always get the same shade; the first value met of a mode is its plain colour, the next ones are darker in\n    the light look and lighter in the dark look, 4 shades, then it starts again. The text is neutral (ink or the card's\n    ground, whichever reads better): on every shade of heat, cool and off, in both looks, it has at least 4.5 to 1 (tested).\n  - **A clear joint** of 2 px between neighbouring bands (the track shows through). A band never has less than 1 px.\n  - **The value on the band** when it fits: the temperature, or the preset when there is no temperature, cut with dots if\n    it is too long; a narrow band shows a sigla (the temperature rounded as shown, or two letters of the preset), a band\n    under about 12 px shows nothing. Only from the 2x2 look up and never in a 1x1 tile (colours and joints only); the bar\n    grows to one line of text when the tile keeps the same look with it, else it stays thin without labels. The label moves\n    aside, or goes, when the \"now\" tick would stand on it.\n  - **The card.** The row of the list shows the same value as the bar: the temperature, the preset (it was missing in the\n    reading list), or both (\"21.5° away\") when there is room, with the colour of the band in the chip. The editing list got\n    the same chip and the same value (before, a preset was cut to the width of \"21.5°\"). The card has no bar of its own.\n- The tile keeps the preset of each band (at most 40 bytes, blanks trimmed): `memory` goes from 3000 to 5000.\n- Tests: tints, joints, labels and sigla are checked against the editor's own functions (`tools/gen_parity.mjs` makes\n  `tests/tints.inc`, `labels.inc` and `siglas.inc`; it needs the integration repository at commit 7c9113d or later, for `bandTints`).\n- Works with integration 0.3.2: the tile reads the same data. Only the bar of the editor in Home Assistant is newer.\n\n## 0.2.1\n- **Delete asks first.** The key Delete of the band no longer deletes and saves at once: it opens a question inside the card\n  with the band (\"08:30-10:30 Heating 21.5°\"), a warning \"Shared program: N rooms\" when the program has more than one\n  room, and two big keys (7 mm or more): **Cancel** (left) and **Confirm** (right, a wide gap apart). Cancel goes back to the\n  band unchanged and sends nothing; Confirm does what Delete did before (deletes and saves with the revision seen; if it\n  fails, the list shows the band again).\n- Against a stray double tap: Confirm is not where Delete is, and it ignores taps for 600 ms after the question opens.\n- The question closes without sending when the room can no longer be commanded (paused, unavailable, no program, unreadable\n  `edit_info`) or when the bands change elsewhere, the day changes or a save answer arrives. Damaged data, a locked band or\n  a save under way stop Delete before it asks. It fits the small 320x240 boards.\n- New texts (English and Italian): `confirm_q`, `confirm_shared`, `confirm_yes`, `confirm_no` and their short forms.\n- Needs the same integration as 0.2.0 (0.3.2 or later). No new permission.\n\n## 0.2.0\n- **Edit the bands from the display.** The card of the bands has a key **Edit** (new option **Allow editing the bands**, on\n  by default). It lists the user bands of today (the automatic \"off\" bands are the integration's, never a row), with pages\n  `<` `>` and **+** to add one. A tap on a row opens the band: start and end with -1 h, -15 min, +15 min, +1 h; the mode\n  (heat, cool, off); the temperature with the step of the thermostat; Delete, Save and Back. Save sends\n  `cronotermostato.set_day` with the day it saw and the revision of the program it saw, and says Saving, Saved or the reason\n  it was not saved.\n- The program is shared: the change reaches every room that uses it (\"Home - 3 rooms\" is shown). Only today (or the\n  holiday part when today is one) can be edited here; the other days stay in Home Assistant.\n- If the program changes elsewhere while the list is open, the list reloads (\"Changed elsewhere\"); a locked band is shown\n  but not changed, and a day that has one cannot be saved from here.\n- Needs the integration **0.3.2 or later**: update the integration first, then the plugin. With the option off, or with an older integration, the card is the read-only\n  list of 0.1.x.\n- The new permission is `cronotermostato.set_day` (the manifest names it).\n\n## 0.1.1\n- The tile is now offered from **1x1** (up to 3x2, as before). The layout editor starts a tile at one cell and grows it one\n  axis at a time, so with a minimum of 2x2 the resize handles never appeared and the size stayed at 1x1.\n- Small sizes are drawn on purpose, by the pixels of the cell: a wide, low tile (2x1 on a small screen) keeps the **+** and\n  **-** keys around the target; a narrow, tall one (1x2) shows the target, the dot and the bar; a narrow, low one (1x1)\n  shows the target alone (or the temperature now when the room has no target) with the heating or cooling dot. Without\n  keys the whole tile opens the list of today's bands and never commands a temperature; the keys still work only in\n  heat or cool. From 2x2 nothing changes.\n- The full look now also checks the width for the keys, not only the height.\n\n## 0.1.0\n- First version: a room tile (2x2 up to 3x2) for the cronotermostato integration. It shows the target and the temperature\n  now, the state of the program (Auto and its name, Manual until a time, Paused, No program, Problem) and a bar with\n  today's bands. A tap on the bar opens the list of today's bands.\n- The **+** and **-** keys force the room with `cronotermostato.set_manual`: one command 600 ms after the last tap, until\n  the end of the current band. If Home Assistant does not report the new target within 5 s, the tile shows the real one\n  again. The keys work only while the thermostat is in heat or cool, send that same mode, and never switch a room on or\n  change its mode.\n- The pill \"Manual ... x\" goes back to the program with `cronotermostato.resume_auto`.\n- What you must do: use the integration 0.2.0 or later, choose the room's climate entity and its program sensor\n  (`sensor.<room>_program`) in the tile's inspector, and allow the two Home Assistant actions\n  (`cronotermostato.set_manual`, `cronotermostato.resume_auto`) for the display.\n- Limits: no separate Manual key; times in the list of bands are always 24-hour.\n- Checked on the plugin bench only; not yet tried on a real screen nor against a real thermostat.\n"
    },
    "image": "store.png"
   },
@@ -11141,6 +11054,687 @@
    "changelog": {
     "de": "# Changelog\n\n## 0.3.0 - 2026-12-10\n- Eine Taste leuchtet unter dem Finger für sich. Vorher leuchtete die ganze Kachel.\n- Braucht Tessera 0.4.113 oder neuer (Plugin-API 0.31, Firmware 0.72.0).\n\n## 0.2.1 - 2026-11-24\n- Das README sagt, wie die Seite des Tischs eingerichtet wird: welche Tische passen, die Teile, die Verdrahtung, das\n  Paket zum Flashen und die Entitäten, die es liefert. Es sagt auch, auf welchen Screens die Kachel ausprobiert wurde,\n  getrennt nach echtem Screen und Vorschau-Werkzeug.\n- Behoben: Der Hinweis der Option **Alarm** sagte, die Taste löse den Alarm des Tischs aus. Sie drückt die Alarmtaste\n  des Bedienteils, und mit dem Schalter **Alarm off** hält sie sie drei Sekunden lang.\n- Das `memory` der Kachel zählt die Masken von Sitzen und Stehen so, wie ein Board ohne PSRAM sie hält: 7900 Bytes,\n  vorher 4300.\n\n## 0.2.0 - 2026-11-17\n- Neu: **Aus einem Gerät füllen** über den Optionen. Wähle dort den ESP des Tisches, und die Kachel nimmt seinen\n  Höhensensor und seine Tasten Sitzen, Stehen, Preset 1, Preset 2, Kindersicherung und Alarm auf einmal. Die Liste\n  jeder Option zeigt außerdem zuerst die passende Entität, mit einer Taste für alle Entitäten.\n- Braucht Tessera 0.4.98 oder neuer (Plugin-API 0.26).\n\n## 0.1.0 - 2026-11-11\n- Erste Version: eine Kachel, die die Höhe eines Loctek-Motion- oder Flexispot-Tischs zeigt und den Tisch fährt, mit\n  den Entitäten des LoctekMotion-Pakets.\n- Acht Optionen: die Höhe, die Tasten Sitzen, Stehen, Speicher 1, Speicher 2, Kindersicherung und Alarm sowie die\n  Handtasten Hoch, Stopp und Runter. Sitzen und Stehen tragen einen Sitz und einen stehenden Menschen, die anderen\n  Tasten ihre Symbole oder Zahlen.\n- Vier Größen, 1 x 1 bis 2 x 2. Bei 1 x 1 schickt ein Tippen den Tisch ans andere Ende.\n",
     "en": "# Changelog\n\n## 0.3.1 - 2026-12-12\n- A change in either the height or the cover position now makes a tap on a tile without keys send Stop, even if the other reading lags.\n- A tile without keys ignores taps with missing or out-of-bounds coordinates and shows a failed send on the height itself.\n- The tile no longer repaints every second while idle.\n\n## 0.3.0 - 2026-12-10\n- A key lights by itself under a finger. Before, the whole tile lit.\n- Needs Tessera 0.4.113 or later (plugin API 0.31, firmware 0.72.0).\n\n## 0.2.1 - 2026-11-24\n- The README says how to set up the desk's side: which desks fit, the parts, the wiring, the package to flash and the\n  entities it gives. It also says on which screens the tile was tried, the real one and the preview tool apart.\n- Fixed: the hint of the option **Alarm** said the key sounds the desk's alarm. It presses the control panel's alarm\n  key, and with the switch **Alarm off** it holds it for three seconds.\n- The tile's `memory` counts the masks of Sit and Stand as a board without PSRAM keeps them: 7900 bytes, before 4300.\n\n## 0.2.0 - 2026-11-17\n- New: **Fill from a device** above the options. Choose the desk's ESP there and the tile takes its height sensor and\n  its keys Sit, Stand, Preset 1, Preset 2, Child lock and Alarm at once. Each option's list also shows the fitting\n  entity first, with a key for every entity.\n- Needs Tessera 0.4.98 or later (plugin API 0.26).\n\n## 0.1.0 - 2026-11-11\n- The first version: a tile that shows a Loctek Motion or Flexispot desk's height and moves the desk, with the\n  entities of the LoctekMotion package.\n- Eight options: the height, the keys Sit, Stand, Preset 1, Preset 2, Child lock and Alarm, and the manual keys Up,\n  Stop and Down. Sit and Stand carry a seat and a standing person, the other keys their icons or numbers.\n- Four sizes, 1 x 1 to 2 x 2. On 1 x 1 a tap sends the desk to the other end.\n"
+   },
+   "image": "store.png"
+  },
+  {
+   "id": "ma_controller",
+   "repo": "https://github.com/bwente/tessera-ma-controller",
+   "repo_id": 1504599345,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.1.1",
+    "sha": "9ad61bd693efcc5aa820f24b86eee1526b3d02db",
+    "date": "2026-12-24",
+    "tag": "v0.1.1"
+   },
+   "manifest": {
+    "id": "ma_controller",
+    "version": "0.1.1",
+    "api": "0.31",
+    "icon": "music",
+    "maintainer": "bwente",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "media"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 14,
+    "permissions": {
+     "home_assistant_actions": [
+      "media_player.media_play_pause",
+      "media_player.media_previous_track",
+      "media_player.media_next_track",
+      "media_player.volume_set",
+      "media_player.volume_mute",
+      "media_player.shuffle_set",
+      "music_assistant.play_media"
+     ]
+    },
+    "tiles": [
+     {
+      "id": "controller",
+      "name": "controller_name",
+      "icon": "speaker",
+      "sizes": {
+       "min": "2x1",
+       "max": "4x3",
+       "full": true
+      },
+      "memory": 7200,
+      "pictures": 1,
+      "example": "controller_example",
+      "domains": [
+       "media_player"
+      ],
+      "attributes": [
+       "media_title",
+       "media_artist",
+       "media_album_name",
+       "media_duration",
+       "media_position",
+       "media_position_updated_at",
+       "volume_level",
+       "is_volume_muted",
+       "supported_features",
+       "mass_player_type",
+       "shuffle"
+      ],
+      "preview": {
+       "title": "{media_title}",
+       "badge": "{name}"
+      },
+      "options": [
+       {
+        "id": "player_2",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_2",
+        "hint": "extra_player_hint"
+       },
+       {
+        "id": "player_3",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_3"
+       },
+       {
+        "id": "player_4",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_4"
+       },
+       {
+        "id": "player_5",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_5"
+       },
+       {
+        "id": "player_6",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_6"
+       },
+       {
+        "id": "playlist_1_label",
+        "kind": "text",
+        "group": "group_playlist_1",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_1_uri",
+        "kind": "text",
+        "group": "group_playlist_1",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_1_icon",
+        "kind": "choice",
+        "group": "group_playlist_1",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_2_label",
+        "kind": "text",
+        "group": "group_playlist_2",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_2_uri",
+        "kind": "text",
+        "group": "group_playlist_2",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_2_icon",
+        "kind": "choice",
+        "group": "group_playlist_2",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_3_label",
+        "kind": "text",
+        "group": "group_playlist_3",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_3_uri",
+        "kind": "text",
+        "group": "group_playlist_3",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_3_icon",
+        "kind": "choice",
+        "group": "group_playlist_3",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_4_label",
+        "kind": "text",
+        "group": "group_playlist_4",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_4_uri",
+        "kind": "text",
+        "group": "group_playlist_4",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_4_icon",
+        "kind": "choice",
+        "group": "group_playlist_4",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "volume_step",
+        "kind": "number",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "unit": "%",
+        "default": 5,
+        "label": "volume_step",
+        "hint": "volume_step_hint"
+       }
+      ]
+     },
+     {
+      "id": "playlist",
+      "name": "playlist_name",
+      "icon": "playlist-music",
+      "sizes": {
+       "min": "1x1",
+       "max": "2x2"
+      },
+      "memory": 1200,
+      "example": "playlist_example",
+      "options": [
+       {
+        "id": "label",
+        "kind": "text",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "uri",
+        "kind": "text",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "icon",
+        "kind": "choice",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "player",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "mass_player_type"
+        ],
+        "label": "player",
+        "hint": "player_hint"
+       }
+      ]
+     }
+    ],
+    "cards": [
+     {
+      "id": "players",
+      "name": "players_card"
+     },
+     {
+      "id": "playlists",
+      "name": "playlists_card"
+     }
+    ]
+   },
+   "translations": {
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "choose_player": "Choose a player",
+      "choose_player_hint": "Pick a Music Assistant player in the tile's settings",
+      "reconnecting": "Reconnecting to Music Assistant",
+      "reconnecting_hint": "The players come back on their own",
+      "none_available": "No players available",
+      "none_available_hint": "Check that Music Assistant is running",
+      "missing": "Player not found",
+      "unavailable": "{name} is unavailable",
+      "unavailable_hint": "Choose another player, or wait for it",
+      "off": "Off",
+      "idle": "Nothing playing",
+      "not_sent": "Could not reach Home Assistant",
+      "not_started": "Did not start",
+      "not_music_assistant": "Not Music Assistant",
+      "starting": "Starting {name}",
+      "too_large": "Too much to show: choose fewer players",
+      "more": "More",
+      "players": "Players",
+      "playlists": "Playlists",
+      "no_target": "Choose a player",
+      "target_unavailable": "The player is unavailable",
+      "on_player": "On {name}",
+      "on_selected": "On selected player",
+      "playlist_missing": "No playlist",
+      "playlist_missing_hint": "Add a Music Assistant URI",
+      "state_playing": "Playing",
+      "state_paused": "Paused",
+      "state_idle": "Idle",
+      "state_off": "Off",
+      "state_unavailable": "Unavailable",
+      "state_missing": "Not found"
+     },
+     "app": {
+      "name": "Music Assistant controller",
+      "summary": "Your Music Assistant players: now playing, big keys, shuffle, a choice of speakers and one-tap playlists.",
+      "controller_name": "Music Assistant player",
+      "controller_example": "Now playing, with previous, play, next and the volume",
+      "group_players": "More players",
+      "player_2": "Player 2",
+      "player_3": "Player 3",
+      "player_4": "Player 4",
+      "player_5": "Player 5",
+      "player_6": "Player 6",
+      "extra_player_hint": "Of two players with the same name, choose Music Assistant's. With more than one player the tile shows a selector of the ones that are available.",
+      "volume_step": "Volume step",
+      "volume_step_hint": "How much one tap on a volume key changes the volume.",
+      "playlist_name": "Music Assistant playlist",
+      "playlist_example": "One tap plays it",
+      "label": "Label",
+      "label_hint": "The name on the tile.",
+      "uri": "Music Assistant URI",
+      "uri_hint": "Such as library://playlist/1 or spotify://playlist/... (in Music Assistant: the item's menu, Copy URI).",
+      "icon": "Icon",
+      "icon_playlist": "Playlist",
+      "icon_album": "Album",
+      "icon_artist": "Artist",
+      "icon_radio": "Radio",
+      "icon_podcast": "Podcast",
+      "icon_music": "Music",
+      "icon_heart": "Heart",
+      "icon_star": "Star",
+      "icon_headphones": "Headphones",
+      "icon_party": "Party",
+      "icon_night": "Night",
+      "icon_run": "Running",
+      "player": "Player",
+      "player_hint": "Of two players with the same name, choose Music Assistant's. Leave empty to play on the player last chosen on a Music Assistant player tile of this screen.",
+      "players_card": "Players",
+      "playlists_card": "Playlists",
+      "group_playlist_1": "Playlist 1",
+      "group_playlist_2": "Playlist 2",
+      "group_playlist_3": "Playlist 3",
+      "group_playlist_4": "Playlist 4"
+     }
+    }
+   },
+   "readme": {
+    "en": "# Music Assistant controller\n\n> Needs Home Assistant's **Music Assistant** integration, with your players set up there. The screen talks only to\n> Home Assistant: no Music Assistant token or address goes into this plugin.\n\nControl your Music Assistant players from a Tessera screen: the cover, the title, the artist and the time of what\nplays, large keys for previous, play or pause, next and the volume, a choice of speakers, and playlists that start with\none tap. Whatever changes elsewhere (the Music Assistant app, a voice assistant, another screen) shows here too.\n\n## Set up\n\n1. In Home Assistant, add the **Music Assistant** integration (Settings, Devices and services) if you have not, and\n   check that your players show up as `media_player` entities.\n2. In Tessera, go to **Plugins**, **Add with a link**, and paste\n   `https://github.com/bwente/tessera-ma-controller`.\n   To try a branch before it is merged, choose **Test a branch** in the same dialog and name it.\n3. Add the plugin to a screen. The screen builds once.\n4. In **Layout**, place the **Music Assistant player** tile from the library's Plugins group, at 3x2 or larger for\n   the full set of keys.\n5. In the inspector, choose its player. When a speaker is in the list twice, one is its own integration's and the other\n   is Music Assistant's: choose Music Assistant's, since only that one starts playlists. If you chose the other, a\n   playlist does not start and the tile says \"Not Music Assistant\". Under **More players**, add up to five more to switch between.\n6. Optional: under **Playlist 1** to **Playlist 4**, give each playlist a label, its Music Assistant URI and an icon\n   from the list (below).\n7. Optional: place **Music Assistant playlist** tiles for the playlists you start most, each with a label, a URI and\n   an icon, and a player of its own or none.\n\n## Example configuration\n\nA controller tile with three players and four playlists, in the inspector:\n\n| Option | Value |\n| --- | --- |\n| Entity | `media_player.living_room` |\n| Player 2 | `media_player.kitchen` |\n| Player 3 | `media_player.office` |\n| Playlist 1 | Label `Focus`, URI `library://playlist/1`, icon Heart |\n| Playlist 2 | Label `Relax`, URI `library://playlist/2`, icon Night |\n| Playlist 3 | Label `Party`, URI `library://playlist/4`, icon Party |\n| Playlist 4 | Label `Radio`, URI `library://radio/5`, icon Radio |\n| Volume step | `5` |\n\nThe entities and playlist numbers are examples: use your own. To find a URI, open the item in Music Assistant and use\nits menu (Copy URI), or read it from the address bar of Music Assistant's web app. The icon is a list to pick from:\nPlaylist, Album, Artist, Radio, Podcast, Music, Heart, Star, Headphones, Party, Night and Running. For more than four\nplaylists, place **Music Assistant playlist** tiles.\n\n## How it works\n\n- **Connection.** Tessera's app keeps the authenticated link to Home Assistant; the screen gets the players' states\n  from it and sends actions back. Home Assistant's Music Assistant integration keeps its own link to Music Assistant\n  and reconnects by itself. So there is no WebSocket, token or proxy to set up in this plugin.\n- **Keys.** Shuffle goes as `media_player.shuffle_set`: it is Music Assistant's queue setting, so it applies to\n  whatever plays on that player, a playlist started here too, and the key lights while it is on. Play and pause go as\n  `media_player.media_play_pause`, the volume as `media_player.volume_set` (a muted\n  player is unmuted first), previous and next as `media_player.media_previous_track` and `media_next_track`. Play,\n  pause, shuffle and the volume show at once, and Tessera puts the old value back if Home Assistant refuses. Keys a player does\n  not support, and the volume of a player that reports none, are faded and do nothing.\n- **Playlists.** `music_assistant.play_media` on the chosen player, with the URI as `media_id`, the type read from the\n  URI (`library://playlist/1` is a playlist), and `enqueue: replace`.\n- **Choosing a player.** One player: no selector. More: a selector above the title lists the available ones (tap it,\n  then a player). The choice stays while the screen runs, also when the page changes. Until you choose, the tile is on\n  its first player, or on the first available one while that has not been there yet since the screen started.\n- **Where a playlist tile plays.** On its own player when it has one, else on the player last chosen on a controller of\n  the same screen. Until you choose one after a start, it plays on the controller's player; with controllers on\n  different players it asks you to choose one. With several rooms on one screen, give each playlist tile its player.\n- **What the tile says.** No player chosen yet; reconnecting (every player went unavailable less than 90 seconds ago,\n  as when Music Assistant or Home Assistant restarts); no players available (longer than that); the chosen player not\n  found (renamed or removed in Home Assistant); the chosen player unavailable while others are not; off; nothing\n  playing; and for a few seconds, a key or playlist that could not be sent or a playlist that did not\n  start within 15 seconds.\n- **A player that goes away** stays chosen: the tile says so and sends nothing, rather than playing on another\n  speaker. Choose another one yourself, or wait for it to come back.\n\n## Limits\n\n- A tile names its players: the one it belongs to and up to five more. Home Assistant gives a plugin the entities\n  chosen in the editor, not a list of every player.\n- Only the tile's own player shows its cover; the others show the icon of a speaker. Tessera paints a plugin tile's\n  cover only for its own entity.\n- Playlists show an icon, not their artwork: Music Assistant's images are on your network, and a plugin may show\n  pictures only from Home Assistant or the internet.\n- The chosen player is kept while the screen runs; after a restart the tile starts on its first player again.\n- Touch only: Tessera screens have no keyboard or mouse. The keys are at least 9 to 10 mm across, as Tessera's own.\n\n## Good to know\n\n- The shuffle key shows where six keys of 9 mm fit side by side (a 3x2 tile on most screens, the whole page on the\n  CYD).\n- On a 2x1 tile there is room for play only (or previous, play and next on a wide one); the volume keys and the\n  playlist row need a taller tile. A tap on the words opens the players or the playlists.\n- If Tessera's link to Home Assistant drops, the screen shows that itself; the tile keeps the last state until it is\n  back, and then shows the players as they are.\n- The time counts on from Home Assistant's last report while a track plays.\n- A screen remembers the chosen player for up to four controller tiles; a fifth works, but starts on its first\n  player and has no players or playlists card.\n- Uses nothing outside your home: no internet service.\n\n## Boards tried\n\n- On Tessera's screen bench (`tools/preview.py --strict`, no warnings): the CYD (320x240, no pictures), the Guition\n  4-inch (480x480), the Waveshare 4.3-inch in portrait and the 10-inch JC8012P4A1. The tile lays itself out from its\n  size, so it fills its place on each of them, small or large.\n- On a real screen: the Guition 4-inch panel, with Home Assistant and Music Assistant (playback, keys, covers and\n  playlists).\n\n## Development\n\nThe selection, status and playlist logic is in `components/ma_controller/logic.h`, with tests that need only `g++`:\n\n```sh\ng++ -std=c++17 -Wall -Wextra -Werror -Icomponents test/logic_test.cpp -o logic-test && ./logic-test\n```\n\nTessera's own check and bench come from the plugins repository (`AGENTS.md` says how).\n\n## Privacy\n\nThe plugin sends nothing anywhere but your own Home Assistant, through Tessera's app.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.1.1\n- A playlist tile without a player of its own no longer changes rooms by itself: it plays on the player a person last\n  chose on a controller. Before anyone chose, it plays on the controller's player, and asks you to choose when the\n  screen has controllers on different players.\n- A controller that started on another speaker because its own was not there goes back to its own once that is\n  available. A player you chose stays chosen.\n- A faded key does nothing when tapped. Volume + and - on a player that is off no longer set a very low volume.\n- Playing the album or playlist that is on already no longer says that it did not start.\n- A playlist sent to a player that is not Music Assistant's now says \"Not Music Assistant\".\n- Less memory for each controller, which matters most on the CYD, and the memory the editor counts is now the real use.\n\n## 0.1.0\n- First version: a Music Assistant player tile (cover, title, artist, time, shuffle, previous, play or pause, next,\n  volume, a choice of up to six players, up to four playlists with an icon from a list) and a one-tap playlist tile, through Home Assistant's Music\n  Assistant integration.\n- The cover follows a new track at once: each track gets its own picture key, since Tessera keeps a plugin's picture by\n  its address and `cover:<entity>` stays the same from one track to the next.\n"
    },
    "image": "store.png"
   },
