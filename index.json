@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-12-30T09:50:48Z",
+ "generated": "2026-12-30T10:29:26Z",
  "plugin_api": "0.39",
  "blocked": [],
  "featured": [
@@ -2451,8 +2451,8 @@
    "status": "ok",
    "release": {
     "version": "0.1.0",
-    "sha": "d1e6bcf6f559068cdd5a7ffc553f887e3d8f9f57",
-    "date": "2026-12-27"
+    "sha": "e340c9e43ac2cb0694cac722b644f7efa035777f",
+    "date": "2026-12-30"
    },
    "manifest": {
     "id": "nos_news",
@@ -2663,9 +2663,9 @@
       "failed": "The article did not come. Try again later."
      },
      "app": {
-      "name": "NOS news",
+      "name": "NOS News",
       "summary": "The latest headlines of NOS with their photos, beside your page. Tap one to read the whole article.",
-      "tile_name": "NOS news",
+      "tile_name": "NOS News",
       "tile_example": "The latest news from the Netherlands and the world",
       "opt_feed": "News feed",
       "feed_nosnieuwsalgemeen": "General news",
@@ -2737,7 +2737,8 @@
    "changelog": {
     "en": "# Changelog\n\n## 0.1.0 - 2026-12-27\n\n- The first version: the latest news of NOS as a feed in the sidebar of a page, and the whole article on a tap.\n  Needs plugin API 0.36.\n",
     "nl": "# Changelog\n\n## 0.1.0 - 2026-12-27\n\n- De eerste versie: het laatste nieuws van de NOS als feed in de sidebar, en het hele artikel met een tik.\n  Heeft plugin-API 0.36 nodig.\n"
-   }
+   },
+   "image": "store.png"
   },
   {
    "id": "ov_departures",
