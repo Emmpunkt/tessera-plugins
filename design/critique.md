@@ -12,6 +12,10 @@ else was right:
 - **Nothing is first.** Four rows, all the same size and ink. Make the first one the hero: the next train large, the others a list.
 - **A chart with everything on it**: numbers along two sides, a grid, four colours, a legend. One hue, this moment marked, the
   answer in words above it ("Cheap until 16:00").
+- **The same fact twice.** "Roses, 18 min" large on the left and again in the list beside it. The list leaves out what the hero says: a
+  row there is a name and its key.
+- **A list in two sizes.** "Lawn" large, "Kitchen garden" small or cut, because each word was fitted by itself. Fit the longest name and
+  give all of them its size.
 - **More keys than value.** See `layout.md`, "Keys on a tile".
 
 **Then the one we failed ourselves, thirty times:** is it the house form again (name top left, large word, thing at the right, grey line)? Say

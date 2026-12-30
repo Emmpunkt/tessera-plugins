@@ -42,6 +42,8 @@ and true beats a clever one that needs a word of explanation.
 - **At most five words under a drawing** (0:00, 6:00, 12:00, 18:00, Now), quiet, the first at the left edge, the last at the right,
   the others in the middle of their bar (`ui::bar_span`).
 - **This moment is marked and named once**: the graph's dot, the bar in full colour.
+- **Nothing looks like nothing.** Every bar has a round foot, also one of zero: a dry hour then reads as a little rain. Where zero is the news
+  (rain, use, sales) give those hours `Hue::GREY` in `BarsLook::hues`, so only what fell has the colour.
 - **What is still to come is fainter** (`GraphLook::now`).
 - **As many bars as can be told apart**: at least `ui::mm(2)` each. A cell shows the six hours around now, not 24 hairs.
 - **A list's numbers share a right edge**, their units said once.
