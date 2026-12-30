@@ -112,8 +112,8 @@ There are two ways for people to find it:
 - `permissions` name everything its code does. The app enforces `network` and `ha_commands`; nothing checks
   `read_entities` or `home_assistant_actions` against the code.
 - `memory` and `flash_kb` are honest.
-- It has a `store.png` that shows what it does ("The picture on the Plugins page", below). Without one its card shows
-  only its icon.
+- A plugin with a tile, a card or a screensaver has a `store.png` made by `tools/store_image.py` ("The picture on the
+  Plugins page", below), so the pictures on the Plugins page look alike.
 - The code rules of `tools/check.py` look for a few patterns that are mistakes (a colour as a number, a timer of its
   own, a connection from the screen). They catch slips, not intent.
 
@@ -220,7 +220,8 @@ the plugin's card and large above its details; without one the card shows the pl
   It lays each page out from the bench's pictures of the tiles, with the first examples of `preview.yaml` first, so put
   the example that shows the plugin best at the top. A plugin with a card shows the card a tap opens on the square
   screen. A plugin without tiles (a function, hardware) has nothing for it to show: make a picture of your own.
-- A picture of your own is just as welcome. Show what the plugin does on a screen, keep words few and large, and leave
+- A plugin in the list that has something on the glass uses the picture this tool makes, not one of its own. Only a
+  plugin the tool has nothing to show for brings its own: show what the plugin does, keep words few and large, and leave
   out what is not true of the plugin: the name of a product it does not support, a feature it does not have.
 
 ## Likes, ratings and homes

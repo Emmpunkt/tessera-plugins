@@ -43,7 +43,7 @@ plugins/my_idea/
   README.md                    what it does and how to set it up; the app shows it (a > quote under the title: a notice box)
   README.nl.md                 optional, per language
   CHANGELOG.md                 what each version changed; the app shows it with an update
-  store.png                    optional: its picture on the Plugins page (tools/store_image.py, docs/PUBLISHING.md)
+  store.png                    its picture on the Plugins page, made by tools/store_image.py (docs/PUBLISHING.md)
   CHANGELOG.nl.md              optional, per language
 ```
 
@@ -220,8 +220,9 @@ The Plugins page shows a picture of every plugin that has one: `store.png` besid
 thumbnail. `store_image.py` makes it from the bench: the plugin's name and summary (`translations/en.json`, part `app`)
 large on the left, and on the right a page of the plugin on a 10-inch screen, a 4-inch square one and the CYD, drawn by
 the real firmware with the data of your `preview.yaml`. Put the example that shows the plugin best first in
-`preview.yaml`, keep the summary to one sentence, look at the picture, and commit it with the plugin. A picture of your
-own is welcome too ([PUBLISHING.md](PUBLISHING.md), "The picture on the Plugins page").
+`preview.yaml`, keep the summary to one sentence, look at the picture, and commit it with the plugin. A plugin in the list
+uses this picture; one with nothing on the glass brings its own ([PUBLISHING.md](PUBLISHING.md), "The picture on the
+Plugins page").
 
 ### 9. Put it on your screen
 
