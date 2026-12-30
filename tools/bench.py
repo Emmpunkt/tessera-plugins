@@ -448,6 +448,15 @@ def sample_photo(width, height):
     return out.getvalue()
 
 
+def asked_only(result, data):
+    """Of an answer by id (the statistics of entities) only the ids the question names, as Home Assistant gives: a graph of the
+    bed must not show the nozzle's hour because preview.yaml has both."""
+    wanted = data.get('statistic_ids') if isinstance(data, dict) else None
+    if isinstance(wanted, list) and isinstance(result, dict):
+        return {key: value for key, value in result.items() if key in wanted}
+    return result
+
+
 def answer_of(entry, ask, result, zone=None):
     """What a screen gets of Home Assistant's answer to a plugin's command, as the app sends it (Plugins.answer): the
     fields of the manifest's `answers` when it maps that command, else the answer as it came; both bounded."""
@@ -1151,7 +1160,7 @@ class Bench(run.Run):
             reply.update(ok=False, error='no answer in preview.yaml')
             self.find('info', 'questions', f'asked {ask!r}; preview.yaml has no answer under commands, so it got none')
         else:
-            result = moments(commands[ask], self.spec.get('time_zone') or ZONE, self.now)
+            result = asked_only(moments(commands[ask], self.spec.get('time_zone') or ZONE, self.now), body.get('data'))
             reply.update(ok=True, result=answer_of(self.entry, ask, result, self.spec.get('time_zone') or ZONE))
         # An answer that meets a layout on its way waits for it, as the app's own does.
         for attempt in range(8):
