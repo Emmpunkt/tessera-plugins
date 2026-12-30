@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-12-29T14:50:37Z",
+ "generated": "2026-12-29T19:35:06Z",
  "plugin_api": "0.38",
  "blocked": [],
  "featured": [
@@ -31,6 +31,11 @@
   "buienradar": {
    "repo": "https://github.com/heronimonimo/tessera-buienradar",
    "repo_id": 1427704630,
+   "path": "."
+  },
+  "charades": {
+   "repo": "https://github.com/bwente/tessera-charades",
+   "repo_id": 1509122438,
    "path": "."
   },
   "cinema": {
@@ -116,6 +121,11 @@
   "loctek_desk": {
    "repo": "https://github.com/orishas/tessera-loctek-desk",
    "repo_id": 1453842998,
+   "path": "."
+  },
+  "ma_controller": {
+   "repo": "https://github.com/bwente/tessera-ma-controller",
+   "repo_id": 1504599345,
    "path": "."
   },
   "microplant": {
@@ -6115,6 +6125,234 @@
    "image": "store.png"
   },
   {
+   "id": "charades",
+   "repo": "https://github.com/bwente/tessera-charades",
+   "repo_id": 1509122438,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.5.1",
+    "sha": "c0ca5d4e266fbde97d76b53f5975270ad9910174",
+    "date": "2026-12-24",
+    "tag": "v0.5.1"
+   },
+   "manifest": {
+    "id": "charades",
+    "version": "0.5.1",
+    "api": "0.31",
+    "icon": "party-popper",
+    "maintainer": "bwente",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "fun"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 40,
+    "permissions": {
+     "ha_commands": [
+      "call_service:script.charades_packs"
+     ]
+    },
+    "tiles": [
+     {
+      "id": "game",
+      "name": "tile_name",
+      "icon": "party-popper",
+      "sizes": {
+       "min": "1x1",
+       "max": "3x2"
+      },
+      "memory": 1500,
+      "example": "tile_example",
+      "options": [
+       {
+        "id": "team_names",
+        "kind": "text",
+        "multiple": 4,
+        "label": "team_names",
+        "hint": "team_names_hint"
+       },
+       {
+        "id": "own_clues",
+        "kind": "text",
+        "multiple": 16,
+        "label": "own_clues",
+        "hint": "own_clues_hint"
+       }
+      ]
+     }
+    ],
+    "cards": [
+     {
+      "id": "game",
+      "name": "card_name",
+      "wide": true
+     }
+    ],
+    "settings": [
+     {
+      "key": "charades_teams",
+      "label": "setting_teams"
+     },
+     {
+      "key": "charades_rounds",
+      "label": "setting_rounds",
+      "hint": "setting_rounds_hint"
+     },
+     {
+      "key": "charades_seconds",
+      "label": "setting_seconds"
+     },
+     {
+      "key": "charades_skips",
+      "label": "setting_skips",
+      "hint": "setting_skips_hint"
+     },
+     {
+      "key": "charades_category",
+      "label": "setting_category",
+      "hint": "setting_category_hint"
+     },
+     {
+      "key": "charades_clues",
+      "label": "setting_level",
+      "hint": "setting_level_hint"
+     }
+    ],
+    "parts": [
+     {
+      "id": "sounds",
+      "file": "parts/sounds.yaml",
+      "label": "part_sounds",
+      "hint": "part_sounds_hint",
+      "features": [
+       "speaker"
+      ],
+      "flash_kb": 84,
+      "default": true
+     }
+    ]
+   },
+   "translations": {
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "title": "Charades",
+      "tap_to_play": "Tap to play",
+      "tap_to_go_on": "Tap to go on",
+      "teams": "Teams",
+      "rounds": "Rounds",
+      "seconds": "Time per turn",
+      "skips": "Skips per turn",
+      "category": "Category",
+      "level": "Clues",
+      "seconds_value": "{n} s",
+      "no_limit": "No limit",
+      "none": "None",
+      "level_easy": "Easy",
+      "level_both": "Easy and hard",
+      "level_hard": "Hard",
+      "cat_mix": "Mix",
+      "cat_movies": "Movies",
+      "cat_tv": "TV shows",
+      "cat_books": "Books",
+      "cat_songs": "Songs",
+      "cat_animals": "Animals",
+      "cat_actions": "Actions",
+      "cat_characters": "Characters",
+      "cat_own": "Our own",
+      "packs_asking": "Looking for game packs...",
+      "packs_none": "No game packs found in Home Assistant.",
+      "pack_loading": "Loading the pack...",
+      "pack_failed": "That pack did not load. Try again.",
+      "back": "Back",
+      "team_1": "Blue",
+      "team_2": "Green",
+      "team_3": "Purple",
+      "team_4": "Yellow",
+      "start_game": "Start game",
+      "round_of": "Round {n} of {total}",
+      "tiebreak": "Tiebreak",
+      "ready_hint": "Turn the screen so only the actor sees it.",
+      "acts_now": "{team}: your turn",
+      "start_turn": "Start",
+      "get_ready": "Get ready",
+      "got_it": "Got it",
+      "skip": "Skip",
+      "skips_left": "Skip ({n})",
+      "paused": "Paused",
+      "paused_hint": "The clue is hidden until you go on.",
+      "resume": "Go on",
+      "end_turn": "End turn",
+      "times_up": "Time's up",
+      "recap_hint": "Tap a clue to change it",
+      "guessed": "1 guessed | {n} guessed",
+      "more": "More",
+      "done": "Done",
+      "next_team": "Next: {team}",
+      "end_game": "End game",
+      "tap_again": "Sure?",
+      "wins": "Winner: {team}",
+      "tie": "It's a tie!",
+      "play_again": "Play again",
+      "seconds_left": "{n} s left",
+      "open_game": "Open the game",
+      "clues_movies_easy": "Jaws|Titanic|Frozen|Toy Story|Finding Nemo|The Lion King|Shrek|Home Alone|Star Wars|Cinderella|Peter Pan|Aladdin|Moana|Up|Cars|Ghostbusters|King Kong|Spider-Man|Batman|Superman|The Little Mermaid|Beauty and the Beast|Kung Fu Panda|Madagascar|Ratatouille|The Jungle Book|Monsters, Inc.|Jurassic Park|Mary Poppins|The Wizard of Oz|Pinocchio|Bambi|Paddington|Happy Feet|Chicken Run",
+      "clues_movies_hard": "The Godfather|Inception|The Matrix|Forrest Gump|Gravity|Rocky|Psycho|The Shining|Gladiator|Top Gun|Dirty Dancing|Back to the Future|The Terminator|Mission: Impossible|Raiders of the Lost Ark|The Silence of the Lambs|Pulp Fiction|Cast Away|Edward Scissorhands|Singin' in the Rain|Black Swan|The Sixth Sense|Fight Club|Groundhog Day|Life of Pi|Slumdog Millionaire|The Birds|Vertigo|Casablanca|La La Land|Oppenheimer|Die Hard|Speed|The Truman Show|Catch Me If You Can",
+      "clues_tv_easy": "SpongeBob SquarePants|The Simpsons|Sesame Street|Scooby-Doo|Bluey|Paw Patrol|Peppa Pig|Tom and Jerry|Pokemon|The Muppet Show|Teletubbies|The Flintstones|Thomas the Tank Engine|Wheel of Fortune|Dancing with the Stars|American Idol|The Masked Singer|Ninja Warrior|Doctor Who|Friends|MasterChef|Shaun the Sheep|Power Rangers|Bob the Builder",
+      "clues_tv_hard": "Game of Thrones|Breaking Bad|Stranger Things|The Walking Dead|The Office|Lost|Sherlock|The Crown|Survivor|Squid Game|Grey's Anatomy|House|Baywatch|The X-Files|Mad Men|Prison Break|Downton Abbey|Black Mirror|The Great British Bake Off|Bridgerton|Dexter|Twin Peaks|Knight Rider|The Mandalorian|Ted Lasso|Succession|MacGyver|Star Trek",
+      "clues_books_easy": "Harry Potter|The Very Hungry Caterpillar|The Cat in the Hat|Goldilocks|Little Red Riding Hood|The Three Little Pigs|Winnie-the-Pooh|Where the Wild Things Are|Alice in Wonderland|Charlie and the Chocolate Factory|Matilda|The Gruffalo|Jack and the Beanstalk|Green Eggs and Ham|Charlotte's Web|Treasure Island|Rapunzel|The Ugly Duckling|Humpty Dumpty|Snow White|Hansel and Gretel|The Tortoise and the Hare|Goodnight Moon|Diary of a Wimpy Kid|Captain Underpants",
+      "clues_books_hard": "Moby-Dick|Dracula|Frankenstein|The Hobbit|The Hunger Games|Romeo and Juliet|Hamlet|The Da Vinci Code|Pride and Prejudice|War and Peace|Lord of the Flies|The Great Gatsby|Don Quixote|Robinson Crusoe|The Old Man and the Sea|The Time Machine|Around the World in 80 Days|Gulliver's Travels|The Invisible Man|Twilight|Fahrenheit 451|The Girl with the Dragon Tattoo|A Christmas Carol|The Three Musketeers|Eat, Pray, Love|Of Mice and Men|Little Women|The Odyssey",
+      "clues_songs_easy": "Jingle Bells|Happy Birthday|Twinkle Twinkle Little Star|Baby Shark|Let It Go|Old MacDonald Had a Farm|The Wheels on the Bus|Row, Row, Row Your Boat|Itsy Bitsy Spider|If You're Happy and You Know It|YMCA|Macarena|We Will Rock You|Yellow Submarine|Rudolph the Red-Nosed Reindeer|Head, Shoulders, Knees and Toes|Chicken Dance|Umbrella|Happy|Eye of the Tiger|Who Let the Dogs Out|Thriller|Hakuna Matata|I'm a Little Teapot",
+      "clues_songs_hard": "Bohemian Rhapsody|Stairway to Heaven|Stayin' Alive|Dancing Queen|Walking on Sunshine|Smooth Criminal|Purple Rain|Hotel California|Wrecking Ball|Rolling in the Deep|Shake It Off|Single Ladies|Like a Virgin|Knockin' on Heaven's Door|Losing My Religion|Smells Like Teen Spirit|Here Comes the Sun|I Will Survive|Billie Jean|Walk Like an Egyptian|Ring of Fire|Another One Bites the Dust|Splish Splash|Uptown Funk|Livin' on a Prayer|Blinding Lights|Under Pressure|Sweet Dreams",
+      "clues_animals_easy": "Elephant|Monkey|Penguin|Kangaroo|Giraffe|Lion|Snake|Rabbit|Duck|Chicken|Dog|Cat|Horse|Cow|Pig|Frog|Bear|Fish|Butterfly|Bee|Spider|Crab|Turtle|Owl|Mouse|Shark|Crocodile|Tiger|Gorilla|Snail|Octopus|Dolphin|Camel|Sheep|Parrot",
+      "clues_animals_hard": "Flamingo|Sloth|Peacock|Hedgehog|Scorpion|Woodpecker|Ostrich|Praying mantis|Chameleon|Skunk|Porcupine|Seahorse|Jellyfish|Lobster|Hummingbird|Vulture|Platypus|Armadillo|Anteater|Meerkat|Walrus|Beaver|Bat|Raccoon|Mosquito|Rhinoceros|Hippopotamus|Swan|Pufferfish|Stick insect|Koala|Caterpillar|Eagle|Squirrel|Llama",
+      "clues_actions_easy": "Brushing your teeth|Riding a bike|Swimming|Sleeping|Eating spaghetti|Washing your hair|Playing the guitar|Driving a car|Blowing out candles|Flying a kite|Climbing a ladder|Throwing a snowball|Taking a photo|Walking the dog|Reading a book|Skipping rope|Painting a wall|Baking a cake|Building a sandcastle|Blowing bubbles|Playing the drums|Mowing the lawn|Licking an ice cream|Opening a present|Rowing a boat|Bowling|Fishing|Playing tennis|Putting on socks|Sneezing",
+      "clues_actions_hard": "Changing a diaper|Assembling furniture|Parallel parking|Threading a needle|Walking on the moon|Milking a cow|Conducting an orchestra|Bungee jumping|Doing a magic trick|Walking a tightrope|Proposing marriage|Defusing a bomb|Losing your keys|Carving a turkey|Untangling Christmas lights|Taking a selfie|Being stuck in an elevator|Removing a splinter|Herding cats|Fencing|Doing your taxes|Arm wrestling|Sculpting a statue|Directing traffic|Getting a tattoo|Waiting for the bathroom|Water skiing|Missing the bus|Eating something too spicy|Folding a fitted sheet",
+      "clues_characters_easy": "Santa Claus|Mickey Mouse|Pikachu|Super Mario|Elsa|The Easter Bunny|The Tooth Fairy|A pirate|A clown|A robot|A zombie|A mermaid|A superhero|A ballerina|A cowboy|A firefighter|A chef|An astronaut|A magician|Tarzan|The Grinch|Buzz Lightyear|A ninja|A witch|A king",
+      "clues_characters_hard": "Sherlock Holmes|Charlie Chaplin|Albert Einstein|Cleopatra|Napoleon|Elvis Presley|Michael Jackson|Mona Lisa|Darth Vader|James Bond|Indiana Jones|Frankenstein's monster|The Statue of Liberty|Zorro|Robin Hood|Julius Caesar|Leonardo da Vinci|Marilyn Monroe|Beethoven|Gandalf|Medusa|Cupid|Wonder Woman|Usain Bolt|Freddie Mercury|Isaac Newton|Neil Armstrong|Mr. Bean"
+     },
+     "app": {
+      "name": "Charades",
+      "summary": "Host charades with teams, a timer and over 400 clues, with the screen facing the actor.",
+      "tile_name": "Charades",
+      "tile_example": "Tap to play",
+      "card_name": "Charades",
+      "team_names": "Team names",
+      "team_names_hint": "Up to four, in the order they play. Empty: Blue, Green, Purple and Yellow.",
+      "own_clues": "Your own clues",
+      "own_clues_hint": "Up to 16: inside jokes, places, people you know. They join the Mix, and are a category of their own.",
+      "setting_teams": "Teams",
+      "setting_rounds": "Rounds",
+      "setting_rounds_hint": "In a round every team acts once.",
+      "setting_seconds": "Seconds per turn",
+      "setting_skips": "Skips per turn",
+      "setting_skips_hint": "How many clues an actor may pass on in one turn.",
+      "setting_category": "Category",
+      "setting_category_hint": "A team can still change it before its turn.",
+      "setting_level": "Clues",
+      "setting_level_hint": "Easy suits children.",
+      "part_sounds": "Sounds",
+      "part_sounds_hint": "The countdown, each guess, the last ten seconds and the buzzer, on the screen's speaker."
+     }
+    }
+   },
+   "readme": {
+    "en": "# Charades\n\nA round of charades, hosted by the screen. Turn it towards the player who acts: it shows them one clue after another,\nruns the clock and keeps the score. The other players guess, and can follow the game on a TV. Two to four teams take\nturns, for as many rounds as you like, with 410 clues to act out in seven categories: movies, TV shows, books, songs,\nanimals, actions and characters.\n\n> Update Tessera and the screen's firmware first (it needs plugin API 0.31). This is a beta, so please report what goes\n> wrong at https://github.com/bwente/tessera-charades/issues\n\n![Charades on three screens](store.png)\n\n![A game: the choices, whose turn it is, a clue, the last ten seconds, the list of the turn and the scores](docs/how-a-turn-looks.png)\n\n## Set up\n\n1. In Tessera, open **Plugins**, choose **Add with a link**, and fill in `https://github.com/bwente/tessera-charades`.\n   Add the plugin to\n   your screen. The screen builds once.\n2. On a screen with a speaker, leave **Sounds** on: the guessers cannot see the timer, so they hear it.\n3. In Layout, place the **Charades** tile from the library's Plugins group. One cell is enough. The art grows with the\n   tile, and a tall tile also shows the scores.\n4. In the inspector you may type your **team names** and up to sixteen **clues of your own** (family jokes, friends,\n   that one holiday). Left empty, the teams are called by their color.\n\nThat is enough to play. Two things are worth adding from Home Assistant, both below: **Game packs** and the **scoreboard\non a TV**.\n\n## Game packs\n\nA game pack is a themed set of clues you load from Home Assistant. Fourteen come with the plugin, 40 clues each:\nChristmas, Halloween, Holidays all year, Little kids, 80s movies, 80s and 90s, Family movies, Superheroes, Food and\ndrink, Sports and games, Around the house, Jobs, Places and travel, and Sayings.\n\n![The category page with the game packs](docs/choosing-a-pack.png)\n\nAll packs live in one script in Home Assistant. Load it once:\n\n1. In Home Assistant, open **Settings**, **Automations & scenes**, **Scripts**, and choose **Create script**, **Create\n   new script**.\n2. In the menu with the three dots choose **Edit in YAML**, replace what is there with the whole of\n   [`packs/charades_packs.yaml`](https://github.com/bwente/tessera-charades/blob/main/packs/charades_packs.yaml), and\n   save it under the name **Charades packs**. The screen\n   asks for `script.charades_packs`, and Home Assistant makes that from the name the first time you save.\n3. On the screen tap **Category**. The packs stand after the built-in categories. Tap one and it loads.\n\n**To add a pack of your own**, open the script, and under `packs:` add a name with its clues under it, one per line:\n\n```yaml\n        Our family: |\n          Grandpa's fishing trip\n          The time the car broke down\n          Aunt Linda dancing\n```\n\nSave, and it is on the screen the next time you open the category page: nothing is built. Remove a pack the same way.\n\n- A pack holds up to 240 clues, or about 6000 characters. A clue is cut at 48 characters.\n- Up to 60 packs. A name of up to about 17 characters fits its key on a 4-inch screen. Put quotes around a name that is\n  only a number (`\"1999\"`).\n- A pack is played on its own, so its clues are not in the Mix, and it has no easy and hard.\n- \"No game packs found\" means there is no `script.charades_packs`. If the script was first saved under another name,\n  delete it and make it again as Charades packs: changing its entity id later does not change what the screen asks for.\n- After a restart of the screen, choose the pack again.\n\n## Playing\n\n1. Tap the tile. Tap a choice to change it: teams, rounds, time per turn, skips per turn, category or game pack,\n   and how hard the clues are. Then **Start game**.\n2. The screen says whose turn it is. Give it to the player who acts, with the back to everyone else. They may still\n   change the category, then tap **Start** and get three seconds.\n3. Act out the clue: no talking. **Got it** counts a point and brings the next clue; **Skip** passes, while there are\n   skips left. The last ten seconds turn red.\n4. When the time is up, the list of this turn's clues comes. Tap a clue to turn it into guessed or missed, then\n   **Done**.\n5. The next team plays. When every round is played, the team with the most points wins. Teams that\n   tie play on, 30 seconds each, until one leads.\n\nThe back arrow during a turn pauses it and hides the clue. A screen that goes to standby or shows an alert pauses the\nturn too.\n\n## A scoreboard on the TV\n\nThe guessers can follow the game on a TV or any other second screen: whose turn it is, a live countdown, the guesses of\nthe turn, the points and the winner. The clue is never sent, so it cannot show there.\n\n![The scoreboard on a TV](docs/tv-scoreboard.png)\n\nIt is a Home Assistant dashboard, so any TV with a web browser will do. In short:\n\n1. Copy [`charades-scoreboard.js`](https://github.com/bwente/tessera-charades/raw/main/tv/charades-scoreboard.js) into\n   the folder\n   `www` of your Home Assistant configuration, and add `/local/charades-scoreboard.js` as a **JavaScript module** under\n   **Settings**, **Dashboards**, **Resources**.\n2. Make a dashboard with the card `custom:charades-scoreboard`.\n3. Open that dashboard in the TV's browser.\n\nThe [TV setup guide](https://github.com/bwente/tessera-charades/blob/main/docs/tv-setup.md) has every step, also for a\nFire TV, for keeping the TV awake, and for what to do when it does not work.\n\n## With Home Assistant\n\nA helper with a phone can keep the score while the player acts: the buttons **Charades got it**, **Charades skip** and\n**Charades next** do what the keys on the screen do.\n\n**Charades phase** says where the game is: `setup`, `ready`, `countdown`, `acting`, `last_seconds`, `paused`, `recap`,\n`scores` or `over`. **Charades scores** holds the points. The clue itself never leaves the screen.\n\nSome fun to have with it, ready to paste from [Automation\nideas](https://github.com/bwente/tessera-charades/blob/main/docs/automations.md):\n\n- The room takes the team's color, and turns red for the last ten seconds.\n- A voice calls the next team and names the winner.\n- Every team has a victory song.\n- A button in your hand keeps the score.\n\n## Good to know\n\n- A clue does not come back until all the others of its category were shown.\n- The game lives in the screen's memory: a restart ends it. Your choices are kept.\n- The built-in clues are in English. They are in `translations/en.json`, separated by `|`, so a translation brings its own.\n- Made for every screen Tessera supports. It was checked on Tessera's preview bench, on simulated screens from 2.8 to 10.1\n  inches. Played it on a real one? [Say which](https://github.com/bwente/tessera-charades/issues), and how it went.\n\n## Privacy\n\nEverything runs on the screen and in your Home Assistant. The screen asks one script there for its game packs. Nothing is\nfetched from the internet.\n\n## Thanks and license\n\nMade for [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) by Max Gramser. MIT license, see\n[LICENSE](https://github.com/bwente/tessera-charades/blob/main/LICENSE). Names of films, shows, books, songs and\ncharacters belong to their owners, and are here only as clues to act out.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.5.1 - 2026-12-24\n- A game pack that a team chooses for its own turn is now for that turn only. The next team plays the pack of the game again.\n- The scoreboard on a TV takes only numbers for the points, the rounds and the guesses. To have this too, copy `tv/charades-scoreboard.js` into Home Assistant again; the one you have keeps working.\n\n## 0.5.0 - 2026-12-23\n- First public release. The game on the screen is the same as in 0.4.0.\n- A guide for the scoreboard on a TV, with the steps for a Fire TV: `docs/tv-setup.md`.\n- Automation ideas, ready to paste: lights in the team's color, a voice that hosts, victory songs, a score button and more: `docs/automations.md`.\n\n## 0.4.0 - 2026-12-23\n- Art on the tile: four mime actors, one in each team's color, acting beside or above the words. During a game the tile shows the actor of the team whose turn it is. A tile too small for them keeps its icon.\n\n## 0.3.0 - 2026-12-23\n- A scoreboard for the guessers on a TV or any second screen, as a Home Assistant dashboard card: whose turn it is, a live countdown, the guesses, the points and the winner. Copy `tv/charades-scoreboard.js` into Home Assistant; the README has the steps.\n- Two new sensors feed it: \"Charades board\" and \"Charades team names\". The clue is in neither.\n\n## 0.2.0 - 2026-12-23\n- Game packs: themed sets of clues that live in one script in Home Assistant. Add or change a pack there and the screen has it at once, without a build.\n- Fourteen packs to start with, 560 clues: `packs/charades_packs.yaml`.\n- The category is now chosen from a page with every category and pack.\n\n## 0.1.0 - 2026-12-22\n- First version.\n"
+   },
+   "image": "store.png"
+  },
+  {
    "id": "code_lock",
    "repo": "https://github.com/mifricke/tessera-keypad",
    "repo_id": 1444669159,
@@ -11141,6 +11379,687 @@
    "changelog": {
     "de": "# Changelog\n\n## 0.3.0 - 2026-12-10\n- Eine Taste leuchtet unter dem Finger für sich. Vorher leuchtete die ganze Kachel.\n- Braucht Tessera 0.4.113 oder neuer (Plugin-API 0.31, Firmware 0.72.0).\n\n## 0.2.1 - 2026-11-24\n- Das README sagt, wie die Seite des Tischs eingerichtet wird: welche Tische passen, die Teile, die Verdrahtung, das\n  Paket zum Flashen und die Entitäten, die es liefert. Es sagt auch, auf welchen Screens die Kachel ausprobiert wurde,\n  getrennt nach echtem Screen und Vorschau-Werkzeug.\n- Behoben: Der Hinweis der Option **Alarm** sagte, die Taste löse den Alarm des Tischs aus. Sie drückt die Alarmtaste\n  des Bedienteils, und mit dem Schalter **Alarm off** hält sie sie drei Sekunden lang.\n- Das `memory` der Kachel zählt die Masken von Sitzen und Stehen so, wie ein Board ohne PSRAM sie hält: 7900 Bytes,\n  vorher 4300.\n\n## 0.2.0 - 2026-11-17\n- Neu: **Aus einem Gerät füllen** über den Optionen. Wähle dort den ESP des Tisches, und die Kachel nimmt seinen\n  Höhensensor und seine Tasten Sitzen, Stehen, Preset 1, Preset 2, Kindersicherung und Alarm auf einmal. Die Liste\n  jeder Option zeigt außerdem zuerst die passende Entität, mit einer Taste für alle Entitäten.\n- Braucht Tessera 0.4.98 oder neuer (Plugin-API 0.26).\n\n## 0.1.0 - 2026-11-11\n- Erste Version: eine Kachel, die die Höhe eines Loctek-Motion- oder Flexispot-Tischs zeigt und den Tisch fährt, mit\n  den Entitäten des LoctekMotion-Pakets.\n- Acht Optionen: die Höhe, die Tasten Sitzen, Stehen, Speicher 1, Speicher 2, Kindersicherung und Alarm sowie die\n  Handtasten Hoch, Stopp und Runter. Sitzen und Stehen tragen einen Sitz und einen stehenden Menschen, die anderen\n  Tasten ihre Symbole oder Zahlen.\n- Vier Größen, 1 x 1 bis 2 x 2. Bei 1 x 1 schickt ein Tippen den Tisch ans andere Ende.\n",
     "en": "# Changelog\n\n## 0.3.1 - 2026-12-12\n- A change in either the height or the cover position now makes a tap on a tile without keys send Stop, even if the other reading lags.\n- A tile without keys ignores taps with missing or out-of-bounds coordinates and shows a failed send on the height itself.\n- The tile no longer repaints every second while idle.\n\n## 0.3.0 - 2026-12-10\n- A key lights by itself under a finger. Before, the whole tile lit.\n- Needs Tessera 0.4.113 or later (plugin API 0.31, firmware 0.72.0).\n\n## 0.2.1 - 2026-11-24\n- The README says how to set up the desk's side: which desks fit, the parts, the wiring, the package to flash and the\n  entities it gives. It also says on which screens the tile was tried, the real one and the preview tool apart.\n- Fixed: the hint of the option **Alarm** said the key sounds the desk's alarm. It presses the control panel's alarm\n  key, and with the switch **Alarm off** it holds it for three seconds.\n- The tile's `memory` counts the masks of Sit and Stand as a board without PSRAM keeps them: 7900 bytes, before 4300.\n\n## 0.2.0 - 2026-11-17\n- New: **Fill from a device** above the options. Choose the desk's ESP there and the tile takes its height sensor and\n  its keys Sit, Stand, Preset 1, Preset 2, Child lock and Alarm at once. Each option's list also shows the fitting\n  entity first, with a key for every entity.\n- Needs Tessera 0.4.98 or later (plugin API 0.26).\n\n## 0.1.0 - 2026-11-11\n- The first version: a tile that shows a Loctek Motion or Flexispot desk's height and moves the desk, with the\n  entities of the LoctekMotion package.\n- Eight options: the height, the keys Sit, Stand, Preset 1, Preset 2, Child lock and Alarm, and the manual keys Up,\n  Stop and Down. Sit and Stand carry a seat and a standing person, the other keys their icons or numbers.\n- Four sizes, 1 x 1 to 2 x 2. On 1 x 1 a tap sends the desk to the other end.\n"
+   },
+   "image": "store.png"
+  },
+  {
+   "id": "ma_controller",
+   "repo": "https://github.com/bwente/tessera-ma-controller",
+   "repo_id": 1504599345,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.1.1",
+    "sha": "9ad61bd693efcc5aa820f24b86eee1526b3d02db",
+    "date": "2026-12-24",
+    "tag": "v0.1.1"
+   },
+   "manifest": {
+    "id": "ma_controller",
+    "version": "0.1.1",
+    "api": "0.31",
+    "icon": "music",
+    "maintainer": "bwente",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "media"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 14,
+    "permissions": {
+     "home_assistant_actions": [
+      "media_player.media_play_pause",
+      "media_player.media_previous_track",
+      "media_player.media_next_track",
+      "media_player.volume_set",
+      "media_player.volume_mute",
+      "media_player.shuffle_set",
+      "music_assistant.play_media"
+     ]
+    },
+    "tiles": [
+     {
+      "id": "controller",
+      "name": "controller_name",
+      "icon": "speaker",
+      "sizes": {
+       "min": "2x1",
+       "max": "4x3",
+       "full": true
+      },
+      "memory": 7200,
+      "pictures": 1,
+      "example": "controller_example",
+      "domains": [
+       "media_player"
+      ],
+      "attributes": [
+       "media_title",
+       "media_artist",
+       "media_album_name",
+       "media_duration",
+       "media_position",
+       "media_position_updated_at",
+       "volume_level",
+       "is_volume_muted",
+       "supported_features",
+       "mass_player_type",
+       "shuffle"
+      ],
+      "preview": {
+       "title": "{media_title}",
+       "badge": "{name}"
+      },
+      "options": [
+       {
+        "id": "player_2",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_2",
+        "hint": "extra_player_hint"
+       },
+       {
+        "id": "player_3",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_3"
+       },
+       {
+        "id": "player_4",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_4"
+       },
+       {
+        "id": "player_5",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_5"
+       },
+       {
+        "id": "player_6",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_artist",
+         "media_album_name",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "volume_level",
+         "is_volume_muted",
+         "supported_features",
+         "mass_player_type",
+         "shuffle"
+        ],
+        "group": "group_players",
+        "label": "player_6"
+       },
+       {
+        "id": "playlist_1_label",
+        "kind": "text",
+        "group": "group_playlist_1",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_1_uri",
+        "kind": "text",
+        "group": "group_playlist_1",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_1_icon",
+        "kind": "choice",
+        "group": "group_playlist_1",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_2_label",
+        "kind": "text",
+        "group": "group_playlist_2",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_2_uri",
+        "kind": "text",
+        "group": "group_playlist_2",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_2_icon",
+        "kind": "choice",
+        "group": "group_playlist_2",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_3_label",
+        "kind": "text",
+        "group": "group_playlist_3",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_3_uri",
+        "kind": "text",
+        "group": "group_playlist_3",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_3_icon",
+        "kind": "choice",
+        "group": "group_playlist_3",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "playlist_4_label",
+        "kind": "text",
+        "group": "group_playlist_4",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "playlist_4_uri",
+        "kind": "text",
+        "group": "group_playlist_4",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "playlist_4_icon",
+        "kind": "choice",
+        "group": "group_playlist_4",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "volume_step",
+        "kind": "number",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "unit": "%",
+        "default": 5,
+        "label": "volume_step",
+        "hint": "volume_step_hint"
+       }
+      ]
+     },
+     {
+      "id": "playlist",
+      "name": "playlist_name",
+      "icon": "playlist-music",
+      "sizes": {
+       "min": "1x1",
+       "max": "2x2"
+      },
+      "memory": 1200,
+      "example": "playlist_example",
+      "options": [
+       {
+        "id": "label",
+        "kind": "text",
+        "label": "label",
+        "hint": "label_hint"
+       },
+       {
+        "id": "uri",
+        "kind": "text",
+        "label": "uri",
+        "hint": "uri_hint"
+       },
+       {
+        "id": "icon",
+        "kind": "choice",
+        "label": "icon",
+        "default": "playlist",
+        "choices": [
+         {
+          "value": "playlist",
+          "label": "icon_playlist"
+         },
+         {
+          "value": "album",
+          "label": "icon_album"
+         },
+         {
+          "value": "artist",
+          "label": "icon_artist"
+         },
+         {
+          "value": "radio",
+          "label": "icon_radio"
+         },
+         {
+          "value": "podcast",
+          "label": "icon_podcast"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "star",
+          "label": "icon_star"
+         },
+         {
+          "value": "headphones",
+          "label": "icon_headphones"
+         },
+         {
+          "value": "party",
+          "label": "icon_party"
+         },
+         {
+          "value": "night",
+          "label": "icon_night"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         }
+        ]
+       },
+       {
+        "id": "player",
+        "kind": "entity",
+        "domains": [
+         "media_player"
+        ],
+        "attributes": [
+         "media_title",
+         "media_duration",
+         "media_position",
+         "media_position_updated_at",
+         "mass_player_type"
+        ],
+        "label": "player",
+        "hint": "player_hint"
+       }
+      ]
+     }
+    ],
+    "cards": [
+     {
+      "id": "players",
+      "name": "players_card"
+     },
+     {
+      "id": "playlists",
+      "name": "playlists_card"
+     }
+    ]
+   },
+   "translations": {
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "choose_player": "Choose a player",
+      "choose_player_hint": "Pick a Music Assistant player in the tile's settings",
+      "reconnecting": "Reconnecting to Music Assistant",
+      "reconnecting_hint": "The players come back on their own",
+      "none_available": "No players available",
+      "none_available_hint": "Check that Music Assistant is running",
+      "missing": "Player not found",
+      "unavailable": "{name} is unavailable",
+      "unavailable_hint": "Choose another player, or wait for it",
+      "off": "Off",
+      "idle": "Nothing playing",
+      "not_sent": "Could not reach Home Assistant",
+      "not_started": "Did not start",
+      "not_music_assistant": "Not Music Assistant",
+      "starting": "Starting {name}",
+      "too_large": "Too much to show: choose fewer players",
+      "more": "More",
+      "players": "Players",
+      "playlists": "Playlists",
+      "no_target": "Choose a player",
+      "target_unavailable": "The player is unavailable",
+      "on_player": "On {name}",
+      "on_selected": "On selected player",
+      "playlist_missing": "No playlist",
+      "playlist_missing_hint": "Add a Music Assistant URI",
+      "state_playing": "Playing",
+      "state_paused": "Paused",
+      "state_idle": "Idle",
+      "state_off": "Off",
+      "state_unavailable": "Unavailable",
+      "state_missing": "Not found"
+     },
+     "app": {
+      "name": "Music Assistant controller",
+      "summary": "Your Music Assistant players: now playing, big keys, shuffle, a choice of speakers and one-tap playlists.",
+      "controller_name": "Music Assistant player",
+      "controller_example": "Now playing, with previous, play, next and the volume",
+      "group_players": "More players",
+      "player_2": "Player 2",
+      "player_3": "Player 3",
+      "player_4": "Player 4",
+      "player_5": "Player 5",
+      "player_6": "Player 6",
+      "extra_player_hint": "Of two players with the same name, choose Music Assistant's. With more than one player the tile shows a selector of the ones that are available.",
+      "volume_step": "Volume step",
+      "volume_step_hint": "How much one tap on a volume key changes the volume.",
+      "playlist_name": "Music Assistant playlist",
+      "playlist_example": "One tap plays it",
+      "label": "Label",
+      "label_hint": "The name on the tile.",
+      "uri": "Music Assistant URI",
+      "uri_hint": "Such as library://playlist/1 or spotify://playlist/... (in Music Assistant: the item's menu, Copy URI).",
+      "icon": "Icon",
+      "icon_playlist": "Playlist",
+      "icon_album": "Album",
+      "icon_artist": "Artist",
+      "icon_radio": "Radio",
+      "icon_podcast": "Podcast",
+      "icon_music": "Music",
+      "icon_heart": "Heart",
+      "icon_star": "Star",
+      "icon_headphones": "Headphones",
+      "icon_party": "Party",
+      "icon_night": "Night",
+      "icon_run": "Running",
+      "player": "Player",
+      "player_hint": "Of two players with the same name, choose Music Assistant's. Leave empty to play on the player last chosen on a Music Assistant player tile of this screen.",
+      "players_card": "Players",
+      "playlists_card": "Playlists",
+      "group_playlist_1": "Playlist 1",
+      "group_playlist_2": "Playlist 2",
+      "group_playlist_3": "Playlist 3",
+      "group_playlist_4": "Playlist 4"
+     }
+    }
+   },
+   "readme": {
+    "en": "# Music Assistant controller\n\n> Needs Home Assistant's **Music Assistant** integration, with your players set up there. The screen talks only to\n> Home Assistant: no Music Assistant token or address goes into this plugin.\n\nControl your Music Assistant players from a Tessera screen: the cover, the title, the artist and the time of what\nplays, large keys for previous, play or pause, next and the volume, a choice of speakers, and playlists that start with\none tap. Whatever changes elsewhere (the Music Assistant app, a voice assistant, another screen) shows here too.\n\n## Set up\n\n1. In Home Assistant, add the **Music Assistant** integration (Settings, Devices and services) if you have not, and\n   check that your players show up as `media_player` entities.\n2. In Tessera, go to **Plugins**, **Add with a link**, and paste\n   `https://github.com/bwente/tessera-ma-controller`.\n   To try a branch before it is merged, choose **Test a branch** in the same dialog and name it.\n3. Add the plugin to a screen. The screen builds once.\n4. In **Layout**, place the **Music Assistant player** tile from the library's Plugins group, at 3x2 or larger for\n   the full set of keys.\n5. In the inspector, choose its player. When a speaker is in the list twice, one is its own integration's and the other\n   is Music Assistant's: choose Music Assistant's, since only that one starts playlists. If you chose the other, a\n   playlist does not start and the tile says \"Not Music Assistant\". Under **More players**, add up to five more to switch between.\n6. Optional: under **Playlist 1** to **Playlist 4**, give each playlist a label, its Music Assistant URI and an icon\n   from the list (below).\n7. Optional: place **Music Assistant playlist** tiles for the playlists you start most, each with a label, a URI and\n   an icon, and a player of its own or none.\n\n## Example configuration\n\nA controller tile with three players and four playlists, in the inspector:\n\n| Option | Value |\n| --- | --- |\n| Entity | `media_player.living_room` |\n| Player 2 | `media_player.kitchen` |\n| Player 3 | `media_player.office` |\n| Playlist 1 | Label `Focus`, URI `library://playlist/1`, icon Heart |\n| Playlist 2 | Label `Relax`, URI `library://playlist/2`, icon Night |\n| Playlist 3 | Label `Party`, URI `library://playlist/4`, icon Party |\n| Playlist 4 | Label `Radio`, URI `library://radio/5`, icon Radio |\n| Volume step | `5` |\n\nThe entities and playlist numbers are examples: use your own. To find a URI, open the item in Music Assistant and use\nits menu (Copy URI), or read it from the address bar of Music Assistant's web app. The icon is a list to pick from:\nPlaylist, Album, Artist, Radio, Podcast, Music, Heart, Star, Headphones, Party, Night and Running. For more than four\nplaylists, place **Music Assistant playlist** tiles.\n\n## How it works\n\n- **Connection.** Tessera's app keeps the authenticated link to Home Assistant; the screen gets the players' states\n  from it and sends actions back. Home Assistant's Music Assistant integration keeps its own link to Music Assistant\n  and reconnects by itself. So there is no WebSocket, token or proxy to set up in this plugin.\n- **Keys.** Shuffle goes as `media_player.shuffle_set`: it is Music Assistant's queue setting, so it applies to\n  whatever plays on that player, a playlist started here too, and the key lights while it is on. Play and pause go as\n  `media_player.media_play_pause`, the volume as `media_player.volume_set` (a muted\n  player is unmuted first), previous and next as `media_player.media_previous_track` and `media_next_track`. Play,\n  pause, shuffle and the volume show at once, and Tessera puts the old value back if Home Assistant refuses. Keys a player does\n  not support, and the volume of a player that reports none, are faded and do nothing.\n- **Playlists.** `music_assistant.play_media` on the chosen player, with the URI as `media_id`, the type read from the\n  URI (`library://playlist/1` is a playlist), and `enqueue: replace`.\n- **Choosing a player.** One player: no selector. More: a selector above the title lists the available ones (tap it,\n  then a player). The choice stays while the screen runs, also when the page changes. Until you choose, the tile is on\n  its first player, or on the first available one while that has not been there yet since the screen started.\n- **Where a playlist tile plays.** On its own player when it has one, else on the player last chosen on a controller of\n  the same screen. Until you choose one after a start, it plays on the controller's player; with controllers on\n  different players it asks you to choose one. With several rooms on one screen, give each playlist tile its player.\n- **What the tile says.** No player chosen yet; reconnecting (every player went unavailable less than 90 seconds ago,\n  as when Music Assistant or Home Assistant restarts); no players available (longer than that); the chosen player not\n  found (renamed or removed in Home Assistant); the chosen player unavailable while others are not; off; nothing\n  playing; and for a few seconds, a key or playlist that could not be sent or a playlist that did not\n  start within 15 seconds.\n- **A player that goes away** stays chosen: the tile says so and sends nothing, rather than playing on another\n  speaker. Choose another one yourself, or wait for it to come back.\n\n## Limits\n\n- A tile names its players: the one it belongs to and up to five more. Home Assistant gives a plugin the entities\n  chosen in the editor, not a list of every player.\n- Only the tile's own player shows its cover; the others show the icon of a speaker. Tessera paints a plugin tile's\n  cover only for its own entity.\n- Playlists show an icon, not their artwork: Music Assistant's images are on your network, and a plugin may show\n  pictures only from Home Assistant or the internet.\n- The chosen player is kept while the screen runs; after a restart the tile starts on its first player again.\n- Touch only: Tessera screens have no keyboard or mouse. The keys are at least 9 to 10 mm across, as Tessera's own.\n\n## Good to know\n\n- The shuffle key shows where six keys of 9 mm fit side by side (a 3x2 tile on most screens, the whole page on the\n  CYD).\n- On a 2x1 tile there is room for play only (or previous, play and next on a wide one); the volume keys and the\n  playlist row need a taller tile. A tap on the words opens the players or the playlists.\n- If Tessera's link to Home Assistant drops, the screen shows that itself; the tile keeps the last state until it is\n  back, and then shows the players as they are.\n- The time counts on from Home Assistant's last report while a track plays.\n- A screen remembers the chosen player for up to four controller tiles; a fifth works, but starts on its first\n  player and has no players or playlists card.\n- Uses nothing outside your home: no internet service.\n\n## Boards tried\n\n- On Tessera's screen bench (`tools/preview.py --strict`, no warnings): the CYD (320x240, no pictures), the Guition\n  4-inch (480x480), the Waveshare 4.3-inch in portrait and the 10-inch JC8012P4A1. The tile lays itself out from its\n  size, so it fills its place on each of them, small or large.\n- On a real screen: the Guition 4-inch panel, with Home Assistant and Music Assistant (playback, keys, covers and\n  playlists).\n\n## Development\n\nThe selection, status and playlist logic is in `components/ma_controller/logic.h`, with tests that need only `g++`:\n\n```sh\ng++ -std=c++17 -Wall -Wextra -Werror -Icomponents test/logic_test.cpp -o logic-test && ./logic-test\n```\n\nTessera's own check and bench come from the plugins repository (`AGENTS.md` says how).\n\n## Privacy\n\nThe plugin sends nothing anywhere but your own Home Assistant, through Tessera's app.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.1.1\n- A playlist tile without a player of its own no longer changes rooms by itself: it plays on the player a person last\n  chose on a controller. Before anyone chose, it plays on the controller's player, and asks you to choose when the\n  screen has controllers on different players.\n- A controller that started on another speaker because its own was not there goes back to its own once that is\n  available. A player you chose stays chosen.\n- A faded key does nothing when tapped. Volume + and - on a player that is off no longer set a very low volume.\n- Playing the album or playlist that is on already no longer says that it did not start.\n- A playlist sent to a player that is not Music Assistant's now says \"Not Music Assistant\".\n- Less memory for each controller, which matters most on the CYD, and the memory the editor counts is now the real use.\n\n## 0.1.0\n- First version: a Music Assistant player tile (cover, title, artist, time, shuffle, previous, play or pause, next,\n  volume, a choice of up to six players, up to four playlists with an icon from a list) and a one-tap playlist tile, through Home Assistant's Music\n  Assistant integration.\n- The cover follows a new track at once: each track gets its own picture key, since Tessera keeps a plugin's picture by\n  its address and `cover:<entity>` stays the same from one track to the next.\n"
    },
    "image": "store.png"
   },
