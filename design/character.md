@@ -17,14 +17,20 @@ printer wants its temperatures, its layers and the time it is done.
 |---|---|---|---|
 | **smiles at it** | a character, a scene, a joke in the right moment | the thing itself, full colour, few figures | a plant, a pet, coffee, beer, a habit |
 | **works it, and just wants it to work** | none of its own: the look of every other Tessera tile | an icon in a disc, a name, a line, its control | a valve, a fan, a lock, any device beside the others |
+| **sets it** | function first: the value huge, what it means right under it, the control on the value itself | large digits that are a wheel or a dial, a real switch, days or steps as keys, no scene | an alarm clock, a timer, a desk's height, a charge limit, a heat |
 | **owns it and follows it** | an instrument: calm, exact, dense but ranked | the plain card, one hue for "at work", real figures lined up, a course over time, a real picture of what it makes | a 3D printer, a car on its charger, solar panels, a server, a heat pump |
 
-For the third: list the five figures its owner looks up in the maker's own app, and in which order. They are on the tile, in that order, as
+**Something you set is a tool, not a picture.** We drew an alarm clock as a night with a sun that a finger lifts. Everybody smiled, and then
+wanted to set seven o'clock and see how long was left to sleep. So for the third kind: what is the value, how long or how much is
+left, and can a finger change it here, in one movement, to the exact number? The beauty is in the digits, the spacing and how the control
+answers. A drawing may only stand there when it *is* the control (a ring that turns) or a figure (the time still to go).
+
+For the fourth: list the five figures its owner looks up in the maker's own app, and in which order. They are on the tile, in that order, as
 far as the size holds them: the first is the hero, a pair (now and target) reads as a pair, each has its unit. A drawing earns its place
 by carrying a figure: a course, a share, a real picture that comes from the device. **Never draw something that is not true**: a boat
 while it prints a bracket, a car of another colour. Money, health, safety and machines are never cute.
 
-When in doubt, it is the third: nobody was ever ashamed of a tile that knew too much and stayed calm.
+When in doubt between the first and another, it is the other: nobody was ever ashamed of a tile that knew too much and stayed calm.
 
 ## 1. The world: where have you seen this before?
 

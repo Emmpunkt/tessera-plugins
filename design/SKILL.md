@@ -29,15 +29,17 @@ Read this file whole before you write C++. Then, when you get there:
   reading on a scale, what comes next, a week of ranges; and the window and the popup a tap opens.
   Start from the one nearest your data, not from an empty file. `pen.h` there is what you draw a thing with: copy it and `letters.h` along.
 
-## Before the code: five sentences
+## Before the code: six sentences
 
 Write these down (in your notes, not in the plugin). If you cannot, the tile is not designed yet.
 
+0. **Who hangs it there, and what for?** ([character.md](character.md), "The tone".) To smile at it, to work a device like any other, to set
+   something, or to follow a machine. Only the first is a picture; the others are figures and controls, set beautifully. This decides everything below.
 1. **The question.** What does the person want to know when they look at it? One question, in their words: "Can I hang the
    washing outside?", not "weather data".
 2. **The answer.** The one thing that is the largest on the tile and answers it: a number, a word, a time, a picture. Say
    it as a person would: "Dry until 16:00" beats "Precipitation 0.0 mm".
-3. **The drawing.** First look for the thing itself ([scene.md](scene.md)): the moon as it is lit tonight, the road with its jam. Else the one
+3. **The drawing.** For something to look at, first look for the thing itself ([scene.md](scene.md)): the moon as it is lit tonight, the road with its jam. Else the one
    picture that makes the answer true at a glance: the line of the day, the bars of the hours, a
    ring, the poster, the logo. Data that has a shape is drawn. Data that has none (a name, a date) is set in large type,
    and then the type is the drawing. A pattern or a picture of the subject behind the words is no drawing: it says nothing
