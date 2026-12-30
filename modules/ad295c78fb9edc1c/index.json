@@ -1,7 +1,7 @@
 {
  "abi": "ad295c78fb9edc1c",
  "builder": "9609656fc3dde882",
- "built": "2026-12-30T09:51:52Z",
+ "built": "2026-12-30T10:44:13Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
@@ -251,6 +251,12 @@
     "sha256": "ec43fea783cd1b3ae8d8483834455e04634adef159945504e751e6fd84f81d84"
    }
   },
+  "str_presets": {
+   "0.4.1": {
+    "bytes": 40094,
+    "sha256": "0b6cceac5a8ab02a4276f9484b56f027e4b8522507c1b51df58f3d15cc4183d4"
+   }
+  },
   "sweden_public_transport": {
    "0.3.0": {
     "bytes": 58972,
@@ -291,6 +297,12 @@
    "0.4.0": {
     "bytes": 58116,
     "sha256": "ec47dae4eaca894eb38f7f19a4b52c97ae41e06ecca90e327c7d7fdcbf49ac67"
+   }
+  },
+  "upcoming_events": {
+   "1.2.0": {
+    "bytes": 111547,
+    "sha256": "ba2b34967053a12c8bfdb0463c75338a7e213706fe44d9d87fd60df92771c443"
    }
   },
   "utility_stats": {
