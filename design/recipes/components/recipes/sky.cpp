@@ -39,7 +39,7 @@ class Night : public Drawing {
     static const float PIT[][3] = {{.12f, .42f, .07f}, {.05f, .55f, .055f}, {.2f, .62f, .06f}, {.1f, .2f, .05f}, {.22f, .8f, .05f}, {-.3f, .62f, .05f}, {.02f, .30f, .05f},
                                    {-.02f, .82f, .06f}, {.18f, .33f, .045f}, {-.45f, .66f, .05f}, {.3f, .5f, .05f}, {.08f, -.62f, .05f}};
     const float angle = std::acos(2 * LIT - 1), sx = -std::sin(angle), sz = std::cos(angle), ct = std::cos(-0.32f), st = std::sin(-0.32f);
-    mask_.fill(moon.w, moon.w, [&](float px, float py) {
+    mask_.soft(moon.w, moon.w, [&](float px, float py) {
       const float x = (px - r) / r, y = (py - r) / r, d = std::sqrt(x * x + y * y);
       const float edge = std::clamp((1 - d) * r + 0.5f, 0.0f, 1.0f);
       if (edge <= 0) return 0.0f;
@@ -186,7 +186,7 @@ class Sky : public tessera::Tile {
     night_.moon = {w_ - d, (h_ - d) / 2, d, d};
     const int room = shape_ == Shape::WIDE ? w_ * 37 / 100 : w_ - d - ui::mm(2);
     ui::put(name_, 0, 0, room);
-    if (roomy(h_)) ui::put(say("from", Font::BODY), 0, -1, room);
+    if (roomy(h_)) ui::put(say("from", Font::BODY), 0, ui::FOOT, room);
     const int foot = under_hero(h_), head = ui::cap_height(Font::BODY) + ui::px(shape_ == Shape::WIDE ? 13 : 8);
     hero_.fit(text("clear"), room, h_ - head - foot);
     hero_.put(0, h_ - foot - hero_.height());
@@ -201,7 +201,7 @@ class Sky : public tessera::Tile {
     ui::set_value(at, "22:40");
     ui::set_color(at, theme::INK);
     ui::put(at, x, h_ - foot - ui::cap_height(face));
-    if (roomy(h_)) ui::put(say("phase", Font::BODY), x, -1);
+    if (roomy(h_)) ui::put(say("phase", Font::BODY), x, ui::FOOT);
   }
 
   void block() {
@@ -212,10 +212,10 @@ class Sky : public tessera::Tile {
     ui::put(name_, 0, 0, w_ - d - ui::mm(2));
     const bool more = w_ >= ui::mm(40);
     const int foot = h_ - ui::cap_height(small);
-    ui::put(say("from", small), 0, -1);
+    ui::put(say("from", small), 0, ui::FOOT);
     if (more) {
       const int side = wide("rises", small);
-      ui::put(say("rises", small), w_ - side, -1, side + 1);
+      ui::put(say("rises", small), w_ - side, ui::FOOT, side + 1);
     }
     hero_.fit(text("clear"), w_ * (more ? 40 : 50) / 100, h_ * 24 / 100);
     const int top = foot - ui::mm(2) - ui::px(2) - hero_.height();
@@ -229,7 +229,7 @@ class Sky : public tessera::Tile {
   void standing() {
     const int small = ui::cap_height(Font::BODY);
     ui::put(name_, 0, 0, w_);
-    ui::put(say("from", Font::BODY), 0, -1, w_);
+    ui::put(say("from", Font::BODY), 0, ui::FOOT, w_);
     const int head = ui::cap_height(Font::TITLE) + ui::mm(2), foot = h_ - small - ui::mm(2), high = h_ * 16 / 100;
     const int d = moon_most(std::min(w_, foot - high - ui::mm(3) - head));
     night_.rise(d);
@@ -250,7 +250,7 @@ class Sky : public tessera::Tile {
       auto *l = ui::label(parent_, least, theme::MUTED);
       ui::set_text(l, HOUR[i]);
       const int own = ui::text_width(HOUR[i], least);
-      ui::put(l, std::clamp(star / 2 + (w_ - star) * i / 4 - own / 2, 0, w_ - own), -1);
+      ui::put(l, std::clamp(star / 2 + (w_ - star) * i / 4 - own / 2, 0, w_ - own), ui::FOOT);
     }
     // What their light says.
     const int named = night_.hours.y - ui::mm(2) - ui::px(2) - quiet;

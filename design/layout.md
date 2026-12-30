@@ -128,7 +128,7 @@ int y = ui::put(name_, 0, 0, w_);              // the capitals touch the top of 
 y = ui::put(price_, 0, y + ui::mm(2));
 lv_obj_set_pos(line_, 0, y + ui::mm(3));
 lv_obj_set_size(line_, w_, h_ - y - ui::mm(3));   // to the very foot
-ui::put(advice_, 0, -1);                          // or: this part's foot on the tile's foot
+ui::put(advice_, 0, ui::FOOT);                    // or: this part's foot on the tile's foot
 ```
 
 ## Type

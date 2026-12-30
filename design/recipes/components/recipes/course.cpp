@@ -64,11 +64,11 @@ class Course : public tessera::Tile {
     ui::set_value(price_, price, "$", true);
     ui::put(name_, 0, 0, text);
     if (roomy) {
-      ui::put(change_, 0, -1, text);
+      ui::put(change_, 0, ui::FOOT, text);
       ui::put(price_, 0, h_ - foot - ui::cap_height(face));
     } else {
       lv_obj_add_flag(change_, LV_OBJ_FLAG_HIDDEN);
-      ui::put(price_, 0, -1);
+      ui::put(price_, 0, ui::FOOT);
     }
     lv_obj_set_size(line_, w_ - text - gap, h_);
     lv_obj_set_pos(line_, text + gap, 0);

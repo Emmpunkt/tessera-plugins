@@ -66,12 +66,12 @@ class DaysTile : public tessera::Tile {
       const std::string number = std::to_string(left), unit = tessera::format(plugin_->text("unit"), left);
       ui::set_value_font(days_, ui::fit(number, width_, room, unit));
       ui::set_value(days_, number, unit);
-      ui::put(days_, 0, -1);  // its foot on the tile's foot
+      ui::put(days_, 0, ui::FOOT);  // its foot on the tile's foot
     } else {
       const std::string word = plugin_->text(!has_date_ ? "no_date" : left == 0 ? "today" : "passed");
       ui::set_font(word_, ui::text_width(word, Font::HEADLINE) <= width_ && ui::cap_height(Font::HEADLINE) <= room ? Font::HEADLINE : Font::TITLE);
       ui::set_text(word_, word);
-      ui::put(word_, 0, -1, width_);
+      ui::put(word_, 0, ui::FOOT, width_);
     }
   }
 

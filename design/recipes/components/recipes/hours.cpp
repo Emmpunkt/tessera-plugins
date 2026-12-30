@@ -70,7 +70,7 @@ class Hours : public tessera::Tile {
       const auto bar = ui::bar_span(bars_, hour - from);
       const int own = ui::text_width(text, quiet_);
       ui::set_text(hour_[at], text);
-      ui::put(hour_[at++], std::clamp(bar.x + (bar.width - own) / 2, 0, w_ - own), -1);
+      ui::put(hour_[at++], std::clamp(bar.x + (bar.width - own) / 2, 0, w_ - own), ui::FOOT);
     }
   }
 
@@ -93,7 +93,7 @@ class Hours : public tessera::Tile {
     ui::put(price_, 0, h_ - foot - ui::cap_height(face));
     ui::show(advice_, roomy);
     say(text);
-    if (roomy) ui::put(advice_, 0, -1, text);
+    if (roomy) ui::put(advice_, 0, ui::FOOT, text);
     lv_obj_set_size(bars_, w_ - text - gap, h_);
     lv_obj_set_pos(bars_, text + gap, 0);
   }

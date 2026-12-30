@@ -1135,7 +1135,7 @@ guide's: [design/data.md](../design/data.md) and [design/layout.md](../design/la
 | `ui::badge(parent, icon, Hue, small)`, `ui::set_badge(...)` | An icon on a soft disc; it sizes itself. |
 | `ui::value(parent, Font)`, `ui::set_value(value, "21.4", "\u00b0C", before)`, `ui::set_value_font`, `ui::value_width` | A number with its unit small and quiet beside it, or before it. The object is as high as the digits, without a font's air. |
 | `ui::fit(number, width, height, unit)` | The largest font it fits in. |
-| `ui::put(part, x, y, width)` | Places a part by what is seen of it (the top of a label's capitals) and returns where it ends. Negative counts from the right or the foot: `-1` is on the edge. |
+| `ui::put(part, x, y, width)` | Places a part by what is seen of it (the top of a label's capitals) and returns where it ends. `ui::FOOT` as `y` stands it on the foot of its room. |
 | `ui::show(part, there)` | Hides or shows a part; place what stands around it again. |
 | `ui::cap_height(Font)`, `ui::cap_top(Font)` | The height of the capitals, and the air over them in a line. |
 | `ui::set_color(part, Hue)`, `ui::hue(Hue)` | A label, a block or a part above in a hue: `RED`, `ORANGE`, `YELLOW`, `GREEN`, `TEAL`, `BLUE`, `INDIGO`, `PURPLE`, `PINK`, `GREY`, `INK`. Words get the shade that reads on their card. |

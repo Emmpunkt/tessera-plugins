@@ -142,6 +142,34 @@ class Mask {
     for (int y = 0; y < h; ++y)
       for (int x = 0; x < w; ++x) *p++ = uint8_t(std::clamp(shade(x + 0.5f, y + 0.5f), 0.0f, 1.0f) * 255 + 0.5f);
   }
+  // The same for a large soft thing (a moon, a cup, a hill), three to four times as fast: worked out at every fourth pixel, and
+  // pixel by pixel only where that differs, at its edges and its texture. A line or a dot thinner than about five pixels may
+  // fall between the points and break up: draw those with `change`, with a Pen, or use `fill`.
+  template <class Shade> void soft(int w, int h, Shade shade) {
+    if (w * h < 150 * 150) return fill(w, h, shade);
+    uint8_t *p = open(w, h);
+    if (!p) return;
+    constexpr int STEP = 4;
+    const auto at = [&](int x, int y) { return std::clamp(shade(x + 0.5f, y + 0.5f), 0.0f, 1.0f); };
+    const int points = (w + STEP - 1) / STEP + 1;
+    tessera::List<float> rows(size_t(2 * points));
+    float *over = rows.data(), *under = over + points;
+    for (int i = 0; i < points; ++i) under[i] = at(i * STEP, 0);
+    for (int y = 0; y < h; y += STEP) {
+      std::swap(over, under);
+      for (int i = 0; i < points; ++i) under[i] = at(i * STEP, y + STEP);
+      for (int x = 0, i = 0; x < w; x += STEP, ++i) {
+        const float a = over[i], b = over[i + 1], c = under[i], d = under[i + 1], m = at(x + STEP / 2, y + STEP / 2);
+        const bool even = std::max({a, b, c, d, m}) - std::min({a, b, c, d, m}) < 0.06f;
+        for (int v = 0; v < STEP && y + v < h; ++v)
+          for (int u = 0; u < STEP && x + u < w; ++u) {
+            const float s = u / float(STEP), t = v / float(STEP);
+            const float now = even ? (a * (1 - s) + b * s) * (1 - t) + (c * (1 - s) + d * s) * t : at(x + u, y + v);
+            p[size_t(w) * (y + v) + x + u] = uint8_t(now * 255 + 0.5f);
+          }
+      }
+    }
+  }
   // Once more over what is there: shade(x, y, now) gives what becomes of `now`. So a shape is cut out of it (a cat before the
   // moon: now * (1 - cat(x, y))) or laid over it, in the same memory.
   template <class Shade> void change(Shade shade) {
@@ -258,7 +286,7 @@ class BigWord : public Drawing {
   // As large as it goes in this room; what is seen of it is width() by height().
   void fit(const std::string &line, int w, int h) {
     line_.assign(line.data(), line.size());
-    float scale = 0;
+    float scale = 0;  // stays 0 when no font has every letter of it: then it is a label too, never nothing
     for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE}) {
       if (!ui::covers(line, f)) continue;
       face_ = f;
@@ -267,6 +295,7 @@ class BigWord : public Drawing {
       if (scale >= 1) break;
     }
     mask_.drop();
+    if (scale <= 0) return plain(line, w, h);
     const float limit = std::sqrt(float(Mask::left()) / ((x2_ - x1_) * (y2_ - y1_)));
     scale = std::min(scale, limit * 0.94f);
     // A font of the largest digits is drawn as it is: enlarging that costs more memory than it brings.

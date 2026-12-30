@@ -70,7 +70,7 @@ class Gauge : public tessera::Tile {
     } else {
       ui::put(name_, 0, 0, w_);
       const int wide = ui::text_width("High", Font::BODY_LARGE);
-      ui::put(word_, (w_ - wide) / 2, -1);
+      ui::put(word_, (w_ - wide) / 2, ui::FOOT);
     }
   }
 
@@ -113,7 +113,7 @@ class Gauge : public tessera::Tile {
       const int own = ui::text_width(text, Font::BODY_LARGE);
       const auto bar = ui::bar_span(hours_, 3 * i);
       ui::set_text(hour_[i], text);
-      ui::put(hour_[i], x + std::clamp(bar.x + (bar.width - own) / 2, 0, wide - own), -1);
+      ui::put(hour_[i], x + std::clamp(bar.x + (bar.width - own) / 2, 0, wide - own), ui::FOOT);
     }
   }
 

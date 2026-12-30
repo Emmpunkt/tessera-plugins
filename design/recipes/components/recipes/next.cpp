@@ -55,7 +55,7 @@ class Next : public tessera::Tile {
         const int left = two ? w_ * 44 / 100 : w_, x = two ? left + ui::mm(5) : 0;
         head(0, left, disc / 2, false);
         size_wait(left, h_ - disc - ui::mm(3));
-        ui::put(wait_, 0, -1);
+        ui::put(wait_, 0, ui::FOOT);
         return rows(x, w_ - x, two ? 0 : h_, false);
       }
       case WIDE: {
@@ -63,7 +63,7 @@ class Next : public tessera::Tile {
         const int left = w_ * 42 / 100, x = left + ui::mm(10);
         head(0, left, disc / 2, false);
         size_wait(left, h_ * 36 / 100);
-        ui::put(wait_, 0, -1);
+        ui::put(wait_, 0, ui::FOOT);
         return rows(x, w_ - x, 0, false);
       }
       case TALL:
