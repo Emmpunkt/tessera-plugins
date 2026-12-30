@@ -10,7 +10,7 @@ tiles:
   - { tile: print, name: Out of filament, entity: image.b_cover, sizes: [2x2, 1x1, 2x1], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.f_status, stage: sensor.f_stage } }
   - { tile: print, name: Fault without keys, entity: image.b_cover, sizes: [2x2, full], options: { <<: *read, status: sensor.f_status, stage: sensor.f_stage, fault: binary_sensor.r_fault } }
   - { tile: print, name: Stopped by hand, entity: image.c_cover, sizes: [2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.c_above, status: sensor.x_status, stage: sensor.i_status, fault: binary_sensor.c_fault } }
-  - { tile: print, name: Finished, entity: image.c_cover, sizes: [full, 2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.c_above, status: sensor.d_status, progress: sensor.d_progress, end: sensor.d_end } }
+  - { tile: print, name: Finished, entity: image.c_cover, sizes: [full, 2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.c_above, status: sensor.d_status, progress: sensor.d_progress, end: sensor.d_end, spool_1: sensor.h_tray_1, spool_2: sensor.h_tray_2, spool_3: sensor.h_tray_3, spool_4: sensor.h_tray_4 } }
   - { tile: print, name: Warming, entity: image.b_cover, sizes: [2x2], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.w_status, stage: sensor.w_stage, progress: sensor.w_progress, nozzle: sensor.w_nozzle, layer: sensor.gone } }
   - { tile: print, name: Just sent, entity: image.gone, sizes: [2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.gone, status: sensor.w_status, stage: sensor.i_status, progress: sensor.w_progress, nozzle: sensor.i_nozzle, bed: sensor.i_bed, layer: sensor.gone, end: sensor.gone } }
   - { tile: print, name: Cleaning, entity: image.c_cover, sizes: [2x2, 1x1, 2x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, stage: sensor.n_stage, progress: sensor.n_progress, layer: sensor.n_layer, layers: sensor.n_layers, end: sensor.n_end } }
@@ -55,6 +55,11 @@ states:
   sensor.p_tray_2: { state: Bambu PLA Basic, attributes: { type: PLA, color: "#F4F4F2FF", remain: 91, active: false, empty: false } }
   sensor.p_tray_3: { state: Bambu PLA Matte, attributes: { type: PLA, color: "#C12E1FFF", remain: 12, active: false, empty: false } }
   sensor.p_tray_4: { state: Bambu TPU, attributes: { type: TPU, color: "#1B1B1BFF", remain: 38, active: false, empty: false } }
+  # Spools the printer did not recognise: -1 or less is not known.
+  sensor.h_tray_1: { state: Generic PLA, attributes: { type: PLA, color: "#161616FF", remain: -1, active: false, empty: false } }
+  sensor.h_tray_2: { state: Generic PLA, attributes: { type: PLA, color: "#FFF144FF", remain: -1, active: false, empty: false } }
+  sensor.h_tray_3: { state: Bambu PLA Matte, attributes: { type: PLA, color: "#F99963FF", remain: -15, active: false, empty: false } }
+  sensor.h_tray_4: { state: Bambu PLA Matte, attributes: { type: PLA, color: "#F99963FF", remain: 7, active: false, empty: false } }
   sensor.b_job: { state: Shelf bracket for the workshop wall 0.2mm PETG.stl }
   sensor.c_job: { state: Pipe_clamp_25mm.gcode }
   sensor.b_progress: { state: "38" }

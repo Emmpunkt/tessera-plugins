@@ -221,25 +221,30 @@ void Panel::large() {
   if (no_picture_) line(x, y, room, high), y += high + gap;
   if (const int used = note(x, y, room, foot - y, false)) y += used + gap;
   if (!on || std::isnan(p.nozzle.now)) return;
-  const int facts = fact_height(Font::VALUE);
-  if (foot - y < facts) return;
-  // Layer, nozzle and bed beside each other where all three fit; else the layer is a line of its own under the two.
+  if (foot - y < fact_height(Font::VALUE)) return;
+  // Layer, nozzle and bed beside each other where all three fit; else the layer is a line of its own under the two, or all are smaller.
   const std::string layer = p.layer > 0 && work() ? std::to_string(p.layer) : "", layers = p.layers ? "/ " + std::to_string(p.layers) : "";
-  const auto fits = [&](const std::string &now, const std::string &rest, int own) { return ui::text_width(now, Font::VALUE) + ui::mm(2) + ui::text_width(rest, Font::HEADLINE) <= own; };
   const auto of = [](const Heat &heat) { return (heat.to > 0 ? "/ " + whole(heat.to) + " " : "") + "\u00b0C"; };
   const int apart = ui::mm(6), third = (room + apart) / 3 - apart;
-  const bool three = !layer.empty() && fits(layer, layers, third) && fits(whole(p.nozzle.now), of(p.nozzle), third) && fits(whole(p.bed.now), of(p.bed), third);
+  const auto fits = [&](Font big) {
+    const Font quiet = big == Font::VALUE ? Font::HEADLINE : Font::BODY;
+    const auto fit = [&](const std::string &now, const std::string &rest) { return ui::text_width(now, big) + ui::mm(2) + ui::text_width(rest, quiet) <= third; };
+    return !layer.empty() && fit(layer, layers) && fit(whole(p.nozzle.now), of(p.nozzle)) && fit(whole(p.bed.now), of(p.bed));
+  };
+  const bool wide = fits(Font::VALUE), below = foot - y - fact_height(Font::VALUE) >= ui::cap_height(Font::HEADLINE) + gap;
+  const bool three = wide || (!below && fits(Font::TITLE));
+  const Font big = three && !wide ? Font::TITLE : Font::VALUE;
   const int own = three ? third : (room + apart) / 2 - apart, first = three ? own + apart : 0, line = ui::cap_height(Font::HEADLINE);
-  int graph = foot - y - facts;
-  if (three) fact(0, x, y, own, Font::VALUE, t("layer_name"), layer, layers);
-  else if (!layer.empty() && graph >= line + gap) {
+  int graph = foot - y - fact_height(big);
+  if (three) fact(0, x, y, own, big, t("layer_name"), layer, layers);
+  else if (!layer.empty() && below) {
     text(fact_[0].name, Font::HEADLINE, layer_text());
     ui::put(fact_[0].name, x, foot - line, room);
     graph -= line + gap;
   }
   graph = std::min(graph, int(ui::mm(30)));
-  heat(1, x + first, y, own, Font::VALUE, p.nozzle, "nozzle", graph);
-  heat(2, x + first + own + apart, y, own, Font::VALUE, p.bed, "bed", graph);
+  heat(1, x + first, y, own, big, p.nozzle, "nozzle", graph);
+  heat(2, x + first + own + apart, y, own, big, p.bed, "bed", graph);
 }
 
 // ---- Its parts
@@ -436,13 +441,25 @@ void Panel::heat(int i, int x, int y, int w, Font big, const Heat &heat, const c
 void Panel::reels(int x, int y, int w, int h) {
   // The disc is small: it says which, the words say how much.
   const int n = printer_->spools_n, col = (w + ui::mm(1)) / std::max(n, 3), disc = std::min(h, col * 30 / 100), gap = ui::mm(1) + ui::px(2);
-  Font f = h >= ui::mm(8) ? Font::BODY_LARGE : Font::BODY;
-  for (int i = 0; i < n; ++i)
-    if (std::max(ui::text_width(printer_->spools[i].kind, f), ui::text_width(printer_->spools[i].left, f)) > col - disc - gap - ui::mm(1)) f = Font::BODY;
+  const int own = col - disc - gap - ui::mm(1);
+  // The printer knows what is left of some and not of others: then each says it on one line, or their names stand level.
+  int known = 0;
+  for (int i = 0; i < n; ++i) known += *printer_->spools[i].left != 0;
+  const auto whole = [](const Spool &s) { return std::string(s.kind) + (*s.left ? " " : "") + s.left; };
+  const auto fits = [&](Font f, bool one) {
+    for (int i = 0; i < n; ++i) {
+      const Spool &s = printer_->spools[i];
+      if ((one ? ui::text_width(whole(s).c_str(), f) : std::max(ui::text_width(s.kind, f), ui::text_width(s.left, f))) > own) return false;
+    }
+    return true;
+  };
+  const Font most = h >= ui::mm(8) ? Font::BODY_LARGE : Font::BODY;
+  const bool one = known < n && (fits(most, true) || fits(Font::BODY, true));
+  const Font f = fits(most, one) ? most : Font::BODY;
   for (int i = 0; i < n; ++i) {
     const Spool &s = printer_->spools[i];
     const Reel &r = reel_[i];
-    const int at = x + i * col, words = at + disc + gap, own = col - disc - gap - ui::mm(1), cap = ui::cap_height(f);
+    const int at = x + i * col, words = at + disc + gap, cap = ui::cap_height(f);
     lv_obj_set_pos(r.colour, at, y + (h - disc) / 2);
     lv_obj_set_size(r.colour, disc, disc);
     lv_obj_set_style_bg_color(r.colour, s.colour, 0);
@@ -450,9 +467,9 @@ void Panel::reels(int x, int y, int w, int h) {
     lv_obj_set_style_border_width(r.colour, s.active ? std::max(3, disc / 7) : std::max(1, ui::px(1)), 0);
     lv_obj_set_style_border_color(r.colour, s.active ? ui::pigment(hue_) : ui::color(theme::MUTED), 0);
     ui::show(r.colour, true);
-    text(r.kind, f, s.kind, s.active ? theme::INK : theme::MUTED);
-    text(r.left, f, s.left);
-    const int lead = cap + ui::mm(3) / 2, top = y + (h - cap - (*s.left ? lead : 0)) / 2;
+    text(r.kind, f, one ? whole(s) : s.kind, s.active ? theme::INK : theme::MUTED);
+    text(r.left, f, one ? "" : s.left);
+    const int lead = cap + ui::mm(3) / 2, top = y + (h - cap - (one || !known ? 0 : lead)) / 2;
     ui::put(r.kind, words, top, own);
     ui::put(r.left, words, top + lead, own);
   }
@@ -511,7 +528,8 @@ void Panel::keys(int y, int h, bool wide, int x) {
   if (p.main()) {
     const bool pause = p.main() == Printer::PAUSE;
     const std::string says = t(pause ? "pause" : "go_on");
-    const int left = right - x - gap - word - air, own = !speeds ? right - x : wide ? w * 26 / 100 : left >= ui::text_width(says, Font::BODY) + air ? std::min(left, (right - x) / 2) : h;
+    const int left = right - x - gap - word - air, least = ui::text_width(says, Font::BODY) + air;
+    const int own = !speeds ? right - x : left < least ? h : std::min(left, std::max(least, wide ? w * 26 / 100 : (right - x) / 2));
     key(MAIN, x, y, own, h, own > h ? says : "", own > h ? 0 : pause ? ICON_PAUSE : ICON_PLAY, p.asked() ? quiet : ui::pigment(hue_));
     from = x + own + gap;
   }
