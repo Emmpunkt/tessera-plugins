@@ -68,7 +68,7 @@ into what is behind them. Mend the design, never the check.
    console (`places`, `TileContext::place`), a popup to read (`PopupWidth::PAGE`), a room that scrolls (`ui::scroller`) and
    a news feed (`format: feed`, `as: pages`, `most`), `"0.37"` for a brightness that follows the room
    (`tessera::backlight`), `"0.38"` for a tile that takes the page over (`takeover`, `TileContext::backdrop`), and `"0.39"` for the parts
-   that draw data (`ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, `ui::put`, `Hue`) and for a part a finger drags (`ui::takes_drag`, `on_drag`), and `"0.40"` for a 3D print as it is being built (the address `model:`). A plugin builds on a core with the
+   that draw data (`ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, `ui::put`, `Hue`) and for a part a finger drags (`ui::takes_drag`, `on_drag`), and `"0.40"` for a 3D print as it is being built (the address `model:`), keys in a card's top bar (`set_bar_key`), Tessera's own view of a camera (`open_camera`) and attributes that are sentences (`texts`). A plugin builds on a core with the
    same major and at least its minor, unless a minor after its own is listed as a break: while the major is 0 a name may
    change its meaning, and the core lists those minors (only 0.4 so far); a form a minor takes away fails in the
    compiler at its call instead. So a plugin of 0.7 builds on a core of 0.24, one of 0.3

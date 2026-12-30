@@ -3,7 +3,7 @@
 namespace esphome::bambu_lab {
 namespace {
 
-constexpr uint32_t ICON_PAUSE = 0xF03E4, ICON_PLAY = 0xF040A, ICON_STOP = 0xF04DB, ICON_LIGHT = 0xF0335;
+constexpr uint32_t ICON_PAUSE = 0xF03E4, ICON_PLAY = 0xF040A, ICON_STOP = 0xF04DB;
 constexpr int SURE_SECONDS = 8;            // how long the question before a stop stands there
 
 std::string whole(float value) { return std::to_string(std::lround(value)); }
@@ -27,6 +27,7 @@ void Panel::make(BambuLab *plugin, lv_obj_t *in, Printer *printer, const std::st
   if (room.h >= ui::mm(20) || room.keys)
     for (Fact &f : fact_) f = {ui::label(in, Font::BODY, theme::MUTED), ui::label(in, Font::TITLE), ui::label(in, Font::BODY, theme::MUTED)};
   if (room.all) {
+    sign_ = ui::label(in, Font::ICON_SMALL), note_ = ui::text(in, Font::BODY_LARGE), code_ = ui::label(in, Font::BODY, theme::MUTED);
     for (auto &g : graph_) g = ui::graph(in, Hue::BLUE);
     for (Reel &r : reel_) {
       r = {ui::block(in, theme::CARD), ui::label(in, Font::BODY), ui::label(in, Font::BODY, theme::MUTED)};
@@ -37,7 +38,7 @@ void Panel::make(BambuLab *plugin, lv_obj_t *in, Printer *printer, const std::st
     ui::takes_taps(track_);
     for (auto &c : choice_) c = ui::label(in, Font::BODY_LARGE);
   }
-  for (int i = 0; room.keys && i < (room.all ? KEYS : 1); ++i) key_[i].key.make(in);
+  for (int i = 0; room.keys && i < (room.all ? KEYS : CAMERA + 1); ++i) key_[i].key.make(in);
 }
 
 // ---- What it shows
@@ -45,11 +46,11 @@ void Panel::make(BambuLab *plugin, lv_obj_t *in, Printer *printer, const std::st
 void Panel::paint() {
   said_ = said(plugin_, *printer_);
   hue_ = hue_of(*printer_);
-  layer_shown_ = false, corner_ = 0;
+  layer_shown_ = false, noted_ = false, corner_ = 0;
   if (made_ != printer_->made) failed_ = false;  // another print: its picture may well come
   no_picture_ = !place_ || failed_ || printer_->made.empty();
   // Everything is away until the room asks for it.
-  hide({place_, name_, number_, when_, left_, line_, graph_[0], graph_[1], track_, knob_});
+  hide({place_, name_, number_, when_, left_, line_, graph_[0], graph_[1], track_, knob_, note_, code_, sign_});
   for (auto *c : choice_) ui::show(c, false);
   for (Fact &f : fact_) hide({f.name, f.now, f.rest});
   for (Reel &r : reel_) hide({r.colour, r.kind, r.left});
@@ -131,12 +132,14 @@ void Panel::tall() {
   }
   // A light alone is no row: it stands in the corner over the model or beside the name.
   int corner = 0;
-  if (room_.keys && room_.all && !any_key() && printer_->state() > Printer::OFFLINE && !printer_->light.empty()) {
+  if (room_.keys && room_.all && !any_key() && light_here()) {
     corner = ui::mm(low ? 8 : 10);
     key(LIGHT, w - corner, 0, corner, corner, "", ICON_LIGHT, printer_->light_on ? ui::pigment(Hue::YELLOW) : ui::color(raised()));
   }
   // What the words need at least, and the model over them where the room stands.
   const int least = narrow ? ui::mm(16) : ui::mm(low ? 9 : 19), over = !no_picture_ && stands ? std::min(w, foot * 42 / 100) : 0;
+  // What went wrong goes before every figure.
+  if (const int used = note(0, foot, w, foot - least - over - gap, true)) foot -= used + gap;
   if (room_.all && printer_->spools_n && foot >= least + over + ui::mm(28)) {
     reels(0, foot - ui::mm(7), w, ui::mm(7));
     foot -= ui::mm(7) + gap;
@@ -186,7 +189,7 @@ void Panel::large() {
     x = side + ui::mm(8);
   }
   if (row) keys(h - k, k, true, x), foot -= k + gap;
-  else if (on && !p.light.empty()) key(LIGHT, w - k, 0, k, k, "", ICON_LIGHT, p.light_on ? ui::pigment(Hue::YELLOW) : ui::color(raised())), right -= k + ui::mm(4);
+  else if (light_here()) key(LIGHT, w - k, 0, k, k, "", ICON_LIGHT, p.light_on ? ui::pigment(Hue::YELLOW) : ui::color(raised())), right -= k + ui::mm(4);
   if (p.spools_n) reels(x, foot - reel_h, w - x, reel_h), foot -= reel_h + gap;
   // From the top: the name, the answer, when it is done.
   const int room = w - x;
@@ -205,6 +208,7 @@ void Panel::large() {
   }
   y += gap;
   if (no_picture_) line(x, y, room, high), y += high + gap;
+  if (const int used = note(x, y, room, foot - y, false)) y += used + gap;
   if (!on || std::isnan(p.nozzle.now)) return;
   const int col = (room + ui::mm(8)) / 2, wide = col - ui::mm(8), facts = fact_height(Font::VALUE);
   if (foot - y < facts) return;
@@ -212,15 +216,8 @@ void Panel::large() {
   const std::string layer = p.layer > 0 && work() ? std::to_string(p.layer) : "";
   const int small = fact_height(Font::TITLE);
   int graph = foot - y - facts;
-  if (!(layer.empty() && p.weight.empty() && p.humidity.empty()) && graph >= small + gap + ui::mm(10)) {
-    const int third = (room + ui::mm(4)) / 3, at = foot - small;
-    int i = 0;
-    for (const auto &[name, now, rest] : {std::tuple{"layer_name", layer, p.layers ? "/ " + std::to_string(p.layers) : std::string()},
-                                          {"filament", roomy::plain(p.weight), std::string()}, {"humidity", roomy::plain(p.humidity), std::string()}}) {
-      if (now.empty()) continue;
-      fact(i ? i + 2 : 0, x + i * third, at, third - ui::mm(4), Font::TITLE, t(name), now, rest);
-      ++i;
-    }
+  if (!layer.empty() && graph >= small) {
+    fact(0, x, foot - small, room, Font::TITLE, t("layer_name"), layer, p.layers ? "/ " + std::to_string(p.layers) : "");
     graph -= small + gap;
   }
   graph = std::min(graph, int(ui::mm(30)));
@@ -252,8 +249,9 @@ void Panel::ask_model() {
 // The name on top; on the foot when it is done and how long still; between them the answer, as large as it goes.
 void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   const int air = ui::mm(3) / 2 + ui::px(1), small = ui::cap_height(quiet), tight = small + ui::cap_height(under) + 2 * air, side = ui::mm(10);
-  const bool keyed = room_.keys && !room_.all && printer_->main();
-  if (keyed) key(MAIN, x + w - side, y, side, side, "", printer_->main() == Printer::PAUSE ? ICON_PAUSE : ICON_PLAY, ui::pigment(hue_));
+  // The one key of a small tile: what the print waits for, and else a look inside.
+  const bool keyed = room_.keys && !room_.all && (printer_->main() || camera_here());
+  if (keyed) corner_key(x + w - side, y, side);
   const int right = keyed ? w - side - ui::mm(2) : corner_ ? w - corner_ - ui::mm(2) : w;
   int top = y, bottom = y + h;
   // The name goes first when the answer would get small, or when the key leaves it no room.
@@ -269,9 +267,14 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   };
   // The layer has no column of its own, so it stands here.
   const std::string layer = !fact_[0].name || layer_shown_ ? "" : layer_text();
-  const std::string left = fitting({said_.left, said_.brief}, quiet, w);
+  // Its own words need a room; without one this says that there is something to read.
+  const bool more = !noted_ && !said_.read.empty();
+  const std::string left = more ? fitting({said_.read}, quiet, w) : fitting({said_.left, said_.brief}, quiet, w);
   if (!layer.empty() && ui::text_width(layer, quiet) <= w && h >= tight + 2 * (small + air) + ui::mm(5)) stand(fact_[0].name, quiet, layer, theme::MUTED);
-  if (!left.empty() && h >= tight + ui::mm(9)) stand(left_, quiet, left, theme::MUTED);
+  if (!left.empty() && h >= tight + ui::mm(9)) {
+    stand(left_, quiet, left, theme::MUTED);
+    if (more) ui::set_tone(left_, printer_->state() == Printer::FAILED ? tessera::Tone::ALERT : tessera::Tone::BUSY, theme::INK);
+  }
   if (!said_.when.empty()) {
     const Font f = ui::text_width(said_.when, under) <= w ? under : ui::text_width(said_.when, Font::BODY_LARGE) <= w ? Font::BODY_LARGE : Font::BODY;
     stand(when_, f, said_.when, theme::INK);
@@ -280,6 +283,42 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   const int foot = bottom - ui::px(3), below = y + side + air;
   const bool beside = !keyed || said_.unit.empty() || ui::cap_height(ui::fit(said_.hero, right, foot - top, said_.unit)) >= ui::cap_height(ui::fit(said_.hero, w, foot - below, said_.unit));
   hero(x, foot, beside ? right : w, foot - (beside ? top : below));
+}
+
+void Panel::corner_key(int x, int y, int side) {
+  const Printer::Ask main = printer_->main();
+  if (main) return key(MAIN, x, y, side, side, "", main == Printer::PAUSE ? ICON_PAUSE : ICON_PLAY, ui::pigment(hue_));
+  key(CAMERA, x, y, side, side, "", ICON_CAMERA, ui::color(raised()));
+}
+
+// What is wrong, in Bambu Lab's own words, with the code to look it up by. Returns how high it is; 0 when it does not fit in `room`, and
+// then a tap brings it.
+int Panel::note(int x, int y, int w, int room, bool from_foot) {
+  const Trouble &trouble = printer_->fault ? printer_->fault : printer_->notice;
+  if (!note_ || !trouble || !(printer_->fault || printer_->pressing)) return 0;
+  const std::string words = roomy::plain(trouble.words);
+  const int small = ui::cap_height(Font::BODY), air = ui::mm(2), in = ui::text_width(ui::icon(ICON_TROUBLE), Font::ICON_SMALL) + ui::mm(2);
+  const int below = *trouble.code ? air + small : 0;
+  for (const Font f : {large_ ? Font::HEADLINE : Font::BODY_LARGE, Font::BODY}) {
+    const int line = ui::line_height(f), high = wrapped_height(words, f, w - in);
+    // The last one is cut when it must, but two lines of it are worth more than none.
+    const int own = high + below <= room ? high : f == Font::BODY ? (room - below) / line * line : 0;
+    if (own < std::min(high, 2 * line)) continue;
+    const int top = from_foot ? y - own - below : y;
+    ui::set_font(note_, f);
+    ui::set_text(note_, words);
+    lv_obj_set_pos(note_, x + in, top);
+    lv_obj_set_size(note_, w - in, own);
+    ui::set_text(sign_, ui::icon(ICON_TROUBLE));
+    ui::set_tone(sign_, printer_->state() == Printer::FAILED ? tessera::Tone::ALERT : tessera::Tone::BUSY, theme::INK);
+    lv_obj_set_pos(sign_, x, top + (line - ui::line_height(Font::ICON_SMALL)) / 2);
+    for (lv_obj_t *o : {note_, sign_}) ui::show(o, true);
+    text(code_, Font::BODY, trouble.code);
+    if (below) ui::put(code_, x + in, top + own + air, w - in);
+    noted_ = true;
+    return own + below;
+  }
+  return 0;
 }
 
 // The answer, a number in the screen's digits or a few words, standing on `foot` or hanging from it. Returns where it ends.
@@ -375,7 +414,7 @@ void Panel::line(int x, int y, int w, int h) {
 // Whether there is a row of them: a light alone is a key of its own beside the name.
 bool Panel::any_key() const {
   const Printer &p = *printer_;
-  return p.state() > Printer::OFFLINE && ((p.busy() && (p.main() || !p.stop.empty())) || (!p.speed.empty() && p.speeds.size() > 1));
+  return camera_here() || (p.state() > Printer::OFFLINE && ((p.busy() && (p.main() || !p.stop.empty())) || (!p.speed.empty() && p.speeds.size() > 1)));
 }
 // One row: pause or go on takes what is left; the speed as a track where it fits, else as a key that steps on; light; stop. Before a
 // stop the row is a question, and its yes is not under the finger that asked.
@@ -394,11 +433,17 @@ void Panel::keys(int y, int h, bool wide, int x) {
     key(STOP, right - own, y, own, h, wide ? t("stop") : "", wide ? 0 : ICON_STOP, quiet);
     right -= own + gap;
   }
-  if (!p.light.empty()) {
+  if (light_here()) {
     key(LIGHT, right - icon, y, icon, h, "", ICON_LIGHT, p.light_on ? ui::pigment(Hue::YELLOW) : quiet);
     right -= icon + gap;
   }
   const bool speeds = !p.speed.empty() && p.speeds.size() > 1;
+  if (camera_here()) {
+    const bool alone = !p.main() && !speeds;
+    const int own = alone ? right - x : icon;
+    key(CAMERA, right - own, y, own, h, alone ? t("inside") : "", ICON_CAMERA, quiet);
+    right -= own + gap;
+  }
   // The words of the speed keep their room first; then pause has its word, or its sign alone.
   int word = 0;
   for (const auto &o : p.speeds) word = std::max(word, ui::text_width(speed_name(o.c_str()), Font::BODY));
@@ -446,7 +491,8 @@ bool Panel::tap(tessera::Point at) {
     const Place &k = key_[i];
     if (!k.there || at.x < k.x || at.x >= k.x + k.w || at.y < k.y || at.y >= k.y + k.h) continue;
     if (i == MAIN) p.ask(p.main());
-    if (i == LIGHT) tessera::wish(roomy::plain(p.light), tessera::Wish::ON_OFF, p.light_on ? "off" : "on");
+    if (i == LIGHT) p.switch_light();
+    if (i == CAMERA) look_inside(p);
     if (i == SURE) p.ask(Printer::STOP);
     if (i == SPEED) {
       int now = 0;

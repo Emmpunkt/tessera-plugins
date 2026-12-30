@@ -461,6 +461,12 @@ reaches the card; an LVGL object of your own takes the tap itself when it is cli
 `lv_obj_remove_flag(obj, LV_OBJ_FLAG_CLICKABLE)`), and an LVGL slider on the card keeps its drags. The card may close
 itself or open another from `on_tap`, as from any of its calls.
 
+**Keys in the top bar** (0.40): `tessera::set_bar_key(place, icon, tone)` puts a round key at the right of the open card's
+top bar, where Tessera's own cards have their power key: for what belongs to the whole card (a lamp, a camera, a fault).
+`place` counts from the edge, 0 to 2, without a gap; `icon` 0 takes the key away; `Tone::ACCENT` is a key that is lit, another
+tone colours its icon. Call it in `open()` and again in `on_state`: the same again costs nothing. A tap comes to
+`on_bar_key(int place)`.
+
 `CardContext` has `parent`, `width`, `height`, `entity` (what it was opened for, `""` for none) and `tile` (-1 for
 none). `on_state` gets a plugin tile's data, or `{"state", "name"}` of one of Tessera's tiles. The title is the tile's
 name unless `open_card` passes one; `tessera::close_card()` closes it as Back does.
@@ -1279,6 +1285,8 @@ ui::rotate(plane_, track - 45);   // in on_tick: the same angle again costs noth
 | `tessera::action(service, entity, fields)` | The same with a JSON object of fields of any type (0.12, "Actions"). |
 | `tessera::wish(entity, field, value)` | A value a finger changed (0.14): it shows at once and Home Assistant squares it ("Values a finger changes"); on tiles, cards and popups since 0.31. |
 | `tessera::open_card(plugin_id, card, entity, tile, title)`, `close_card()` | Open or close a card. |
+| `tessera::set_bar_key(place, icon, tone)` | A key in the open card's top bar (0.40, "A card"); a tap comes to `Card::on_bar_key`. |
+| `tessera::open_camera(entity, name)` | Tessera's own full view of a camera (0.40), over the page and the open card: live where the screen streams, else picture after picture. Only a camera the tile has or names in an option of kind `entity`. False on a board without pictures. |
 | `tessera::show_popup(plugin, make, width)`, `close_popup(plugin)`, `popup_shown(plugin)` | Show, close or ask after a popup (0.18, "A popup"). |
 | `tessera::tap_point()` | Where the finger of the tile's `on_tap` was (0.10), or of a card's (0.12), in its own pixels; `-1,-1` when unknown. Valid during `on_tap`. |
 | `tessera::send(plugin, request)` | Ask the app (see "Questions to the app"). |
@@ -1459,7 +1467,7 @@ brought:
 | 0.37 | `tessera::backlight(plugin, awake, standby)`: the brightness follows the light in the room, from a plugin that measures it. `tools/check.py` refuses it in a plugin of an older `api`. |
 | 0.38 | A tile over the whole page that takes the page over: `TileContext::backdrop`, the scenery behind the bars ("Taking the page over"). |
 | 0.39 | The parts that draw data: `ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, colours by `Hue`, and `ui::put`, `ui::show`, `ui::fit` to lay them out ("Drawing data"). A part a finger drags: `ui::takes_drag`, `on_drag`, `ui::detent`. The room of a tile has the same margin on all four sides, also on the compact look. |
-| 0.40 | A 3D print as it is being built: the address `model:<image entity>` of a picture place, drawn by the app from the slicer's picture ("Pictures on a tile"). In the editor a device picked with **Fill from a device** brings the devices that hang under it. |
+| 0.40 | A 3D print as it is being built: the address `model:<image entity>` of a picture place, drawn by the app from the slicer's picture ("Pictures on a tile"). Keys in a card's top bar: `tessera::set_bar_key`, `Card::on_bar_key`. `tessera::open_camera`, Tessera's own full view of a camera. In the manifest `texts` of an entity option, attributes that are sentences. In the editor a device picked with **Fill from a device** brings the devices that hang under it. |
 
 A minor of the app's or the manifest's side only still counts: a plugin that uses what it brought needs an app that
 knows it ([MANIFEST.md](MANIFEST.md), "Which minor brought a field").

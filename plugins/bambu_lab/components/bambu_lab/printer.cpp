@@ -35,8 +35,22 @@ std::string plain_name(std::string s) {
   return out;
 }
 
-// "paused_nozzle_offset" is "Nozzle offset": what a printer says in its own words, for a fault this plugin has none for.
-
+// What a sensor of faults says, by the names of its attributes. Nothing while it is off.
+Trouble trouble_of(JsonObjectConst data, const char *option, const char *words, const char *code) {
+  Trouble t;
+  if (std::strcmp(state_of(data, option), "on")) return t;
+  JsonObjectConst a = data["entities"][option]["attributes"];
+  t.words = a[words] | "";
+  snprintf(t.code, sizeof t.code, "%s", a[code] | "");
+  return t;
+}
+// The printer also has a code for a print that somebody cancelled: that is no fault.
+bool cancelled(const Trouble &t) {
+  std::string code;
+  for (const char *c = t.code; *c; ++c)
+    if (std::isalnum(static_cast<unsigned char>(*c))) code += char(std::toupper(static_cast<unsigned char>(*c)));
+  return code == "0300400C" || code == "0500400E";
+}
 }  // namespace
 
 void Printer::set_up(JsonObjectConst options) {
@@ -44,7 +58,7 @@ void Printer::set_up(JsonObjectConst options) {
   if (status != entity) asked_ = NOTHING, state_ = *entity ? OFFLINE : UNSET, progress_ = 0, end_ = 0;
   status = entity;
   pause = options["pause"] | "", resume = options["resume"] | "", stop = options["stop"] | "";
-  speed = options["speed"] | "", light = options["light"] | "", above = options["above"] | "";
+  speed = options["speed"] | "", light = options["light"] | "", camera = options["camera"] | "", above = options["above"] | "";
   for (const auto &[heat, option] : {std::pair{&nozzle, "nozzle"}, {&bed, "bed"}})
     if (const char *id = options[option] | ""; heat->entity != id) *heat = {}, heat->entity = id;
 }
@@ -91,8 +105,17 @@ void Printer::read(JsonObjectConst data) {
   made = std::strcmp(data["state"] | "", "unavailable") && std::strcmp(data["state"] | "", "unknown") ? data["state"] | "" : "";
   const char *stage = state_of(data, "stage");
   why = why_from(stage);
+  fault = trouble_of(data, "fault", "error", "code");
+  notice = trouble_of(data, "notices", "1-Error", "1-Code");
+  const char *weight = data["entities"]["notices"]["attributes"]["1-Severity"] | "";
+  pressing = notice && (!std::strcmp(weight, "fatal") || !std::strcmp(weight, "serious"));
+  const bool by_hand = cancelled(fault) || !std::strcmp(stage, "paused_user");
+  if (cancelled(fault)) fault = {};
   State now = state_from(state_of(data, "status"));
-  if (now == PAUSED && why != UNKNOWN) now = NEEDS_YOU;                       // it paused by itself
+  if (now == PAUSED && !by_hand && (why != UNKNOWN || fault)) now = NEEDS_YOU;  // it paused by itself
+  if (now == FAILED && by_hand) now = STOPPED;
+  if (now != NEEDS_YOU && now != FAILED) fault = {};  // Home Assistant keeps the last one after it is over
+  if (fault && notice.words == fault.words) notice = {}, pressing = false;
   // Its share counts the time, so a small print is at a quarter before anything lies on the plate. The layer says whether it began.
   begun_ = std::isnan(at) || !layers ? progress_ >= .01f : at >= 1;
   if (now == PRINTING && !begun_ && *stage && std::strcmp(stage, "printing")) now = WARMING;
@@ -100,8 +123,6 @@ void Printer::read(JsonObjectConst data) {
   state_ = now;
 
   end_ = moment(state_of(data, "end"));
-  weight = *state_of(data, "weight") && number_of(data, "weight") > 0 ? (std::to_string(std::lround(number_of(data, "weight"))) + " g").c_str() : "";
-  humidity = *state_of(data, "humidity") ? (std::to_string(std::lround(number_of(data, "humidity"))) + " %").c_str() : "";
   nozzle.now = known(data, "nozzle"), nozzle.to = known(data, "nozzle_to");
   bed.now = known(data, "bed"), bed.to = known(data, "bed_to");
   read_spools(data);
@@ -111,6 +132,7 @@ void Printer::read(JsonObjectConst data) {
   for (JsonVariantConst o : data["entities"]["speed"]["attributes"]["options"].as<JsonArrayConst>())
     if (speeds.size() < 4) speeds.push_back(tessera::Text(o | ""));
   light_on = !std::strcmp(state_of(data, "light"), "on");
+  camera_on = !camera.empty() && *state_of(data, "camera");
 
   const bool answered = asked_ == PAUSE ? state_ != PRINTING : asked_ == RESUME ? state_ == PRINTING || state_ == WARMING : asked_ == STOP ? !busy() : false;
   if (answered) asked_ = NOTHING;
@@ -144,7 +166,7 @@ std::string Printer::model(const std::string &cover) const {
   // A share of the time is no height: the foot of a model goes slower than its walls. So the layer says it, and else the share.
   float there = !begun_ ? 0 : layers > 0 && layer > 0 ? std::min(1.0f, float(layer) / layers) : progress_;
   if (state_ == DONE) there = 1;
-  else if (!busy() && state_ != FAILED) there = 0;
+  else if (!busy() && state_ != FAILED && state_ != STOPPED) there = 0;
   // Each address is one drawing of the app's: a step a person sees is a hundredth.
   int done = std::lround(there * 100) * 10;
   if (busy() && state_ != WARMING) done = std::clamp(done, 10, 990);

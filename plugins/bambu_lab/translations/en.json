@@ -58,8 +58,6 @@
     "stop": "Stop",
     "sure": "Stop the print",
     "keep": "Keep printing",
-    "filament": "Filament",
-    "humidity": "Humidity",
     "why_skipped": "It skipped a step",
     "why_ams": "AMS is not connected",
     "why_fan": "Fan runs too slow",
@@ -67,7 +65,12 @@
     "do_skipped": "Check that nothing is in the way",
     "do_ams": "Check its cable",
     "do_fan": "Look at the hotend fan",
-    "do_cutter": "Look at the toolhead"
+    "do_cutter": "Look at the toolhead",
+    "stopped": "Print stopped",
+    "read": "Tap to read why",
+    "look": "Needs a look",
+    "notice": "From the printer",
+    "inside": "Look inside"
   },
   "app": {
     "name": "Bambu Lab",
@@ -104,7 +107,12 @@
     "above": "Picture from above",
     "above_hint": "The pick image of the same print. With it the model stands there in true height",
     "keys_hint": "The keys are there only when the printer lets Home Assistant control it",
-    "weight": "Weight of the print",
-    "humidity": "Humidity in the AMS"
+    "camera": "Camera",
+    "camera_hint": "With it a key opens the view inside the printer",
+    "faults": "When something is wrong",
+    "fault": "What stopped the print",
+    "fault_hint": "The printer's own words for it, with the code to look it up by",
+    "notices": "What needs a look",
+    "notices_hint": "The printer's other messages, also while it goes on printing"
   }
 }

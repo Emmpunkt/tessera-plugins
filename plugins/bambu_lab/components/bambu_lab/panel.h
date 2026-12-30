@@ -26,7 +26,7 @@ class Panel {
   void pictured(tessera::PictureState state);
 
  private:
-  enum KeyId { MAIN, SPEED, LIGHT, STOP, SURE, KEEP, KEYS };
+  enum KeyId { MAIN, CAMERA, SPEED, LIGHT, STOP, SURE, KEEP, KEYS };
   struct Place { Key key; int x = 0, y = 0, w = 0, h = 0; bool there = false; };
   struct Fact { lv_obj_t *name = nullptr, *now = nullptr, *rest = nullptr; };
   struct Reel { lv_obj_t *colour = nullptr, *kind = nullptr, *left = nullptr; };
@@ -43,7 +43,12 @@ class Panel {
   void fact(int i, int x, int y, int w, Font big, const char *name, const std::string &now, const std::string &rest);
   void heat(int i, int x, int y, int w, Font big, const Heat &heat, const char *name, int graph_h);
   void reels(int x, int y, int w, int h);
+  int note(int x, int y, int w, int room, bool from_foot);
   bool any_key() const;
+  // In the window these two stand in its top bar.
+  bool light_here() const { return !room_.page && printer_->state() > Printer::OFFLINE && !printer_->light.empty(); }
+  bool camera_here() const { return !room_.page && printer_->can_look(); }
+  void corner_key(int x, int y, int side);
   void keys(int y, int h, bool wide, int x = 0);
   void key(KeyId id, int x, int y, int w, int h, const std::string &word, uint32_t icon, lv_color_t ground);
   void track(int x, int y, int w, int h);
@@ -66,12 +71,13 @@ class Panel {
   tessera::Text made_;       // the picture that was asked for last
   bool failed_ = false;      // it did not come
   bool no_picture_ = false, layer_shown_ = false, large_ = false;
+  bool noted_ = false;  // the words of what is wrong stand there
   int corner_ = 0;  // what the light's key takes of the first line
   uint32_t sure_ = 0, painted_ = 0, drawn_at_ = 0;
   Printer::State drawn_ = Printer::UNSET;  // of the model that was asked for last
   Said said_;
   Hue hue_ = Hue::GREY;
-  lv_obj_t *place_{}, *name_{}, *number_{}, *when_{}, *left_{}, *line_{}, *graph_[2]{}, *track_{}, *knob_{}, *choice_[CHOICES]{};
+  lv_obj_t *place_{}, *name_{}, *number_{}, *when_{}, *left_{}, *line_{}, *graph_[2]{}, *track_{}, *knob_{}, *note_{}, *code_{}, *sign_{}, *choice_[CHOICES]{};
   int track_x_ = 0, track_y_ = 0, track_w_ = 0;
   Headline word_;
   Fact fact_[5];

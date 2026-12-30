@@ -46,18 +46,20 @@ tiles:
       - { id: stop, kind: entity, domains: [button], matches: [stop], label: stop, hint: stop_hint, group: keys }
       - { id: speed, kind: entity, domains: [select], matches: [printing_speed], attributes: [options], label: speed, group: keys }
       - { id: light, kind: entity, domains: [light], matches: [chamber_light], label: light, group: keys }
+      - { id: camera, kind: entity, domains: [camera], matches: [camera], label: camera, hint: camera_hint, group: keys }
+      # What went wrong, in the printer's own words and in the language of Home Assistant.
+      - { id: fault, kind: entity, domains: [binary_sensor], matches: [print_error], texts: [error, code], label: fault, hint: fault_hint, group: faults }
+      - { id: notices, kind: entity, domains: [binary_sensor], matches: [hms_errors, hms], texts: [1-Error, 1-Code, 1-Severity], label: notices, hint: notices_hint, group: faults }
       - { id: layer, kind: entity, domains: [sensor], matches: [current_layer], label: layer, group: figures }
       - { id: layers, kind: entity, domains: [sensor], matches: [total_layers], label: layers, group: figures }
       - { id: nozzle, kind: entity, domains: [sensor], matches: [nozzle_temp], label: nozzle, group: figures }
       - { id: nozzle_to, kind: entity, domains: [sensor, number], matches: [target_nozzle_temp, target_nozzle_temperature], label: nozzle_to, group: figures }
       - { id: bed, kind: entity, domains: [sensor], matches: [bed_temp], label: bed, group: figures }
       - { id: bed_to, kind: entity, domains: [sensor, number], matches: [target_bed_temp, target_bed_temperature], label: bed_to, group: figures }
-      - { id: weight, kind: entity, domains: [sensor], matches: [print_weight], label: weight, group: figures }
       - { id: spool_1, kind: entity, domains: [sensor], matches: [tray_1], attributes: &spool [type, color, remain, active, empty], label: spool_1, hint: spool_hint, group: spools }
       - { id: spool_2, kind: entity, domains: [sensor], matches: [tray_2], attributes: *spool, label: spool_2, group: spools }
       - { id: spool_3, kind: entity, domains: [sensor], matches: [tray_3], attributes: *spool, label: spool_3, group: spools }
       - { id: spool_4, kind: entity, domains: [sensor], matches: [tray_4], attributes: *spool, label: spool_4, group: spools }
-      - { id: humidity, kind: entity, domains: [sensor], matches: [humidity], label: humidity, group: spools }
 
 cards:
   - { id: print, name: tile_name, pictures: 1 }

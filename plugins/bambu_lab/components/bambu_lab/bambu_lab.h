@@ -26,7 +26,18 @@ class BambuLab : public Component, public tessera::Plugin {
 struct Said {
   std::string name, hero, unit, when, left;
   std::string brief;  // how long still, for a line that is too short for `left`
+  std::string read;   // that there is more to read behind a tap, for a room without its words
 };
+// How high these words are, wrapped at this width.
+inline int wrapped_height(const std::string &words, tessera::Font font, int w) {
+  lv_point_t size{};
+  lv_text_get_size(&size, words.c_str(), tessera::ui::font(font), 0, 0, w, LV_TEXT_FLAG_NONE);
+  return size.y;
+}
+// What went wrong, whole, in a popup over the tile or the window.
+void show_trouble(BambuLab *plugin, Printer *printer);
+// The view inside, as Tessera shows any camera.
+void look_inside(const Printer &printer);
 Said said(const BambuLab *plugin, const Printer &p);
 // One hue for "at work"; orange when it waits for somebody, red when it went wrong, grey when it rests.
 Hue hue_of(const Printer &p);

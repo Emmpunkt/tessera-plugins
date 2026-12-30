@@ -18,6 +18,7 @@ class PrintTile : public tessera::Tile {
     tile_ = c.tile, entity_ = c.entity;
     printer_ = plugin_->printer(c.tile);
     printer_->set_up(c.options);
+    printer_->name = c.name;
     const bool keys = c.full || (c.rows > 1 && c.width >= ui::mm(40));
     panel_.make(plugin_, c.parent, printer_, c.entity, {c.width, c.height, keys, c.full});
     panel_.paint();
@@ -54,10 +55,12 @@ class Window : public tessera::Card {
     printer_ = plugin_->printer(c.tile);
     panel_.make(plugin_, c.parent, printer_, c.entity, {c.width, c.height, true, true, true});
     panel_.paint();
+    bar();
   }
   void on_state(JsonObjectConst data) override {
     printer_->read(data);
     panel_.paint();
+    bar();
   }
   void on_tick(uint32_t epoch) override {
     printer_->tick(epoch);
@@ -65,11 +68,28 @@ class Window : public tessera::Card {
   }
   void on_theme() override { panel_.paint(); }
   void on_picture(lv_obj_t *, tessera::PictureState state) override { panel_.pictured(state); }
-  void on_tap() override {
-    panel_.tap(tessera::tap_point());
+  void on_tap() override { panel_.tap(tessera::tap_point()); }
+  void on_bar_key(int place) override {
+    if (keys_[place] == LIGHT) printer_->switch_light();
+    if (keys_[place] == CAMERA) look_inside(*printer_);
+    if (keys_[place] == TROUBLE) show_trouble(plugin_, printer_);
   }
 
  private:
+  enum BarKey : uint8_t { NONE, LIGHT, CAMERA, TROUBLE };
+  // What belongs to the printer and not to the print stands in the bar: its lamp, the view inside, and what is wrong. That one comes
+  // last, so the other two stay where a finger knows them.
+  void bar() {
+    const Printer &p = *printer_;
+    int n = 0;
+    const auto put = [&](BarKey key, uint32_t icon, tessera::Tone tone) { keys_[n] = key, tessera::set_bar_key(n++, icon, tone); };
+    if (p.state() > Printer::OFFLINE && !p.light.empty()) put(LIGHT, ICON_LIGHT, p.light_on ? tessera::Tone::ACCENT : tessera::Tone::NORMAL);
+    if (p.can_look()) put(CAMERA, ICON_CAMERA, tessera::Tone::NORMAL);
+    if (p.fault || p.notice)
+      put(TROUBLE, ICON_TROUBLE, p.state() == Printer::FAILED ? tessera::Tone::ALERT : p.fault || p.pressing ? tessera::Tone::BUSY : tessera::Tone::NORMAL);
+    while (n < tessera::BAR_KEYS) keys_[n] = NONE, tessera::set_bar_key(n++, 0);
+  }
+  BarKey keys_[tessera::BAR_KEYS]{};
   BambuLab *plugin_;
   Printer *printer_ = nullptr;
   Panel panel_;
@@ -79,7 +99,7 @@ class Window : public tessera::Card {
 
 Hue hue_of(const Printer &p) {
   switch (p.state()) {
-    case Printer::UNSET: case Printer::OFFLINE: case Printer::EMPTY: return Hue::GREY;
+    case Printer::UNSET: case Printer::OFFLINE: case Printer::EMPTY: case Printer::STOPPED: return Hue::GREY;
     case Printer::PAUSED: case Printer::NEEDS_YOU: return Hue::ORANGE;
     case Printer::FAILED: return Hue::RED;
     default: return Hue::BLUE;
@@ -101,11 +121,13 @@ Said said(const BambuLab *plugin, const Printer &p) {
       s.name = p.job.c_str(), s.hero = text("done");
       if (p.end()) s.when = at(tessera::days_from_today(p.end()) ? "since_day" : "since", p.end());
       return s;
+    case Printer::STOPPED: s.hero = text("stopped"), s.left = tessera::fill(plugin->text("stands_at"), "part", share + " %"); break;
     case Printer::FAILED: case Printer::NEEDS_YOU: {
       static constexpr const char *WHY[] = {"unknown", "filament", "first_layer", "clogged", "cover", "heat", "skipped", "ams", "fan", "cutter"};
       const bool known = p.why != Printer::UNKNOWN;
       s.hero = text(known ? (std::string("why_") + WHY[p.why]).c_str() : p.state() == Printer::FAILED ? "failed" : "why_unknown");
-      s.when = text((std::string("do_") + WHY[p.why]).c_str());
+      if (known || !p.fault) s.when = text((std::string("do_") + WHY[p.why]).c_str());
+      if (p.fault) s.read = text("read");
       s.left = tessera::fill(plugin->text("stands_at"), "part", share + " %");
       break;
     }
@@ -125,6 +147,7 @@ Said said(const BambuLab *plugin, const Printer &p) {
         }
       }
       if (p.state() == Printer::PAUSED) s.when = text("paused");
+      if (p.pressing) s.read = text("look");
   }
   s.name = p.job.c_str();
   if (p.asked()) s.when = text(p.asked() == Printer::PAUSE ? "pausing" : p.asked() == Printer::RESUME ? "resuming" : "stopping");
