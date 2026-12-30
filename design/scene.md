@@ -41,6 +41,7 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 
 ## Drawing a thing so it looks real
 
+- **One round thing, the rest flat.** Only the thing the tile is about may have depth ([character.md](character.md), "What never changes").
 - **One light, from one side.** A ball is a ball by its edge of shadow. One gradient over the whole thing does more than ten details.
 - **Many parts in one mask: tones and gaps.** Leaves, feathers, scales: each its own strength of one ink (the front ones full, the back ones
   half), with a gap of a pixel or two between them. That reads as depth, costs one mask and follows both looks.

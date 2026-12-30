@@ -42,6 +42,7 @@ which object it is, and which two compositions you turned down ([character.md](c
 **The drawing**
 11. Is it a drawing of the data, or a decoration (a pattern, a flag, a shape in the corner)? Decoration goes, however pretty.
 12. Is it the first thing you see after the hero? Does it have at least 40 % of a tall tile?
+    Count what has depth (a gradient that makes it round, a shadow): one thing at most, and it is what the tile is about.
 13. Is there a line, a box, a legend, a number or a colour on it that carries nothing?
 14. Can you tell this moment from the rest?
     And could a guest say what the drawing means without you? What goes up is good or more, what is flat is even, what goes down is bad or

@@ -73,6 +73,9 @@ Peach, soft blue and white cards are the colours of the first thirty. Have a rea
 A home is no fairground. Ten tiles with ten characters hang on one page, and it has to stay calm:
 
 - **One idea per tile**, and no second joke. Take the object's order, not its dirt: no wood grain, leather, screws, gloss or grime.
+- **One thing with depth, the rest flat.** One object on a tile may be round: light from one side, an edge of shadow, a soft shadow
+  under it. The moon, the cup, the ball. Everything else is flat: words, marks, lines, grounds, the other things. Two round things
+  fight, and a flat tile without any is just as good. A key, a card or a letter never gets depth.
 - **Read at two metres in one second.** The object serves the answer. If the flaps make the time harder to read, the flaps go.
 - **The card's own shape and margin.** A full colour or a scene runs to the card's edge (`Drawing::over_card`); every word stays in the room.
 - **The words' sizes and inks** of [layout.md](layout.md), the least sizes too. Small print that says something is never smaller than `Font::BODY`.
