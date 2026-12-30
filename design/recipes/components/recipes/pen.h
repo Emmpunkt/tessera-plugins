@@ -3,7 +3,8 @@
 //   Drawing   one object that paints itself: discs, strokes, arcs
 //   Mask      a picture worked out once, pixel by pixel, in one colour: a moon, a cloud, water
 //   Strips    the same without a mask, for flat shapes: a silhouette, or the plain form of a mask that was not made
-//   BigWord   a word larger than the largest font, in one colour or running from one to another
+//   BigWord   a word larger than the largest font, in one colour or running from one to another, narrow or on its side
+// dots.h beside it has letters and pictures of lamps on a board.
 // sky.cpp shows Drawing, Mask and BigWord.
 #include <algorithm>
 #include <cmath>
@@ -303,11 +304,21 @@ class BigWord : public Drawing {
   }
   // Colours from the top of the word to its foot, instead of the role.
   void tint(Hue top, Hue foot) { tinted_ = true, top_ = top, foot_ = foot; }
+  // Another cut of the same letters, before fit(): narrow ones, as on a poster (0.6 is the least that reads), or wide ones, and
+  // a word that stands on its side and reads upwards, along an edge. From the outlines, so a board without PSRAM and a letter
+  // they do not have keep the plain word: look at the CYD too.
+  void cut(float narrow, bool upwards = false) { narrow_ = narrow, upwards_ = upwards; }
   // Make the thing's own mask first: the word takes what is left, and is the screen's own letters where that is too little.
   // As large as it goes in this room; what is seen of it is width() by height().
   void fit(const std::string &line, int w, int h) {
     line_.assign(line.data(), line.size());
     cut_ = nullptr;
+    if constexpr (OUTLINES)
+      if ((narrow_ != 1 || upwards_) && ui::pictures() && drawn_in(letters::WORD)) {
+        cut_ = &letters::WORD, face_ = Font::VALUE;
+        measure();
+        return large(std::min(w / (x2_ - x1_), h / (y2_ - y1_)), line, w, h);
+      }
     float scale = 0;  // stays 0 when no font has every letter of it: then it is a label too, never nothing
     const auto room = [&] { return std::min(w / (x2_ - x1_), h / (y2_ - y1_)); };
     for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE}) {
@@ -325,22 +336,7 @@ class BigWord : public Drawing {
         for (const letters::Face *cut : {&letters::DIGIT, &letters::WORD})
           if (!cut_ && (cut == &letters::WORD || face_ != Font::VALUE) && drawn_in(*cut)) cut_ = cut;
     if (cut_) measure(), scale = room();
-    // As large as the memory that is left lets it be, its soft edge counted: (a * scale + rim) * (b * scale + rim) pixels.
-    const float a = x2_ - x1_, b = y2_ - y1_, rim = 2 * PAST + 1, half = rim * (a + b) / 2;
-    scale = std::min(scale, (std::sqrt(half * half + a * b * std::max(0.0f, float(Mask::left()) - rim * rim)) - half) / (a * b));
-    // A font of the largest digits is drawn as it is: enlarging that costs more memory than it brings.
-    if (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS)) return plain(line, w, h);
-    is_label_ = false;
-    if (label_) ui::show(label_, false);
-    Drawing::show(true);
-    w_ = std::max(1, int(std::ceil((x2_ - x1_) * scale)));
-    h_ = std::max(1, int(std::ceil((y2_ - y1_) * scale)));
-    tail_ = std::max(0, int(std::lround(y2_ * scale)));
-    bool drawn;
-    if constexpr (OUTLINES) drawn = cut_ ? outline(scale) : enlarge(scale);
-    else drawn = enlarge(scale);
-    if (!drawn) return plain(line, w, h);  // no room for it now: the screen's own letters, never a restart
-    again();
+    large(scale, line, w, h);
   }
   int width() const { return w_; }
   int height() const { return h_; }
@@ -390,6 +386,25 @@ class BigWord : public Drawing {
 #else
   static constexpr bool OUTLINES = false;
 #endif
+  void large(float scale, const std::string &line, int w, int h) {
+    // As large as the memory that is left lets it be, its soft edge counted: (a * scale + rim) * (b * scale + rim) pixels.
+    const float a = x2_ - x1_, b = y2_ - y1_, rim = 2 * PAST + 1, half = rim * (a + b) / 2;
+    scale = std::min(scale, (std::sqrt(half * half + a * b * std::max(0.0f, float(Mask::left()) - rim * rim)) - half) / (a * b));
+    // A font of the largest digits is drawn as it is: enlarging that costs more memory than it brings.
+    const bool own = cut_ && (narrow_ != 1 || upwards_);
+    if (!own && (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS))) return plain(line, w, h);
+    is_label_ = false;
+    if (label_) ui::show(label_, false);
+    Drawing::show(true);
+    w_ = std::max(1, int(std::ceil((x2_ - x1_) * scale)));
+    h_ = std::max(1, int(std::ceil((y2_ - y1_) * scale)));
+    tail_ = std::max(0, int(std::lround(y2_ * scale)));
+    bool drawn;
+    if constexpr (OUTLINES) drawn = cut_ ? outline(scale) : enlarge(scale);
+    else drawn = enlarge(scale);
+    if (!drawn) return plain(line, w, h);  // no room for it now: the screen's own letters, never a restart
+    again();
+  }
   void plain(const std::string &line, int w, int h) {
     mask_.drop();
     cut_ = nullptr;
@@ -475,7 +490,11 @@ class BigWord : public Drawing {
         int from = shape.point;
         for (int c = 0; c < shape.contours; ++c) {
           const int end = cut_->ends[shape.contour + c];
-          contour(cut_->points + from, end - from, x + part.dx, part.dy, unit, stroke);
+          const auto cut = [&](float ax, float ay, float bx, float by) {
+            if (upwards_) stroke(ay, -ax * narrow_, by, -bx * narrow_);
+            else stroke(ax * narrow_, ay, bx * narrow_, by);
+          };
+          contour(cut_->points + from, end - from, x + part.dx, part.dy, unit, cut);
           from = end;
         }
       }
@@ -484,7 +503,7 @@ class BigWord : public Drawing {
     }
   }
   // One closed line of points on the curve and beside it; between two beside it lies one on it, halfway.
-  template <class Stroke> static void contour(const letters::Point *p, int n, int dx, int dy, float unit, Stroke &stroke) {
+  template <class Stroke> static void contour(const letters::Point *p, int n, int dx, int dy, float unit, const Stroke &stroke) {
     struct At { float x, y; };
     const auto at = [&](int i) { return At{((p[i % n].x2 >> 1) + dx) * unit, -(p[i % n].y + dy) * unit}; };
     const auto on = [&](int i) { return (p[i % n].x2 & 1) != 0; };
@@ -659,7 +678,8 @@ class BigWord : public Drawing {
   struct Taps { int first; float weight[4]; };
   lv_obj_t *parent_{}, *label_{};
   theme::Role role_ = theme::INK, drawn_ = theme::INK;
-  bool tinted_ = false, is_label_ = false, whole_ = true;
+  bool tinted_ = false, is_label_ = false, whole_ = true, upwards_ = false;
+  float narrow_ = 1;
   Hue top_ = Hue::INK, foot_ = Hue::INK;
   tessera::Text line_;
   const letters::Face *cut_ = nullptr;  // the outlines it is drawn from, when it is

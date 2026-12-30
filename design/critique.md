@@ -14,6 +14,9 @@ else was right:
   answer in words above it ("Cheap until 16:00").
 - **More keys than value.** See `layout.md`, "Keys on a tile".
 
+**Then the one we failed ourselves, thirty times:** is it the house form again (name top left, large word, thing at the right, grey line)? Say
+which object it is, and which two compositions you turned down ([character.md](character.md)).
+
 **In one second**
 1. Cover the name. Do you still know what it is about and what it says?
 2. Blur it. Is there one hero, and is it the answer to the question?
@@ -51,4 +54,4 @@ else was right:
    not designed: give the sentence the hero's place and size, on the foot, with the tile's badge or its drawing at rest.
 
 Then the question that counts: **would somebody ask "what is that?" because it is beautiful?** If the honest answer is that it
-is tidy, you have a form. Go back to the four sentences: usually the hero is too small, or the drawing is missing.
+is tidy, you have a form. Go back to the five sentences: usually the hero is too small, or the drawing is missing.

@@ -11,7 +11,9 @@ it is a form: labels and values in rows, small words in the middle of a white ca
 
 Read this file whole before you write C++. Then, when you get there:
 
-- [scene.md](scene.md): **read this one first.** How a tile becomes the thing it is about, with twenty things to start from, and what to do
+- [character.md](character.md): **read this one first.** How your tile gets a world, a composition and letters of its own, so it is not the
+  thirtieth of one family.
+- [scene.md](scene.md): and then this one. How a tile becomes the thing it is about, with twenty things to start from, and what to do
   when all you were given is one sentence.
 - [layout.md](layout.md): how each size is built, with the numbers.
 - [data.md](data.md): which drawing fits which data, and how to use it.
@@ -25,7 +27,7 @@ Read this file whole before you write C++. Then, when you get there:
   reading on a scale, what comes next, a week of ranges; and the window and the popup a tap opens.
   Start from the one nearest your data, not from an empty file. `pen.h` there is what you draw a thing with: copy it and `letters.h` along.
 
-## Before the code: four sentences
+## Before the code: five sentences
 
 Write these down (in your notes, not in the plugin). If you cannot, the tile is not designed yet.
 
@@ -39,7 +41,9 @@ Write these down (in your notes, not in the plugin). If you cannot, the tile is 
    and then the type is the drawing. A pattern or a picture of the subject behind the words is no drawing: it says nothing
    that changes. Often there is a shape one step further: the days until a race are a weekend on a line of time, the race
    itself the outline of its circuit.
-4. **What you leave out.** Everything else the service gives. A larger tile earns more of it, in the order of what a person
+4. **The world.** Which object in the world already says this, and which composition: two that you did not take, and why
+   ([character.md](character.md)). "Name, large word, thing at the right" needs a reason.
+5. **What you leave out.** Everything else the service gives. A larger tile earns more of it, in the order of what a person
    would ask next.
 
 ## The ten rules
@@ -48,10 +52,11 @@ Write these down (in your notes, not in the plugin). If you cannot, the tile is 
    still point at it.
 2. **Three sizes of type, no more**: the hero, the name, the quiet words. Rank with size first, then with ink
    (`theme::INK`, then `theme::MUTED`), never with a box, a line or a capital letter.
-3. **One hue.** A tile is ink on its card with one `Hue`, and the hue says something: what the tile is about, or how it
-   stands. Never a colour per row or per bar for decoration. Red, orange and green only for bad, careful and good.
+3. **One hue**, or one world's own colours. A tile is ink on its card with one `Hue`, or its card is that hue, and it says
+   something: what the tile is about, or how it stands. Never a colour per row or per bar for decoration. Red, orange and green only for bad, careful and good.
 4. **Left, and on edges.** Words start at the left edge. A number's right edge or a drawing takes the right one. Nothing
-   floats in the middle of a card, except the reading inside a ring and a tile that is one picture.
+   floats in the middle of a card, except the reading inside a ring and a tile that is one picture or one object
+   ([character.md](character.md), "The composition").
 5. **To the edges of the room, and never past them.** The card's margin is the same on four sides and nothing of yours
    stands in it. Inside it, the first word touches the top of the tile's room, the last thing touches its foot, the drawing runs
    the whole width. What is empty is empty in one place, between two groups, on purpose; not the same bit everywhere.
@@ -77,6 +82,7 @@ anything yourself: they are smooth, they know both looks, and they take any card
 | `ui::value(parent, font)`, `ui::set_value(v, "21.4", "\u00b0C")` | The hero when it is a number: the unit small and quiet on its foot, a currency before it. Its box is exactly the digits |
 | `ui::fit(text, width, height, unit)` | The largest font the hero fits in |
 | `BigWord` in `recipes/components/recipes/pen.h` (copy it and `letters.h`) | A hero larger than the screen's largest font: on a page and on a 10-inch tile it nearly always is, and a word has no font over `Font::VALUE` at all |
+| `Dots` in `recipes/components/recipes/dots.h` (copy it along) | Letters and small pictures of lamps or pixels: a board, a pocket game, a receipt |
 | `ui::put(part, x, y, width)` | Places a part by what is seen of it and returns where it ends, so a tile is one column of calls |
 | `ui::graph` | A course over time, with a dot at this moment |
 | `ui::bars` | Amounts per hour, day or month, one of them now; or ranges |
@@ -90,7 +96,7 @@ anything yourself: they are smooth, they know both looks, and they take any card
 
 ## The way to work
 
-1. Write the four sentences.
+1. Write the five sentences.
 2. Copy the nearest recipe's file and give it your data. `preview.yaml` gets a real answer first, with the longest name
    and the largest number you can find, and one with no data.
    While the C++ changes, `python3 tools/syntax.py plugins/<id>` says in seconds whether it compiles (after one bench).
