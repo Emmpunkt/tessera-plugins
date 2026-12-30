@@ -55,6 +55,9 @@ middle with words on every side.
 
 ## Page: the whole page, or a large tile of a 10-inch screen
 
+`full` says that a tile has the page, not that it is large: on the CYD a page is 27 mm high, about one large cell of a 10-inch. Under
+`ui::mm(35)` a page is laid out as a tall tile, with one line more at most.
+
 As tall, then in this order while there is room: words under the drawing (hours, days), facts at the foot (at most four, a
 quiet word over a value, on equal columns from the left edge). The hero grows first: a page whose largest letters are as
 large as a cell's is not designed.

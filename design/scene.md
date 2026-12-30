@@ -42,6 +42,8 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 ## Drawing a thing so it looks real
 
 - **One light, from one side.** A ball is a ball by its edge of shadow. One gradient over the whole thing does more than ten details.
+- **A silhouette is cut out, not laid over.** A dark cat before the moon is the moon with the cat's shape taken away (`Mask::change`): one
+  mask, one colour, and the ground shows through in both looks.
 - **A thing that lies on the tile has one soft shadow, in its own mask**, away from the light, which reaches 0 well before the mask ends:
   a mask is a rectangle, and a shadow cut off by it shows as a straight edge beside a round thing.
 - **No letter touches the thing.** Work out the words first and give the thing the room that is left, at every size. One drawing over the whole
@@ -79,7 +81,9 @@ towards the sides, with one light strip where the light falls.
 There, three things keep a part from going missing:
 **the thing's mask is made first**, before `BigWord::fit`, which takes what is left; **its size never comes from what is left**
 (`Mask::left()` differs with every other tile on the page); and **it has a plain form** for when its mask was not made (`Mask::made()`):
-`sky.cpp` paints the same moon in rows, without its craters. Look at the CYD's pictures for a part that is missing. Do not let LVGL stretch or turn a mask to save memory (`scale_x`,
+`sky.cpp` paints the same moon in rows, without its craters. `ui::card_color()` answers in the tile's own calls and not
+while the glass is drawn: read it in `create()` and `on_theme()` and keep it. A mask is no part of the manifest's `memory`,
+which counts what LVGL's objects cost. Look at the CYD's pictures for a part that is missing. Do not let LVGL stretch or turn a mask to save memory (`scale_x`,
 `rotation`): one of this kind comes out as noise. A soft glow round a disc is a few rings of `Pen`'s arcs, each a little fainter. Never keep or make a buffer of your own there without a check for `nullptr`: a
 `tessera::List` that finds no memory restarts the screen.
 

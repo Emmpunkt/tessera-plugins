@@ -141,6 +141,13 @@ class Mask {
     for (int y = 0; y < h; ++y)
       for (int x = 0; x < w; ++x) *p++ = uint8_t(std::clamp(shade(x + 0.5f, y + 0.5f), 0.0f, 1.0f) * 255 + 0.5f);
   }
+  // Once more over what is there: shade(x, y, now) gives what becomes of `now`. So a shape is cut out of it (a cat before the
+  // moon: now * (1 - cat(x, y))) or laid over it, in the same memory.
+  template <class Shade> void change(Shade shade) {
+    uint8_t *p = pixels_;
+    for (int y = 0; p && y < h_; ++y)
+      for (int x = 0; x < w_; ++x, ++p) *p = uint8_t(std::clamp(shade(x + 0.5f, y + 0.5f, *p / 255.0f), 0.0f, 1.0f) * 255 + 0.5f);
+  }
   // In one colour, or running from one at the top to another at the foot.
   void draw(const Pen &pen, int x, int y, lv_color_t top, lv_color_t foot) {
     if (!pixels_) return;
