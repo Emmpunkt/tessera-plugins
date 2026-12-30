@@ -268,6 +268,26 @@ corner, which closes a popup, and closes the card. A point is right for one shap
 4-inch square is another spot on a 10-inch panel, so give such an example the size and run it with the `--board` it
 was made for. A tap that changed nothing is an `info`.
 
+### A finger that drags
+
+An example with a part that takes a drag (`ui::takes_drag`, plugin API 0.39) can show it dragged instead of tapped:
+
+```yaml
+tiles:
+  - tile: desk
+    name: Desk
+    sizes: [2x2]
+    drag: [[0.7, 0.6], [0.7, 0.2]]   # from 60 % of the tile's height up to 20 %
+```
+
+Two to eight points, `[x, y]` as a part of **the tile**, `0, 0` its top left and `1, 1` its bottom right, so one path
+holds on every glass; more than two go round a dial. The bench puts the finger down at the first, moves it along the
+rest and keeps two pictures: `tap-<example>-<size>-held.png` with the finger still on the glass, and `-up.png` after it let go, with the
+actions the plugin then sent. Look at both: the value must follow the finger in the first, and stay in the second while Home
+Assistant has not answered. It goes through the firmware's own touch path, so a drag that is too short, or across a part that
+only goes up and down, does here what it does on a screen. A drag that changed nothing is an `info`. The tap on that example is
+left out: give the tile a second example for it.
+
 ## Screensavers
 
 The bench shows each saver of `savers` (or each of the manifest once) the way a screen shows it: the screen goes into
@@ -338,7 +358,8 @@ It names what is in the way, with its line.
 - **The real Home Assistant and the real services**, unless `--live`: it shows what `preview.yaml` gives.
 - **Speed and memory on the chip.** The pictures are the firmware's own, the timing and the memory are your
   computer's: a tile's `memory` in the manifest, and the flash a plugin costs on a 4 MB board, show on a screen only.
-- **A finger on the glass.** Tap and swipe in `--window`, then try it on a real screen before you publish.
+- **How the glass feels.** Tap, drag and swipe in `--window`, then try it on a real screen before you publish: how fast a
+  drawing follows the finger, and how well a resistive glass (a CYD) reads it, show nowhere else.
 
 A top bar item stands beside the page's name. On a page with a long name a screen leaves an item out that does not fit;
 the bench names its page "Home", so the item shows.

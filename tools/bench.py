@@ -728,6 +728,12 @@ def spans(kind):
     return [f'{c}x{r}' for r in range(low[1], high[1] + 1) for c in range(low[0], high[0] + 1)]
 
 
+def on_glass(point):
+    """A point of preview.yaml: [x, y], each a part from 0 to 1."""
+    return isinstance(point, list) and len(point) == 2 and all(
+        isinstance(n, (int, float)) and not isinstance(n, bool) and 0 <= n <= 1 for n in point)
+
+
 def examples_of(entry, spec):
     """preview.yaml's tiles, or one per tile type with its defaults; each with an id for the pictures."""
     kinds = {kind['id']: kind for kind in entry.manifest['tiles']}
@@ -740,11 +746,13 @@ def examples_of(entry, spec):
                              f'({", ".join(kinds) or "it has none"})')
         name = example.get('name') or entry.text(kind['name'])
         then = example.get('then') or []
-        if not isinstance(then, list) or len(then) > 4 or any(
-                not isinstance(point, list) or len(point) != 2 or
-                any(isinstance(n, bool) or not isinstance(n, (int, float)) or not 0 <= n <= 1 for n in point) for point in then):
+        if not isinstance(then, list) or len(then) > 4 or not all(map(on_glass, then)):
             raise SystemExit(f'preview.yaml tiles[{i}].then: up to 4 points of the glass, each [x, y] from 0 to 1 '
                              '(docs/PREVIEW.md, "A tap further")')
+        drag = example.get('drag')
+        if drag is not None and (not isinstance(drag, list) or not 2 <= len(drag) <= 8 or not all(map(on_glass, drag))):
+            raise SystemExit(f'preview.yaml tiles[{i}].drag: 2 to 8 points of the tile, each [x, y] from 0 to 1 '
+                             '(docs/PREVIEW.md, "A finger that drags")')
         out.append({**example, 'key': f'{i + 1}-{SHOWN.sub("-", name.lower()).strip("-") or kind["id"]}',
                     'name': name, 'kind': kind,
                     'spans': example.get('sizes') or [*spans(kind), *(s for s in ('full', 'takeover') if kind.get(s))]})
@@ -1409,6 +1417,9 @@ class Bench(run.Run):
             page = grid.page_of(tile['slot'])
             await self.call('render_page', page=page)
             await self.page_done(page)
+            if origins[i][0].get('drag'):
+                await self.drag(i, *origins[i], area, out, view)
+                continue
             before = await self.render('_before', keep=False)
             heard = len(self.actions)
             await self.tap(*centre)
@@ -1445,6 +1456,34 @@ class Bench(run.Run):
                 await asyncio.sleep(0.4)
             await self.call('render_close_cards')
             await asyncio.sleep(0.4)
+
+    async def drag(self, index, example, span, area, out, view):
+        """A finger along the points of an example's `drag` (preview.yaml), in place of the tap: a picture while it is still
+        down at the last one, and one after it let go. The same finger as the touch panel's, through the touch guard."""
+        x1, y1, x2, y2 = area
+        points = [(x1 + x * (x2 - x1), y1 + y * (y2 - y1)) for x, y in example['drag']]
+        path = [points[0]] + [(a[0] + (b[0] - a[0]) * n / 10, a[1] + (b[1] - a[1]) * n / 10)
+                              for a, b in zip(points, points[1:]) for n in range(1, 11)]
+        shown = await self.render('_before', keep=False)
+        heard = len(self.actions)
+        for step, (x, y) in enumerate(path):
+            await self.call('render_finger', x=round(x), y=round(y), down=True)
+            await asyncio.sleep(0.03 if step else 0.15)
+        for moment, words in (('held', 'finger down'), ('up', 'let go')):
+            if moment == 'up':
+                await self.call('render_finger', x=round(path[-1][0]), y=round(path[-1][1]), down=False)
+            await asyncio.sleep(0.6)
+            now = await self.render('_after', keep=False)
+            if now.tobytes() == shown.tobytes():
+                if moment == 'held':
+                    self.find('info', f'the drag on {example["name"]} {span}', 'changed nothing on the glass while the finger was down')
+                continue
+            file = f'tap-{example["key"]}-{span}-{moment}.png'
+            now.save(out / file)
+            view['taps'].append({'file': file, 'name': f'{example["name"]}, {words}', 'span': span, 'actions': self.actions[heard:]})
+            self.faults([g for g in await self.audit() if g[0] == str(index)], f'the drag on {example["name"]} {span}, {words}')
+        await self.call('render_close_cards')
+        await asyncio.sleep(0.4)
 
     async def cards(self, out, view):
         """Every card of the manifest, opened by its id with the entity preview.yaml gives it, light and dark."""

@@ -90,6 +90,9 @@ that stands still over the whole way (`ui::block`, `LV_OPA_TRANSP`) and let that
 Paint little: a drag comes thirty times a second. Move and size objects, or invalidate only the strip that changed (`lv_obj_invalidate_area`);
 a `Mask` is not drawn again during a drag on a screen without PSRAM. On a glass of ink a drag draws late: there the tap must do the work too.
 
+See it before anybody else does: `drag:` in `preview.yaml` pulls the part on the bench and gives you the picture with the finger down
+and the one after it let go (docs/PREVIEW.md, "A finger that drags").
+
 ## Something of the plugin's own: a timer, an alarm
 
 - **It lives in the plugin, not in the tile.** The tile exists only while its page is on the glass. Keep the running thing in the `Plugin`, count in
