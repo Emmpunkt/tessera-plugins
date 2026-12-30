@@ -125,5 +125,8 @@ ui::put(advice_, 0, -1);                          // or: this part's foot on the
 | Rows, captions on a page | `BODY_LARGE` |
 | Quiet words | `BODY` in `MUTED` |
 
+A unit stands **beside** its number ("48 min"). It goes **under** it in two cases: that line says more than the unit ("min until 17:00"), or
+the number gets a step larger for it. Never both, and the same way in every size of one kind.
+
 The digit fonts hold digits and `- . , :` alone (`DIGITS` also `° %`): put a currency or a unit in `ui::set_value`'s `unit`,
 and `ui::fit` finds the largest that holds the number. On a 10-inch page nothing is smaller than `BODY_LARGE` but the words under a drawing.

@@ -44,6 +44,8 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 - **One light, from one side.** A ball is a ball by its edge of shadow. One gradient over the whole thing does more than ten details.
 - **Many parts in one mask: tones and gaps.** Leaves, feathers, scales: each its own strength of one ink (the front ones full, the back ones
   half), with a gap of a pixel or two between them. That reads as depth, costs one mask and follows both looks.
+- **A level has one reading point.** Beer with foam, water with waves, sand with a hill: decide which edge tells the value (the top of the
+  foam), and put the scale, its marks and the value on that one edge. Else the drawing contradicts its own scale.
 - **A silhouette is cut out, not laid over.** A dark cat before the moon is the moon with the cat's shape taken away (`Mask::change`): one
   mask, one colour, and the ground shows through in both looks.
 - **A thing that lies on the tile has one soft shadow, in its own mask**, away from the light, which reaches 0 well before the mask ends:
