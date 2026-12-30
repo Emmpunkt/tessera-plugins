@@ -1286,7 +1286,7 @@ ui::rotate(plane_, track - 45);   // in on_tick: the same angle again costs noth
 | `tessera::wish(entity, field, value)` | A value a finger changed (0.14): it shows at once and Home Assistant squares it ("Values a finger changes"); on tiles, cards and popups since 0.31. |
 | `tessera::open_card(plugin_id, card, entity, tile, title)`, `close_card()` | Open or close a card. |
 | `tessera::set_bar_key(place, icon, tone)` | A key in the open card's top bar (0.40, "A card"); a tap comes to `Card::on_bar_key`. |
-| `tessera::open_camera(entity, name)` | Tessera's own full view of a camera (0.40), over the page and the open card: live where the screen streams, else picture after picture. Only a camera the tile has or names in an option of kind `entity`. False on a board without pictures. |
+| `tessera::open_camera(entity, name)` | Tessera's own full view of a camera (0.40), over the page and the open card: live where the screen streams, else picture after picture. Only a camera somebody chose for the tile, in an option of kind `entity` whose `domains` name `camera`. A board without pictures does nothing and answers false: show a key for it only when `ui::pictures()`. |
 | `tessera::show_popup(plugin, make, width)`, `close_popup(plugin)`, `popup_shown(plugin)` | Show, close or ask after a popup (0.18, "A popup"). |
 | `tessera::tap_point()` | Where the finger of the tile's `on_tap` was (0.10), or of a card's (0.12), in its own pixels; `-1,-1` when unknown. Valid during `on_tap`. |
 | `tessera::send(plugin, request)` | Ask the app (see "Questions to the app"). |
