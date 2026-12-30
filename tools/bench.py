@@ -128,13 +128,13 @@ BENCH_ACTIONS = '''    - action: render_settings
               if (backdrop) return lv_obj_get_style_bg_color(backdrop, LV_PART_MAIN);
               return theme::color(saver ? theme::CAMERA_PAGE : theme::PAGE);
             }};
-            // The air a font keeps beside a number's first digit, or after its last: a page's digit has 20 pixels of it. Only
+            // The air a font keeps before a word's first letter or a number's first digit, or after the last: a page's digit has 20 pixels of it. Only
             // for a label as wide as its words, where that is where they begin and end.
             auto beside = [](lv_obj_t *o, const std::string &text, bool after) {{
               const lv_font_t *face = lv_obj_get_style_text_font(o, LV_PART_MAIN);
               const char letter = text.empty() ? 0 : after ? text.back() : text.front();
               lv_font_glyph_dsc_t g;
-              if (!face || letter < '0' || letter > '9' || lv_obj_get_style_width(o, LV_PART_MAIN) != LV_SIZE_CONTENT ||
+              if (!face || letter <= ' ' || letter > '~' || lv_obj_get_style_width(o, LV_PART_MAIN) != LV_SIZE_CONTENT ||
                   !lv_font_get_glyph_dsc(face, &g, letter, 0) || !g.box_w) return 0;
               return std::max<int>(0, after ? int(g.adv_w) - g.ofs_x - g.box_w : g.ofs_x);
             }};
@@ -207,6 +207,15 @@ BENCH_ACTIONS = '''    - action: render_settings
             // pair that are both the core's is left out: a card's top bar is a capsule with its back key and title over
             // it, side by side in the card's root (Tessera's detail_bar::make, since Tessera 0.4.113).
             auto overlaps = [&](Count &n) {{
+              // Words on a ground of their own, drawn over what lies under it (a pill on a cover): nothing shows through.
+              auto grounded = [](const Part &words) {{
+                for (lv_obj_t *p = lv_obj_get_parent(words.o); p; p = lv_obj_get_parent(p)) {{
+                  lv_area_t g; lv_obj_get_coords(p, &g);
+                  if (lv_obj_get_style_bg_opa(p, LV_PART_MAIN) >= LV_OPA_80 && g.x1 <= words.a.x1 && g.x2 >= words.a.x2 && g.y1 <= words.a.y1 && g.y2 >= words.a.y2)
+                    return p;
+                }}
+                return static_cast<lv_obj_t *>(nullptr);
+              }};
               auto holds = [](lv_obj_t *outer, lv_obj_t *inner) {{
                 for (lv_obj_t *p = lv_obj_get_parent(inner); p; p = lv_obj_get_parent(p)) if (p == outer) return true;
                 return false;
@@ -216,6 +225,10 @@ BENCH_ACTIONS = '''    - action: render_settings
                   const Part &x = n.parts[i], &y = n.parts[j];
                   if ((!x.label && !y.label) || (!x.own && !y.own)) continue;
                   if (holds(x.o, y.o) || holds(y.o, x.o)) continue;
+                  if (!x.label) {{
+                    lv_obj_t *ground = grounded(y);
+                    if (ground && !holds(ground, x.o)) continue;
+                  }}
                   // Words that stand whole on a block drawn before them are a key's or a badge's: they are meant there.
                   if (!x.label && y.a.x1 >= x.a.x1 && y.a.x2 <= x.a.x2 && y.a.y1 >= x.a.y1 && y.a.y2 <= x.a.y2) continue;
                   const int w = std::min(x.a.x2, y.a.x2) - std::max(x.a.x1, y.a.x1), h = std::min(x.a.y2, y.a.y2) - std::max(x.a.y1, y.a.y1);
@@ -228,7 +241,7 @@ BENCH_ACTIONS = '''    - action: render_settings
             // A card's margin: the words of a tile stand inside it on all four sides, as far from the top as from the left.
             // Measured by what is seen of a word (the top of its capitals, the foot of its last line; a letter's tail may
             // hang under it), and as far as its box goes sideways, without the air a font keeps beside its first and last
-            // digit: ui::value puts the digit itself on the edge. A picture, a colour or a line may run to the card's edge.
+            // letter: ui::value and BigWord put the letter itself on the edge. A picture, a colour or a line may run to the card's edge.
             auto margins = [&](Count &n, const lv_area_t &room) {{
               for (const Part &p : n.parts) {{
                 if (!p.label || !p.own) continue;

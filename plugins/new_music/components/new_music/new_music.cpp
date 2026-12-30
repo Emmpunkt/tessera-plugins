@@ -353,8 +353,10 @@ class ReleasesTile : public tessera::Tile {
   // of the card's height. Beside a small cover the day says how new it is, as no badge fits on it.
   void make_words(lv_obj_t *parent, int x) {
     const int tw = width_ - x;
-    const int th = ui::line_height(Font::TITLE), bh = ui::line_height(Font::BODY), space = ui::px(2);
-    title_two_ = 2 * th + space + bh <= height_;
+    const int th = ui::line_height(Font::TITLE), bh = ui::line_height(Font::BODY);
+    // A line's box is higher than its letters, so on a low card the two stand without room between their boxes.
+    title_two_ = 2 * th + bh <= height_ + 1;
+    space_ = title_two_ ? std::clamp(height_ - 2 * th - bh, 0, ui::px(2)) : ui::px(2);
     title_ = title_two_ ? ui::text(parent, Font::TITLE, theme::INK) : ui::label(parent, Font::TITLE, theme::INK);
     lv_obj_set_width(title_, tw);
     if (title_two_) lv_obj_set_height(title_, 2 * th);
@@ -367,12 +369,12 @@ class ReleasesTile : public tessera::Tile {
   // The words of make_words, in the middle of the height for the lines the title takes now.
   void place_words(const Release *r) {
     if (!title_ || mode_ == Mode::FLOW || mode_ == Mode::STACK) return;
-    const int th = ui::line_height(Font::TITLE), bh = ui::line_height(Font::BODY), space = ui::px(2);
+    const int th = ui::line_height(Font::TITLE), bh = ui::line_height(Font::BODY);
     const int lines = title_two_ && r && ui::text_width(r->title, Font::TITLE) > meta_w_ ? 2 : 1;
-    const int top = std::max(0, (height_ - lines * th - space - bh) / 2);
+    const int top = std::max(0, (height_ - lines * th - space_ - bh) / 2);
     if (title_two_) lv_obj_set_height(title_, lines * th);
     lv_obj_set_pos(title_, words_x_, top);
-    lv_obj_set_pos(meta_, words_x_, top + lines * th + space);
+    lv_obj_set_pos(meta_, words_x_, top + lines * th + space_);
   }
 
   // One cell: the cover over the whole card, how new it is on it.
@@ -529,7 +531,7 @@ class ReleasesTile : public tessera::Tile {
   NewMusic *plugin_;
   Mode mode_ = Mode::FLOW;
   int width_ = 0, height_ = 0, gap_ = 0, centre_x_ = 0, cover_w_ = 0, at_ = 0, tile_ = -1;
-  int every_ = 15, pitch_ = 0, meta_w_ = 0, words_x_ = 0, cover_h_ = 0;
+  int every_ = 15, pitch_ = 0, meta_w_ = 0, words_x_ = 0, cover_h_ = 0, space_ = 0;
   bool stale_ = false, title_two_ = false, pictures_ = true;
   uint32_t minute_ = 0, moved_ = 0;
   tessera::Text wait_, player_, state_, album_, playing_artist_;
