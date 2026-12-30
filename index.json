@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-12-30T10:30:32Z",
+ "generated": "2026-12-30T10:43:22Z",
  "plugin_api": "0.39",
  "blocked": [],
  "featured": [
@@ -253,6 +253,11 @@
    "repo_id": 1427953388,
    "path": "."
   },
+  "str_presets": {
+   "repo": "https://github.com/andyrichter/tessera-str-presets",
+   "repo_id": 1510035622,
+   "path": "."
+  },
   "sweden_public_transport": {
    "repo": "https://github.com/exhalesthlm/tessera-plugin-sweden-public-transport",
    "repo_id": 1423224231,
@@ -291,6 +296,11 @@
   "toothbrush": {
    "repo": "https://github.com/heronimonimo/tessera-toothbrush",
    "repo_id": 1424210507,
+   "path": "."
+  },
+  "upcoming_events": {
+   "repo": "https://github.com/mcpierre93/tessera-plugin-upcoming-events",
+   "repo_id": 1504824907,
    "path": "."
   },
   "utility_stats": {
@@ -21626,6 +21636,224 @@
    "image": "store.png"
   },
   {
+   "id": "str_presets",
+   "repo": "https://github.com/andyrichter/tessera-str-presets",
+   "repo_id": 1510035622,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.4.1",
+    "sha": "9b81b9679991a7d143a586b8c5a9d5df257c2d7d",
+    "date": "2026-12-29",
+    "tag": "v0.4.1"
+   },
+   "manifest": {
+    "id": "str_presets",
+    "version": "0.4.1",
+    "api": "0.31",
+    "icon": "radio",
+    "maintainer": "andyrichter",
+    "license": "MIT",
+    "stage": "beta",
+    "attributes": [
+     "ai-developed"
+    ],
+    "topics": [
+     "media"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 4,
+    "permissions": {
+     "home_assistant_actions": [
+      "media_player.select_source",
+      "media_player.turn_on",
+      "media_player.turn_off",
+      "media_player.media_play",
+      "media_player.media_pause",
+      "media_player.volume_up",
+      "media_player.volume_down",
+      "homeassistant.update_entity"
+     ]
+    },
+    "tiles": [
+     {
+      "id": "presets",
+      "name": "tile_name",
+      "icon": "radio",
+      "sizes": {
+       "min": "1x1",
+       "max": "9x9"
+      },
+      "memory": 7000,
+      "domains": [
+       "media_player"
+      ],
+      "attributes": [
+       "source",
+       "source_list",
+       "media_title",
+       "volume_level"
+      ],
+      "has_attributes": [
+       "source_list"
+      ],
+      "example": "tile_example",
+      "preview": {
+       "title": "{name}",
+       "value": "{source}"
+      },
+      "options": [
+       {
+        "id": "tab_color",
+        "kind": "choice",
+        "default": "accent",
+        "label": "tab_color",
+        "hint": "tab_color_hint",
+        "choices": [
+         {
+          "value": "accent",
+          "label": "hue_accent"
+         },
+         {
+          "value": "green",
+          "label": "hue_green"
+         },
+         {
+          "value": "amber",
+          "label": "hue_amber"
+         },
+         {
+          "value": "blue",
+          "label": "hue_blue"
+         },
+         {
+          "value": "purple",
+          "label": "hue_purple"
+         },
+         {
+          "value": "red",
+          "label": "hue_red"
+         },
+         {
+          "value": "each",
+          "label": "hue_each"
+         }
+        ]
+       },
+       {
+        "id": "lit_color",
+        "kind": "choice",
+        "default": "accent",
+        "label": "lit_color",
+        "hint": "lit_color_hint",
+        "choices": [
+         {
+          "value": "accent",
+          "label": "hue_accent"
+         },
+         {
+          "value": "green",
+          "label": "hue_green"
+         },
+         {
+          "value": "amber",
+          "label": "hue_amber"
+         },
+         {
+          "value": "blue",
+          "label": "hue_blue"
+         },
+         {
+          "value": "purple",
+          "label": "hue_purple"
+         },
+         {
+          "value": "red",
+          "label": "hue_red"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "translations": {
+    "de": {
+     "_meta": {
+      "name": "Deutsch"
+     },
+     "screen": {
+      "no_player": "Im Editor den Media Player der Box wählen",
+      "no_presets": "Keine Presets in der Quellenliste des Players",
+      "empty": "Leer",
+      "off": "Aus",
+      "ready": "Bereit",
+      "paused": "Pausiert",
+      "starting": "Startet …"
+     },
+     "app": {
+      "name": "ST Reborn Presets",
+      "summary": "Die Preset-Tasten einer Bose SoundTouch mit ST Reborn, mit Ein/Aus, Lautstärke und Start/Pause.",
+      "tile_name": "Presets",
+      "tile_example": "Radio Brocken · Läuft · 40 %",
+      "tab_color": "Farbe der Nummernfelder",
+      "tab_color_hint": "Das Feld in der Ecke jeder Preset-Taste. „Jedes Preset“ gibt jeder Taste eine eigene Farbe.",
+      "lit_color": "Farbe der laufenden Taste",
+      "lit_color_hint": "Die Taste des Presets, das gerade läuft, und die Ein/Aus-Taste, solange die Box an ist.",
+      "hue_accent": "Akzent des Displays",
+      "hue_green": "Grün",
+      "hue_amber": "Bernstein",
+      "hue_blue": "Blau",
+      "hue_purple": "Violett",
+      "hue_red": "Rot",
+      "hue_each": "Jedes Preset eigene Farbe"
+     }
+    },
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "no_player": "Choose the speaker's media player in the editor",
+      "no_presets": "No presets in the player's source list",
+      "empty": "Empty",
+      "off": "Off",
+      "ready": "Ready",
+      "paused": "Paused",
+      "starting": "Starting …"
+     },
+     "app": {
+      "name": "ST Reborn presets",
+      "summary": "The preset keys of a Bose SoundTouch running ST Reborn, with power, volume and play or pause.",
+      "tile_name": "Presets",
+      "tile_example": "Radio Brocken · Playing · 40 %",
+      "tab_color": "Colour of the number tabs",
+      "tab_color_hint": "The tab in the corner of every preset key. \"Each preset\" gives every key its own colour.",
+      "lit_color": "Colour of the key that plays",
+      "lit_color_hint": "The key of the preset that plays, and the power key while the speaker is on.",
+      "hue_accent": "Accent of the screen",
+      "hue_green": "Green",
+      "hue_amber": "Amber",
+      "hue_blue": "Blue",
+      "hue_purple": "Purple",
+      "hue_red": "Red",
+      "hue_each": "Each preset its own"
+     }
+    }
+   },
+   "readme": {
+    "en": "# ST Reborn presets\n\nThe six preset keys of a Bose SoundTouch speaker running [ST Reborn](https://st-reborn.de), as keys on a Tessera\nscreen. The keys carry the names of the presets as ST Reborn has them, a tap plays one, and the one that plays is lit.\nIt is the Radio plugin's idea, with the speaker's own presets instead of a list of stations.\n\n![ST Reborn presets on a 10-inch and a 4-inch screen](store.png)\n\nOn a wide screen (about 10 inches) all twelve presets fit on one tile:\n\n![All twelve presets on one tile, each in its own colour](docs/screenshot-12-presets.png)\n\n*The first picture is made with Tessera's plugin bench: the real firmware draws the tile, with example data. The second is a drawing of the layout; colours and details differ on a screen. Neither is a photo, and the speaker and station names are examples.*\n\n## Set up\n\n1. In Home Assistant, set up the **ST Reborn** integration ([streborn-homeassistant](https://github.com/JRpersonal/streborn-homeassistant)),\n   so that every speaker has a media player.\n2. Add the plugin to a screen in Tessera. The screen builds once.\n3. In Layout, place the **Presets** tile from the library's Plugins group, once for each speaker.\n4. In the inspector, choose the tile's entity: the speaker's media player.\n\n## What is on the tile\n\n- Over the keys: the preset that plays, what it plays and the volume.\n- The preset keys, with the number of the preset in a tab in the corner and its name beside or under it, in up to two\n  lines. The key of the preset that plays is lit.\n- Under them: power, quieter, play or pause, louder, and a key that switches between presets 1-6 and 7-12.\n- On a wide, high tile (a 10-inch screen, from about 4x4 cells up) all twelve presets show at once, and the key that\n  switches the page is left out.\n- A smaller tile drops the two lines on top first, then the row at the bottom.\n\n## Colours\n\n- The card of the tile has the colour you give it in the editor, as every tile has; the soft keys follow it.\n- Two settings in the inspector: **Colour of the number tabs** (a colour of the look, or each preset its own) and\n  **Colour of the key that plays**. Tessera lets a plugin offer colours of the look only, as a list; there are no free\n  colours.\n\n## Good to know\n\n- The presets are the entries of the player's source list that start with their number, `1: Name` to `12: Name`.\n  A preset that is not set on the speaker shows as Empty.\n- A tap on a key calls `media_player.select_source` with that entry; the row at the bottom calls the player's\n  `turn_on`, `turn_off`, `volume_up`, `volume_down`, `media_play` and `media_pause`.\n- A speaker in standby is read by the ST Reborn player only once a minute. After a tap the tile shows what you asked\n  for (\"Starting …\") and asks Home Assistant to read the speaker again after 4 and 14 seconds\n  (`homeassistant.update_entity`), so the real state follows within seconds. If it still says Off after half a minute\n  while the speaker plays, look at the player's state in Home Assistant (Developer tools, States): then the speaker\n  itself reports standby.\n- Tested on a Guition 4-inch screen and a Guition 10.1-inch screen, with a SoundTouch 20. Other screens are untested; if something looks wrong on yours, an issue with a photo is welcome.\n- It needs a Tessera with plugin API 0.31 or newer.\n\n## Credits\n\nWritten by [andyrichter](https://github.com/andyrichter) together with Claude, an AI assistant by Anthropic, which wrote\nmost of the code. The plugin says so in its manifest (`attributes: [ai-developed]`).\n\n## A hobby project\n\nMade in spare time and shared free as open source under the MIT License, without warranty or promised support.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.4.1\n- Fixed: when the screen changed between light and dark, the two lines over the keys kept their old colour, so the title\n  could not be read on a dark screen.\n- New picture for the Plugins page: `store.png` is now rendered by the real firmware on Tessera's plugin bench and is no\n  longer a drawing. The README says which picture is which.\n- `preview.yaml` shows one tile over the whole page, with all twelve presets.\n\n## 0.4.0\n- A key answers at once: it lights under the finger, and a preset or the power key shows what was asked for (\"Starting …\")\n  until Home Assistant says the speaker agrees. The ST Reborn player asks a speaker in standby only once a minute, so\n  the tile used to show \"Off\" for up to a minute after a key on a sleeping speaker.\n- A few seconds after a command Home Assistant is asked to read the speaker again (`homeassistant.update_entity`).\n- Two settings for colour: the number tabs (one colour of the look, or a colour for each preset) and the key that plays.\n- Needs Tessera plugin API 0.31 (the keys that light when pressed).\n- Marked as developed with AI help (`attributes: [ai-developed]`).\n\n## 0.3.0\n- The number of a preset sits in a tab in the top left corner of its key, and the name can take two lines.\n- On a wide, high tile (the 10-inch screens) all twelve presets show at once, and the key that switches the page is left out.\n\n## 0.2.0\n- The presets are found by their number in the player's source list (\"1: Name\"), wherever the list has them.\n- Under the keys: power, quieter, play or pause, louder, and a key that switches between presets 1-6 and 7-12.\n- Over the keys: the preset that plays, what it plays and the volume. The key of the preset that plays is lit.\n\n## 0.1.0\n- First version: the tile Presets with the six preset keys of a SoundTouch running ST Reborn.\n"
+   },
+   "image": "store.png"
+  },
+  {
    "id": "sweden_public_transport",
    "repo": "https://github.com/exhalesthlm/tessera-plugin-sweden-public-transport",
    "repo_id": 1423224231,
@@ -24207,6 +24435,781 @@
    },
    "changelog": {
     "en": "# Changelog\n\n## 0.4.0\n- The brush's entities are the tile's options now (plugin API 0.15): choose the toothbrush, and its other entities\n  for the readings you want, in the tile's inspector. Tessera sends them and follows them; another choice needs no\n  build and no restart.\n- Each tile has its own brush, so one screen can show several.\n- Needs a Tessera with plugin API 0.15 (its dev branch until the next release).\n- Update: the toothbrush input and the entity settings are gone; choose the same entities in each tile's options.\n\n## 0.3.0\n- One field when you add the plugin: the toothbrush. Tessera asks for every field it shows, so the other seven are\n  gone from there, and the plugin can be applied with the toothbrush alone.\n- Another entity for a reading is now a setting: the plugin's details on the screen's Plugins tab, On this screen.\n  Leave it empty to find it beside the toothbrush; the screen restarts once when you change one.\n- Update: if you filled in the other fields before, fill the same entity ids into the settings.\n\n## 0.2.1\n- A wide tile on a small screen shows only the lines that fit: the zone first, then the name, a line of detail and the\n  chips.\n- A small ring shows the timer's icon where a word would not fit.\n- The names around the card's ring are the side alone (Left, Front, Right), and go away where even those would crowd\n  the ring.\n- Tried on the preview bench: the CYD, the Guition 4-inch, the Waveshare 4.3-inch standing up and the Guition 10.1-inch,\n  light and dark, on their own grids and the finest ones.\n\n## 0.2.0\n- Choose your toothbrush once: pick its main entity, and the plugin finds the brush's other entities itself (Oral-B,\n  Sonicare, Laifen and Xiaomi, by their English entity names).\n- The other inputs are optional now: fill one in only when your entity has another name (a Home Assistant in another\n  language, a renamed entity, or a Sonicare's brush head).\n- Update: open the plugin's details on the screen's Plugins tab, choose the toothbrush entity, and build once.\n\n## 0.1.0\n- First version: your electric toothbrush live on a tile, with the zones as a ring of 4 or 6 arcs, the time, battery\n  and pressure, and a full-screen card with every reading.\n- Reads the brush's own entities directly: choose them when you add the plugin to a screen. Nothing to set up in Home\n  Assistant.\n"
+   },
+   "image": "store.png"
+  },
+  {
+   "id": "upcoming_events",
+   "repo": "https://github.com/mcpierre93/tessera-plugin-upcoming-events",
+   "repo_id": 1504824907,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "1.2.0",
+    "sha": "9aa3ef03c8d27e72497596726561baab62458e67",
+    "date": "2026-12-29",
+    "tag": "v1.2.0"
+   },
+   "manifest": {
+    "id": "upcoming_events",
+    "version": "1.2.0",
+    "api": "0.27",
+    "icon": "calendar",
+    "maintainer": "McPierre93",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "calendar"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 20,
+    "permissions": {
+     "ha_commands": [
+      "call_service:calendar.get_events",
+      "call_service:weather.get_forecasts"
+     ],
+     "network": [
+      "nominatim.openstreetmap.org",
+      "tile.openstreetmap.org"
+     ]
+    },
+    "attributes": [
+     "ai-developed",
+     "cloud"
+    ],
+    "privacy": "https://github.com/McPierre93/tessera-plugin-upcoming-events#privacy",
+    "settings": [
+     {
+      "key": "upcoming_events_show_location",
+      "label": "setting_location",
+      "hint": "setting_location_hint"
+     },
+     {
+      "key": "upcoming_events_show_end_time",
+      "label": "setting_end",
+      "hint": "setting_end_hint"
+     },
+     {
+      "key": "upcoming_events_show_map",
+      "label": "setting_map",
+      "hint": "setting_map_hint"
+     }
+    ],
+    "fetch": [
+     {
+      "id": "where",
+      "asked": [
+       "place"
+      ],
+      "url": "https://nominatim.openstreetmap.org/search?q={place}&format=jsonv2&limit=1",
+      "every": "30d",
+      "map": {
+       "fields": {
+        "lat": {
+         "path": "[0].lat",
+         "as": "number"
+        },
+        "lon": {
+         "path": "[0].lon",
+         "as": "number"
+        }
+       }
+      }
+     }
+    ],
+    "popups": [
+     {
+      "id": "details",
+      "pictures": 4
+     }
+    ],
+    "tiles": [
+     {
+      "id": "agenda",
+      "name": "tile_name",
+      "icon": "calendar",
+      "sizes": {
+       "min": "1x1",
+       "max": "9x9",
+       "full": true
+      },
+      "memory": 16384,
+      "example": "tile_example",
+      "options": [
+       {
+        "id": "days",
+        "kind": "number",
+        "label": "setting_days",
+        "hint": "setting_days_hint",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "default": 14
+       },
+       {
+        "id": "weather",
+        "kind": "entity",
+        "domains": [
+         "weather"
+        ],
+        "label": "weather",
+        "hint": "weather_hint"
+       },
+       {
+        "id": "weather_show",
+        "kind": "choice",
+        "label": "weather_show",
+        "default": "events",
+        "choices": [
+         {
+          "value": "events",
+          "label": "weather_events"
+         },
+         {
+          "value": "off",
+          "label": "weather_off"
+         }
+        ]
+       },
+       {
+        "id": "cal_1",
+        "kind": "entity",
+        "domains": [
+         "calendar"
+        ],
+        "group": "slot_1",
+        "label": "calendar",
+        "hint": "calendar_hint"
+       },
+       {
+        "id": "colour_1",
+        "kind": "choice",
+        "group": "slot_1",
+        "label": "colour",
+        "default": "green",
+        "choices": [
+         {
+          "value": "green",
+          "label": "colour_green"
+         },
+         {
+          "value": "blue",
+          "label": "colour_blue"
+         },
+         {
+          "value": "pink",
+          "label": "colour_pink"
+         },
+         {
+          "value": "yellow",
+          "label": "colour_yellow"
+         },
+         {
+          "value": "purple",
+          "label": "colour_purple"
+         },
+         {
+          "value": "magenta",
+          "label": "colour_magenta"
+         },
+         {
+          "value": "orange",
+          "label": "colour_orange"
+         },
+         {
+          "value": "teal",
+          "label": "colour_teal"
+         },
+         {
+          "value": "red",
+          "label": "colour_red"
+         },
+         {
+          "value": "gray",
+          "label": "colour_gray"
+         }
+        ]
+       },
+       {
+        "id": "name_1",
+        "kind": "text",
+        "group": "slot_1",
+        "label": "cal_name",
+        "hint": "cal_name_hint"
+       },
+       {
+        "id": "cal_2",
+        "kind": "entity",
+        "domains": [
+         "calendar"
+        ],
+        "group": "slot_2",
+        "label": "calendar",
+        "hint": "calendar_hint"
+       },
+       {
+        "id": "colour_2",
+        "kind": "choice",
+        "group": "slot_2",
+        "label": "colour",
+        "default": "blue",
+        "choices": [
+         {
+          "value": "green",
+          "label": "colour_green"
+         },
+         {
+          "value": "blue",
+          "label": "colour_blue"
+         },
+         {
+          "value": "pink",
+          "label": "colour_pink"
+         },
+         {
+          "value": "yellow",
+          "label": "colour_yellow"
+         },
+         {
+          "value": "purple",
+          "label": "colour_purple"
+         },
+         {
+          "value": "magenta",
+          "label": "colour_magenta"
+         },
+         {
+          "value": "orange",
+          "label": "colour_orange"
+         },
+         {
+          "value": "teal",
+          "label": "colour_teal"
+         },
+         {
+          "value": "red",
+          "label": "colour_red"
+         },
+         {
+          "value": "gray",
+          "label": "colour_gray"
+         }
+        ]
+       },
+       {
+        "id": "name_2",
+        "kind": "text",
+        "group": "slot_2",
+        "label": "cal_name",
+        "hint": "cal_name_hint"
+       },
+       {
+        "id": "cal_3",
+        "kind": "entity",
+        "domains": [
+         "calendar"
+        ],
+        "group": "slot_3",
+        "label": "calendar",
+        "hint": "calendar_hint"
+       },
+       {
+        "id": "colour_3",
+        "kind": "choice",
+        "group": "slot_3",
+        "label": "colour",
+        "default": "pink",
+        "choices": [
+         {
+          "value": "green",
+          "label": "colour_green"
+         },
+         {
+          "value": "blue",
+          "label": "colour_blue"
+         },
+         {
+          "value": "pink",
+          "label": "colour_pink"
+         },
+         {
+          "value": "yellow",
+          "label": "colour_yellow"
+         },
+         {
+          "value": "purple",
+          "label": "colour_purple"
+         },
+         {
+          "value": "magenta",
+          "label": "colour_magenta"
+         },
+         {
+          "value": "orange",
+          "label": "colour_orange"
+         },
+         {
+          "value": "teal",
+          "label": "colour_teal"
+         },
+         {
+          "value": "red",
+          "label": "colour_red"
+         },
+         {
+          "value": "gray",
+          "label": "colour_gray"
+         }
+        ]
+       },
+       {
+        "id": "name_3",
+        "kind": "text",
+        "group": "slot_3",
+        "label": "cal_name",
+        "hint": "cal_name_hint"
+       },
+       {
+        "id": "cal_4",
+        "kind": "entity",
+        "domains": [
+         "calendar"
+        ],
+        "group": "slot_4",
+        "label": "calendar",
+        "hint": "calendar_hint"
+       },
+       {
+        "id": "colour_4",
+        "kind": "choice",
+        "group": "slot_4",
+        "label": "colour",
+        "default": "yellow",
+        "choices": [
+         {
+          "value": "green",
+          "label": "colour_green"
+         },
+         {
+          "value": "blue",
+          "label": "colour_blue"
+         },
+         {
+          "value": "pink",
+          "label": "colour_pink"
+         },
+         {
+          "value": "yellow",
+          "label": "colour_yellow"
+         },
+         {
+          "value": "purple",
+          "label": "colour_purple"
+         },
+         {
+          "value": "magenta",
+          "label": "colour_magenta"
+         },
+         {
+          "value": "orange",
+          "label": "colour_orange"
+         },
+         {
+          "value": "teal",
+          "label": "colour_teal"
+         },
+         {
+          "value": "red",
+          "label": "colour_red"
+         },
+         {
+          "value": "gray",
+          "label": "colour_gray"
+         }
+        ]
+       },
+       {
+        "id": "name_4",
+        "kind": "text",
+        "group": "slot_4",
+        "label": "cal_name",
+        "hint": "cal_name_hint"
+       },
+       {
+        "id": "cal_5",
+        "kind": "entity",
+        "domains": [
+         "calendar"
+        ],
+        "group": "slot_5",
+        "label": "calendar",
+        "hint": "calendar_hint"
+       },
+       {
+        "id": "colour_5",
+        "kind": "choice",
+        "group": "slot_5",
+        "label": "colour",
+        "default": "purple",
+        "choices": [
+         {
+          "value": "green",
+          "label": "colour_green"
+         },
+         {
+          "value": "blue",
+          "label": "colour_blue"
+         },
+         {
+          "value": "pink",
+          "label": "colour_pink"
+         },
+         {
+          "value": "yellow",
+          "label": "colour_yellow"
+         },
+         {
+          "value": "purple",
+          "label": "colour_purple"
+         },
+         {
+          "value": "magenta",
+          "label": "colour_magenta"
+         },
+         {
+          "value": "orange",
+          "label": "colour_orange"
+         },
+         {
+          "value": "teal",
+          "label": "colour_teal"
+         },
+         {
+          "value": "red",
+          "label": "colour_red"
+         },
+         {
+          "value": "gray",
+          "label": "colour_gray"
+         }
+        ]
+       },
+       {
+        "id": "name_5",
+        "kind": "text",
+        "group": "slot_5",
+        "label": "cal_name",
+        "hint": "cal_name_hint"
+       },
+       {
+        "id": "cal_6",
+        "kind": "entity",
+        "domains": [
+         "calendar"
+        ],
+        "group": "slot_6",
+        "label": "calendar",
+        "hint": "calendar_hint"
+       },
+       {
+        "id": "colour_6",
+        "kind": "choice",
+        "group": "slot_6",
+        "label": "colour",
+        "default": "magenta",
+        "choices": [
+         {
+          "value": "green",
+          "label": "colour_green"
+         },
+         {
+          "value": "blue",
+          "label": "colour_blue"
+         },
+         {
+          "value": "pink",
+          "label": "colour_pink"
+         },
+         {
+          "value": "yellow",
+          "label": "colour_yellow"
+         },
+         {
+          "value": "purple",
+          "label": "colour_purple"
+         },
+         {
+          "value": "magenta",
+          "label": "colour_magenta"
+         },
+         {
+          "value": "orange",
+          "label": "colour_orange"
+         },
+         {
+          "value": "teal",
+          "label": "colour_teal"
+         },
+         {
+          "value": "red",
+          "label": "colour_red"
+         },
+         {
+          "value": "gray",
+          "label": "colour_gray"
+         }
+        ]
+       },
+       {
+        "id": "name_6",
+        "kind": "text",
+        "group": "slot_6",
+        "label": "cal_name",
+        "hint": "cal_name_hint"
+       },
+       {
+        "id": "cal_7",
+        "kind": "entity",
+        "domains": [
+         "calendar"
+        ],
+        "group": "slot_7",
+        "label": "calendar",
+        "hint": "calendar_hint"
+       },
+       {
+        "id": "colour_7",
+        "kind": "choice",
+        "group": "slot_7",
+        "label": "colour",
+        "default": "orange",
+        "choices": [
+         {
+          "value": "green",
+          "label": "colour_green"
+         },
+         {
+          "value": "blue",
+          "label": "colour_blue"
+         },
+         {
+          "value": "pink",
+          "label": "colour_pink"
+         },
+         {
+          "value": "yellow",
+          "label": "colour_yellow"
+         },
+         {
+          "value": "purple",
+          "label": "colour_purple"
+         },
+         {
+          "value": "magenta",
+          "label": "colour_magenta"
+         },
+         {
+          "value": "orange",
+          "label": "colour_orange"
+         },
+         {
+          "value": "teal",
+          "label": "colour_teal"
+         },
+         {
+          "value": "red",
+          "label": "colour_red"
+         },
+         {
+          "value": "gray",
+          "label": "colour_gray"
+         }
+        ]
+       },
+       {
+        "id": "name_7",
+        "kind": "text",
+        "group": "slot_7",
+        "label": "cal_name",
+        "hint": "cal_name_hint"
+       }
+      ]
+     }
+    ]
+   },
+   "translations": {
+    "de": {
+     "_meta": {
+      "name": "Deutsch"
+     },
+     "screen": {
+      "today": "Heute",
+      "tomorrow": "Morgen",
+      "all_day": "ganztägig",
+      "now": "jetzt",
+      "until": "bis {date}",
+      "none": "Keine Termine",
+      "choose": "Kalender wählen",
+      "loading": "Termine laden",
+      "failed": "Keine Verbindung",
+      "stale": "nicht aktuell",
+      "day_format": "{wd}, {dd}.{mm}.",
+      "wd_1": "So",
+      "wd_2": "Mo",
+      "wd_3": "Di",
+      "wd_4": "Mi",
+      "wd_5": "Do",
+      "wd_6": "Fr",
+      "wd_7": "Sa",
+      "mon_1": "Jan",
+      "mon_2": "Feb",
+      "mon_3": "Mär",
+      "mon_4": "Apr",
+      "mon_5": "Mai",
+      "mon_6": "Jun",
+      "mon_7": "Jul",
+      "mon_8": "Aug",
+      "mon_9": "Sep",
+      "mon_10": "Okt",
+      "mon_11": "Nov",
+      "mon_12": "Dez",
+      "setting_location": "Ort anzeigen",
+      "setting_end": "Endzeit anzeigen",
+      "setting_map": "Karte anzeigen"
+     },
+     "app": {
+      "name": "Upcoming Events",
+      "summary": "Die nächsten Termine deiner Home-Assistant-Kalender als Liste, nach Tagen, jeder Kalender in seiner Farbe.",
+      "tile_name": "Upcoming Events",
+      "tile_example": "Heute 14:00 Zahnarzt",
+      "slot_1": "Kalender 1",
+      "slot_2": "Kalender 2",
+      "slot_3": "Kalender 3",
+      "slot_4": "Kalender 4",
+      "slot_5": "Kalender 5",
+      "slot_6": "Kalender 6",
+      "slot_7": "Kalender 7",
+      "calendar": "Kalender",
+      "calendar_hint": "Leer lassen, wenn dieser Platz nicht gebraucht wird.",
+      "colour": "Farbe",
+      "cal_name": "Name",
+      "cal_name_hint": "Optional, steht farbig neben jedem Termin. Leer: der Name des Kalenders.",
+      "colour_green": "Grün",
+      "colour_blue": "Blau",
+      "colour_pink": "Pink",
+      "colour_yellow": "Gelb",
+      "colour_purple": "Lila",
+      "colour_magenta": "Magenta",
+      "colour_orange": "Orange",
+      "colour_teal": "Türkis",
+      "colour_red": "Rot",
+      "colour_gray": "Grau",
+      "setting_days": "Tage voraus",
+      "setting_days_hint": "Wie weit diese Kachel vorausschaut, 1 bis 60 Tage.",
+      "weather": "Wetter",
+      "weather_hint": "Leer lassen, um das Wetter auszublenden.",
+      "weather_show": "Wetter zeigen",
+      "weather_events": "Bei den Terminen",
+      "weather_off": "Aus",
+      "setting_location": "Ort anzeigen",
+      "setting_location_hint": "Eine zweite, kleinere Zeile mit dem Ort des Termins, auf jeder Kachel dieses Displays.",
+      "setting_end": "Endzeit anzeigen",
+      "setting_end_hint": "14:00-15:30 statt 14:00, auf jeder Kachel dieses Displays.",
+      "setting_map": "Karte anzeigen",
+      "setting_map_hint": "Eine kleine Karte in den Details eines angetippten Termins. Der Ort geht dafür an OpenStreetMap."
+     }
+    },
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "all_day": "all day",
+      "now": "now",
+      "until": "until {date}",
+      "none": "No events",
+      "choose": "Choose a calendar",
+      "loading": "Loading events",
+      "failed": "No connection",
+      "stale": "not up to date",
+      "day_format": "{wd} {d} {mon}",
+      "wd_1": "Sun",
+      "wd_2": "Mon",
+      "wd_3": "Tue",
+      "wd_4": "Wed",
+      "wd_5": "Thu",
+      "wd_6": "Fri",
+      "wd_7": "Sat",
+      "mon_1": "Jan",
+      "mon_2": "Feb",
+      "mon_3": "Mar",
+      "mon_4": "Apr",
+      "mon_5": "May",
+      "mon_6": "Jun",
+      "mon_7": "Jul",
+      "mon_8": "Aug",
+      "mon_9": "Sep",
+      "mon_10": "Oct",
+      "mon_11": "Nov",
+      "mon_12": "Dec",
+      "setting_location": "Show location",
+      "setting_end": "Show end time",
+      "setting_map": "Show map"
+     },
+     "app": {
+      "name": "Upcoming Events",
+      "summary": "The coming events of your Home Assistant calendars as one list, by day, each calendar in its colour.",
+      "tile_name": "Upcoming Events",
+      "tile_example": "Today 14:00 Dentist",
+      "slot_1": "Calendar 1",
+      "slot_2": "Calendar 2",
+      "slot_3": "Calendar 3",
+      "slot_4": "Calendar 4",
+      "slot_5": "Calendar 5",
+      "slot_6": "Calendar 6",
+      "slot_7": "Calendar 7",
+      "calendar": "Calendar",
+      "calendar_hint": "Leave it empty to use this place for nothing.",
+      "colour": "Colour",
+      "cal_name": "Name",
+      "cal_name_hint": "Optional: shown in colour beside each event. Empty takes the calendar's own name.",
+      "colour_green": "Green",
+      "colour_blue": "Blue",
+      "colour_pink": "Pink",
+      "colour_yellow": "Yellow",
+      "colour_purple": "Purple",
+      "colour_magenta": "Magenta",
+      "colour_orange": "Orange",
+      "colour_teal": "Turquoise",
+      "colour_red": "Red",
+      "colour_gray": "Grey",
+      "setting_days": "Days ahead",
+      "setting_days_hint": "How far ahead this tile looks, 1 to 60 days.",
+      "weather": "Weather",
+      "weather_hint": "Leave it empty to hide the weather.",
+      "weather_show": "Show the weather",
+      "weather_events": "Beside the events",
+      "weather_off": "Off",
+      "setting_location": "Show location",
+      "setting_location_hint": "A second, smaller line with where an event is, on every tile of this screen.",
+      "setting_end": "Show end time",
+      "setting_end_hint": "14:00-15:30 instead of 14:00, on every tile of this screen.",
+      "setting_map": "Show map",
+      "setting_map_hint": "A small map in the details of a tapped event. For it, the place goes to OpenStreetMap."
+     }
+    }
+   },
+   "readme": {
+    "en": "# Upcoming Events\n\nThe coming events of up to seven Home Assistant calendars as one list on a tile, grouped by day (\"Today\",\n\"Tomorrow\", \"Tue 22 Dec\"), each with its time, title and place (after a pin), and a stripe in the colour of its calendar.\n\n- A single cell shows the next event; 2x1 two or three, 2x2 five to seven, a tall tile a long list. A wide tile (four\n  cells across on a 10-inch screen, or the whole page) puts the list in columns, read from left to right: up to twenty\n  events.\n- An event that runs now says \"now\" on a soft ground; a whole-day event says \"all day\"; an event of several days says\n  \"until Wed 23 Dec\", and stands under Today while it runs.\n- What does not fit is left out; there is no scrolling.\n- When Home Assistant cannot be asked, the tile keeps its last list and says \"not up to date\" in its top corner.\n\n![From the next event on a single cell to a long list on a whole page](images/every-size.png)\n\n![The list follows the look of your screen, light or dark](images/light-and-dark.png)\n\n![Tap an event for its time, its whole place, its description and a small map of the streets around it](images/tap-for-details.png)\n\n## Set up\n\n1. Add the plugin to a screen in Tessera. The screen builds once.\n2. In Layout, place the **Upcoming Events** tile from the library's Plugins group, at any size from a single cell to\n   the whole page.\n3. In the inspector, open **Calendar 1** and choose a calendar. Give it a colour, and a name if the calendar's own is\n   long (with two calendars or more, the name stands in its colour beside each event). Do the same for up to six\n   more calendars.\n4. Optional: at the top of the inspector, set **Days ahead** (1 to 60, default 14) and choose a **Weather** entity.\n   The tile then shows beside each event the weather of its day (its sign and highest temperature) from the entity's\n   daily forecast. Each tile has its own, and a change needs no build. Set **Show the weather** to **Off**, or leave\n   **Weather** empty, to hide it: the tile then shows no weather, asks for none and keeps no room for it.\n5. Optional: **Show location**, **Show end time** and **Show map** (all on by default) are settings of the screen, for all its\n   tiles of Upcoming Events: in the plugin's details on the screen's Plugins tab in Tessera, in Home Assistant, or on\n   the screen's own settings page (hold the top bar, Settings, Plugins). A change needs no build.\n\n## Good to know\n\n- The tile asks Home Assistant for the events (`calendar.get_events`, one call for all of its calendars) when it\n  appears, every 15 minutes, just after midnight, and when you tap beside the events. Failed asks are tried again after\n  1, 2 and then every 5 minutes.\n- Tap an event for its details: a popup with its calendar, its whole title, when it is, its place and its description.\n  The description is asked for at that moment, for that event alone, and shows a moment later (its first 48 bytes, as\n  Home Assistant's answers reach the screen).\n- With **Show map** on, the details of an event with a place also show a small map of the streets around it, with a\n  pin on the place: OpenStreetMap's search finds the place, and its map tiles draw it. A place it does not know (a\n  name rather than an address) shows no map, and a screen without room or memory for pictures (the CYD) shows none.\n- The weather beside an event comes from the weather entity's daily forecast (`weather.get_forecasts`), asked with the\n  events: as many days ahead as the weather service gives (often 5 to 10), the first 16 events of a tile. A weather\n  entity without a daily forecast shows none. The weather now is not shown: for that, use a weather tile of its own.\n- A place written on several lines (as a phone's calendar writes an address) is shown on one, its lines joined with\n  commas.\n- Times are shown in the screen's time zone and in its clock format (24 hours or AM/PM, as the screen is set).\n- Home Assistant's answer reaches the screen bounded to about 3 KB: titles and places are cut at 48 bytes, and with many\n  events the latest ones of each calendar are dropped. The tile then shows nothing after the last event it is sure of,\n  so no event is missing in between. Lower **Days ahead** if a busy calendar crowds out the others.\n- The colours are the screen's own theme colours nearest to each name, a little darker on the light look.\n- Apart from the map, nothing leaves your home: the plugin talks to Home Assistant only, through the Tessera app.\n\n## Privacy\n\nThe label Cloud in the Tessera app comes from the map alone: the plugin works fully without it, and with **Show map**\noff nothing leaves your home.\n\nThe events, the calendars, the weather and its forecast stay in your home: the plugin asks Home Assistant for them through the\nTessera app.\n\nOnly the map asks a service outside: when you tap an event that has a place, and **Show map** is on, the Tessera app\nsends that place (its text, without the event's title, time or calendar) to OpenStreetMap's search\n(`nominatim.openstreetmap.org`), and loads the map tiles around the place it found (`tile.openstreetmap.org`). The app\nkeeps the answer for a month, so a place is asked about once. OpenStreetMap sees your home's internet address, as any\nwebsite you open does: see the [OpenStreetMap Foundation's privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).\nTurn **Show map** off, and nothing is sent.\n\n## Tested on\n\n- Guition JC8012P4A1C, 10.1 inches (1280 x 800)\n- Guition ESP32-S3-4848S040, 4 inches (480 x 480)\n\nTried it on another screen? Tell me in an issue how it went.\n\n## Made with AI\n\nThis plugin was written with an AI assistant (Claude) and tested on the screens above.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 1.2.0 - 2026-12-29\n- The weather is the forecast beside each event alone: the weather now in the tile's top right corner is gone, as a\n  weather tile of its own shows it better. **Show the weather** is **Beside the events** (the default) or **Off**; a\n  tile set to one of the choices of 1.1.0 shows the weather beside its events.\n- **Off** shows no weather, asks for none and keeps no room for it, with the weather entity still chosen.\n- The map in an event's details can be read: two tiles side by side across the details, about as large as\n  OpenStreetMap draws them (two rows where there is the height), with the place between a quarter and three quarters\n  of the width, and no rounded corners between them.\n- The picture on the Plugins page is made by Tessera's own tool, with the real firmware, from English examples with the\n  weather in `preview.yaml`.\n\n## 1.1.0 - 2026-12-29\n- The weather beside each event: its day's sign and highest temperature, from the weather entity's daily forecast,\n  as far ahead as the forecast goes. **Show the weather** in a tile's options keeps it beside the events, in the top\n  right corner, or both (the default). The app asks once before the update, as the plugin now asks Home Assistant for\n  the forecast.\n- The picture on the Plugins page shows the weather, and a new one in the README a tapped event with its map. The\n  README says that the label Cloud comes from the map alone.\n\n## 1.0.0 - 2026-12-29\n- Weather: choose a weather entity in a tile's options, and the tile shows the weather now (its sign and temperature)\n  in its top right corner. Leave it empty to hide it; empty is the default, and the tile then looks as before.\n- **Show location** and **Show end time** are settings of the screen again, for all its tiles, so the weather has a\n  place among a tile's options; **Show map** joins them. All three start on: if you had turned one of the first two\n  off on a tile, turn it off once more in the plugin's details on the screen's Plugins tab. The update builds the\n  screen once, for the three settings.\n- A map in an event's details: the streets around its place, with a pin on it, from OpenStreetMap. For it, the place\n  of a tapped event goes to OpenStreetMap (README, \"Privacy\"); the setting **Show map** turns it off. The app asks once\n  before the update, as the plugin now uses a service outside your home.\n- A place written on several lines shows whole in an event's details, its lines joined with commas, instead of ending\n  after its first line.\n\n## 0.3.2 - 2026-12-29\n- The plugin says it was made with AI: the Plugins page shows it, and the update asks once before it is built.\n\n## 0.3.1 - 2026-12-24\n- The README says which screens the plugin was tested on.\n\n## 0.3.0 - 2026-12-23\n- Tap an event for its details: a popup with its calendar, its whole title, when it is, its place and its\n  description. A tap beside the events asks for the list again, as a tap anywhere did before.\n- A picture on the Plugins page (`store.png`), and two more in the README.\n\n## 0.2.3 - 2026-12-23\n- A pin stands before an event's place, and the place comes first on its line (before \"until ...\").\n\n## 0.2.2 - 2026-12-22\n- A wide tile uses columns only when the events do not fit in one: a short list takes the whole width, so titles\n  and places are no longer cut with room to spare.\n\n## 0.2.1 - 2026-12-20\n- The plugin and its tile are called **Upcoming Events** in every language, and its id is `upcoming_events` (was\n  `termine`). Tessera takes it as another plugin: remove the old one from the screen, add this one and set its tile up\n  again.\n\n## 0.2.0 - 2026-12-20\n- The tile takes any size the screen's grid offers, not only up to 2x4. A wide tile puts the list in up to three\n  columns and shows up to twenty events.\n- Each event says whose it is: the calendar's name in its colour at the right of the line, in place of the legend at\n  the foot.\n- An event's title is larger and bold; its place stays on the line under it.\n- **Days ahead**, **Show location** and **Show end time** are options of each tile now, in the inspector beside the\n  calendars, in place of settings for the whole screen. A tile has room for seven calendars (was eight). A tile set up\n  before starts with 14 days and both shown.\n\n## 0.1.0 - 2026-12-20\n- First version: the coming events of up to eight calendars as one list by day, each calendar in a colour you choose.\n- Settings for the screen: **Days ahead**, **Show location** and **Show end time**.\n"
    },
    "image": "store.png"
   },
