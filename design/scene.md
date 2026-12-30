@@ -97,6 +97,11 @@ which counts what LVGL's objects cost. Look at the CYD's pictures for a part tha
 `rotation`): one of this kind comes out as noise. A soft glow round a disc is a few rings of `Pen`'s arcs, each a little fainter. Never keep or make a buffer of your own there without a check for `nullptr`: a
 `tessera::List` that finds no memory restarts the screen.
 
+What a drawing costs is its pixels times the sums for each: a thing of 600 by 600 pixels with sines and roots takes about half a second on the
+chip, and nothing else is drawn meanwhile. Work the expensive part (a shape's distance, its light) out for every fourth pixel in both
+directions and take the values between them from their neighbours; nobody sees it, and it is four times as fast. Share one mask between things
+of the same size. A tile, its window and its popup share the CYD's 16 KB: the window draws the plain form there.
+
 A word or a shape in the hue of its own soft card (blue on `CardColor` blue) is weak. Mix a quarter of ink in it, which reads in both looks:
 `lv_color_mix(ui::color(theme::INK), ui::hue(hue), 56)`.
 

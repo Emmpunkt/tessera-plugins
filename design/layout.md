@@ -83,6 +83,9 @@ A tile that works something (a desk, a timer, a thermostat) is still about its v
 
 - The value keeps the hero's place and size. Its keys take at most a third of the tile, in one row at the foot or one column at
   the right, each at least `ui::mm(9)` high.
+- The tap on the tile itself is the one thing somebody does with it. For what is read that is the window; for a timer, a counter or a
+  switch it is start, one more, on. Then keep what breaks something off (stop, back to zero) in the window, never behind a second tap.
+- A key in a hue has `ui::pigment(hue)` as its ground and `theme::ON_ACCENT` on it: `ui::hue` is lifted on the dark look, and white is weak on it.
 - As few as that size can carry: none on a cell (a tap opens the window), one or two on a tall tile, three or four on a page.
   All the others live in the window.
 - One is the main one (`windows.md`, "Keys"). A grid of equal keys is a remote control: nobody sees what it is set to.
