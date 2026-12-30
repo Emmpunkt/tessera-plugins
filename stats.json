@@ -266,9 +266,9 @@
    "homes": 40
   },
   "status_tile": {
-   "likes": 19,
+   "likes": 20,
    "rating": 4.7,
-   "ratings": 99,
+   "ratings": 100,
    "homes": 88
   },
   "str_presets": {
@@ -317,7 +317,7 @@
    "likes": 19,
    "rating": 4.6,
    "ratings": 72,
-   "homes": 70
+   "homes": 71
   },
   "toothbrush": {
    "likes": 6,
@@ -359,7 +359,7 @@
    "likes": 15,
    "rating": 4.7,
    "ratings": 77,
-   "homes": 45
+   "homes": 44
   },
   "waze_traveltime": {
    "likes": 8,
