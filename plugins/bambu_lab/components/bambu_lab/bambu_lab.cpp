@@ -4,7 +4,6 @@
 //
 // Its keys work the printer where Home Assistant may: pause and go on, speed, light, and stop, which asks a second time. On a cell a
 // tap opens the window, which is the same panel with everything in it.
-#include <ctime>
 #include "panel.h"
 
 namespace esphome::bambu_lab {
@@ -173,11 +172,10 @@ void BambuLab::ask_course(Printer *printer) {
   const uint32_t now = tessera::epoch();
   for (Heat *heat : {&printer->nozzle, &printer->bed}) {
     if (!now || heat->entity.empty() || (heat->asked_at && now < heat->asked_at + 300)) continue;
-    const time_t from = time_t(now) - 3600;
-    struct tm utc;
-    gmtime_r(&from, &utc);
-    char start[24];
-    strftime(start, sizeof start, "%Y-%m-%dT%H:%M:00Z", &utc);
+    const int64_t from = int64_t(now) - 3600;
+    const tessera::LocalTime utc = tessera::local_time(uint32_t(from - zone(from)));
+    char start[32];
+    snprintf(start, sizeof start, "%04d-%02d-%02dT%02d:%02d:00Z", int(utc.year), int(utc.month), int(utc.day), int(utc.hour), int(utc.minute));
     JsonDocument request;
     request["ask"] = "recorder/statistics_during_period";
     JsonObject data = request["data"].to<JsonObject>();

@@ -13,6 +13,14 @@ glows, and what is still to come is glass.
 
 A tap on a small tile opens the window with everything in it. The light, the camera and what is wrong have a key in the bar at its top.
 
+## Which screens
+
+Every Tessera screen with PSRAM, the extra memory a picture needs. The 4 MB boards have none and no room for the plugin: the CYD, the CYD with an
+ILI9342 and the Hosyond 4.0. The Tessera app does not offer it for those.
+
+The Waveshare 3.5 and the Freenove 4.0 do take it, but Tessera shows no pictures on them yet: there a line fills instead of the model, and the
+key for the camera stays away.
+
 ## Set up
 
 1. Install the [Bambu Lab integration](https://github.com/greghesp/ha-bambulab) in Home Assistant (through HACS) and add your printer.
@@ -28,7 +36,7 @@ those two Tessera works out how high every part stands. It needs no camera and n
 - Bambu Studio and OrcaSlicer both make these pictures. A print without the picture from above is filled from the foot up along a level line.
 - It is a drawing from two pictures, not the file itself: a hollow part can look filled at the layer it is at.
 - The model follows the layer and not the percentage, because the printer counts warming up in its percentage too: that can say 25 % while nothing lies on the plate yet.
-- The CYD and other screens that show no pictures have a line that fills instead.
+- A print without these pictures has a line that fills instead.
 
 ## When something is wrong
 
@@ -44,7 +52,7 @@ The explanation comes from the integration, in the language of Home Assistant. F
 ## The camera
 
 The camera key shows on screens that can show cameras, when your printer's camera is on in Home Assistant. Choose it in the tile's settings if
-**Fill from a device** left it empty. The CYD shows no camera.
+**Fill from a device** left it empty.
 
 ## The keys are missing
 

@@ -13,9 +13,11 @@ float number_of(JsonObjectConst data, const char *option) { return std::strtof(s
 float known(JsonObjectConst data, const char *option) { return *state_of(data, option) ? number_of(data, option) : NAN; }
 // The filament's own colour as the integration says it, "#C12E1FFF" or "C12E1F": the one colour on the glass that is no choice of ours.
 lv_color_t colour_of(const char *said) {
-  unsigned r = 0, g = 0, b = 0;
-  std::sscanf(said + (*said == '#'), "%2x%2x%2x", &r, &g, &b);
-  return lv_color_make(r, g, b);
+  said += *said == '#';
+  char *end = nullptr;
+  unsigned long value = std::strtoul(said, &end, 16);
+  if (end - said > 6) value >>= 8;  // the last two say how clear it is
+  return lv_color_make(value >> 16, value >> 8, value);
 }
 // "models/small_boat_0.2mm_PLA.gcode" is "small boat": without its folder, its ending and the settings behind it.
 std::string plain_name(std::string s) {
@@ -188,7 +190,7 @@ void Printer::read_spools(JsonObjectConst data) {
     snprintf(s.kind, sizeof s.kind, "%s", kind);
     const float percent = a["remain"] | -1.0f;
     s.left[0] = 0;
-    if (percent >= 0) snprintf(s.left, sizeof s.left, "%.0f %%", percent);
+    if (percent >= 0) snprintf(s.left, sizeof s.left, "%d %%", int(percent + .5f));
     s.colour = colour_of(colour);
     s.active = a["active"] | false;
   }

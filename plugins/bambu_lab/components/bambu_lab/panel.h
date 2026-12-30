@@ -7,7 +7,7 @@
 //   TALL   2x2, a tile or a page that stands: the model beside the words or over them, the figures, the spools, the keys on the foot
 //   LARGE  the page of a large glass: the model from top to foot at the left, everything else at the right
 //
-// A board without the memory for pictures has a line that fills instead of the model.
+// A board that shows no pictures, and a print that has none, get a line that fills instead of the model.
 #include "key.h"
 #include "pen.h"
 #include "bambu_lab.h"

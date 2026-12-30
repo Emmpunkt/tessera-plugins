@@ -6,8 +6,8 @@
 
 namespace esphome::bambu_lab {
 
-// The plugin: an ESPHome component and a tessera::Plugin. It registers its tile and its card, and keeps the printers: a board
-// without PSRAM makes a tile anew when its page comes back, and a pause may be on its way then.
+// The plugin: an ESPHome component and a tessera::Plugin. It registers its tile and its card, and keeps the printers: a tile
+// is made anew when its page comes back, and a pause may be on its way then.
 class BambuLab : public Component, public tessera::Plugin {
  public:
   void setup() override;

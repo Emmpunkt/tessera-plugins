@@ -20,16 +20,26 @@ inline int64_t zone(int64_t epoch) {
   const tessera::LocalTime t = tessera::local_time(uint32_t(epoch));
   return plain_seconds(t.year, t.month, t.day, t.hour, t.minute, t.second) - epoch;
 }
+// The digits here, at most this many, and on to what follows them. By hand: a firmware has sscanf for nothing else, and it is 25 KB.
+inline bool digits(const char *&at, int most, int &out) {
+  const char *from = at;
+  for (out = 0; at - from < most && *at >= '0' && *at <= '9'; ++at) out = out * 10 + *at - '0';
+  return at != from;
+}
 inline uint32_t moment(const char *said) {
   int y, mo, d, h, mi, s = 0;
-  if (!said || std::sscanf(said, "%4d-%2d-%2d%*1[T ]%2d:%2d:%2d", &y, &mo, &d, &h, &mi, &s) < 5) return 0;
+  const char *p = said;
+  if (!p || !digits(p, 4, y) || *p++ != '-' || !digits(p, 2, mo) || *p++ != '-' || !digits(p, 2, d)) return 0;
+  if ((*p != 'T' && *p != ' ') || !digits(++p, 2, h) || *p++ != ':' || !digits(p, 2, mi)) return 0;
+  if (*p == ':') digits(++p, 2, s);
   const int64_t at = plain_seconds(y, mo, d, h, mi, s);
-  const char *rest = std::strpbrk(said + 11, "+-Z");  // the zone stands behind the time
+  const char *rest = std::strpbrk(p, "+-Z");  // the zone stands behind the time
   if (!rest) return uint32_t(at - zone(at - zone(at)));
   int hours = 0, minutes = 0;
-  if (*rest != 'Z') std::sscanf(rest + 1, "%2d:%2d", &hours, &minutes);
+  const bool behind = *rest == '-';
+  if (*rest != 'Z' && digits(++rest, 2, hours) && *rest == ':') digits(++rest, 2, minutes);
   const int ahead = hours * 3600 + minutes * 60;
-  return uint32_t(*rest == '-' ? at + ahead : at - ahead);
+  return uint32_t(behind ? at + ahead : at - ahead);
 }
 // Today at this time of the clock.
 inline uint32_t today_at(uint32_t now, int hour, int minute) {
