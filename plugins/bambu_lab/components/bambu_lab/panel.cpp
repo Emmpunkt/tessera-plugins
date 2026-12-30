@@ -47,7 +47,7 @@ void Panel::make(BambuLab *plugin, lv_obj_t *in, Printer *printer, const std::st
 void Panel::paint() {
   said_ = said(plugin_, *printer_);
   hue_ = hue_of(*printer_);
-  layer_shown_ = false, noted_ = false, corner_ = 0;
+  layer_shown_ = false, noted_ = signed_ = false, corner_ = 0;
   if (made_ != printer_->made) failed_ = false;  // another print: its picture may well come
   no_picture_ = !place_ || failed_ || printer_->made.empty();
   // Everything is away until the room asks for it.
@@ -142,7 +142,7 @@ void Panel::tall() {
   // What the words need at least, and the model over them where the room stands.
   const int least = narrow ? ui::mm(16) : ui::mm(low ? 9 : 19), over = !no_picture_ && stands ? std::min(w, foot * 42 / 100) : 0;
   // What went wrong goes before every figure.
-  if (const int used = note(0, foot, w, foot - least - over - gap, true)) foot -= used + gap;
+  if (const int used = note(0, foot, w, foot - std::min(least, int(ui::mm(16))) - over - gap, true)) foot -= used + gap;
   if (room_.all && printer_->spools_n && foot >= least + over + ui::mm(28)) {
     reels(0, foot - ui::mm(7), w, ui::mm(7));
     foot -= ui::mm(7) + gap;
@@ -167,6 +167,8 @@ void Panel::tall() {
     const int own = no_picture_ ? foot : narrow ? std::min(foot * 33 / 100, int(ui::mm(14))) : std::min(foot * 45 / 100, int(ui::mm(26)));
     const int side = std::min(w, foot - own - ui::mm(2));
     if (!no_picture_) model((w - side) / 2, 0, side);
+    // A narrow tile has no line for the sign; beside the model is room for it.
+    if (narrow && !no_picture_ && alarm() && (w - side) / 2 >= ui::text_width(ui::icon(ICON_TROUBLE), Font::ICON_SMALL)) sign(0, ui::cap_height(Font::BODY) / 2), signed_ = true;
     const Font quiet = w >= ui::mm(44) ? Font::BODY_LARGE : Font::BODY;
     return words(0, foot - own, w, own, quiet, narrow ? Font::BODY : Font::TITLE);
   }
@@ -258,8 +260,8 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   const int right = keyed ? w - side - ui::mm(2) : corner_ ? w - corner_ - ui::mm(2) : w;
   int top = y, bottom = y + h;
   // The sign stands before the name, or where it would stand; a narrow tile has no line for it, and says what helps in its colour.
-  const bool tinted = alarm() && h < tight + small + air + ui::mm(6);
-  const int mark = alarm() && !tinted ? sign(x, y + small / 2) : 0;
+  const bool low = h < tight + small + air + ui::mm(6), tinted = alarm() && !signed_ && low && printer_->state() != Printer::PRINTING;
+  const int mark = alarm() && !signed_ && !low ? sign(x, y + small / 2) : 0;
   if (mark) top = y + small + air;
   // The name goes first when the answer would get small, or when the key leaves it no room.
   if (h >= tight + small + air + ui::mm(9) && !said_.name.empty() && (ui::text_width(said_.name, quiet) <= right - mark || right - mark >= ui::mm(18))) {
@@ -280,12 +282,12 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   if (!layer.empty() && ui::text_width(layer, quiet) <= w && h >= tight + 2 * (small + air) + ui::mm(5)) stand(fact_[0].name, quiet, layer, theme::MUTED);
   if (!left.empty() && h >= tight + ui::mm(9)) {
     stand(left_, quiet, left, theme::MUTED);
-    if (more) ui::set_tone(left_, alarm_tone(), theme::INK);
+    if (more) ui::set_color(left_, alarm_hue());
   }
   if (!said_.when.empty()) {
     const Font f = ui::text_width(said_.when, under) <= w ? under : ui::text_width(said_.when, Font::BODY_LARGE) <= w ? Font::BODY_LARGE : Font::BODY;
     stand(when_, f, said_.when, theme::INK);
-    if (tinted) ui::set_tone(when_, alarm_tone(), theme::INK);
+    if (tinted) ui::set_color(when_, alarm_hue());
   }
   // Beside the key it may be as high as the room; under it as wide. The larger of the two.
   const int foot = bottom - ui::px(3), below = y + side + air;
@@ -300,8 +302,8 @@ void Panel::corner_key(int x, int y, int side) {
   key(CAMERA, x, y, side, side, "", ICON_CAMERA, ui::color(raised()));
 }
 
-// What is wrong, in Bambu Lab's own words, with the code to look it up by. Returns how high it is; 0 when it does not fit in `room`, and
-// then a tap brings it.
+// What is wrong, in Bambu Lab's own words, with the code to look it up by. Whole or not at all: half an explanation helps nobody, and a tap
+// brings it. Returns how high it is, 0 when it does not fit in `room`.
 int Panel::note(int x, int y, int w, int room, bool from_foot) {
   const Trouble &trouble = printer_->fault ? printer_->fault : printer_->notice;
   if (!note_ || !trouble || !(printer_->fault || printer_->pressing)) return 0;
@@ -310,27 +312,25 @@ int Panel::note(int x, int y, int w, int room, bool from_foot) {
   const int below = *trouble.code ? air + small : 0;
   for (const Font f : {large_ ? Font::HEADLINE : Font::BODY_LARGE, Font::BODY}) {
     const int line = ui::line_height(f), high = wrapped_height(words, f, w - in);
-    // The last one is cut when it must, but two lines of it are worth more than none.
-    const int own = high + below <= room ? high : f == Font::BODY ? (room - below) / line * line : 0;
-    if (own < std::min(high, 2 * line)) continue;
-    const int top = from_foot ? y - own - below : y;
+    if (high + below > room) continue;
+    const int top = from_foot ? y - high - below : y;
     ui::set_font(note_, f);
     ui::set_text(note_, words);
     lv_obj_set_pos(note_, x + in, top);
-    lv_obj_set_size(note_, w - in, own);
+    lv_obj_set_size(note_, w - in, high);
     sign(x, top + line / 2);
     ui::show(note_, true);
     text(code_, Font::BODY, trouble.code);
-    if (below) ui::put(code_, x + in, top + own + air, w - in);
+    if (below) ui::put(code_, x + in, top + high + air, w - in);
     noted_ = true;
-    return own + below;
+    return high + below;
   }
   return 0;
 }
 
 int Panel::sign(int x, int middle) {
   ui::set_text(sign_, ui::icon(ICON_TROUBLE));
-  ui::set_tone(sign_, alarm_tone(), theme::INK);
+  ui::set_color(sign_, alarm_hue());
   lv_obj_set_pos(sign_, x, middle - ui::line_height(Font::ICON_SMALL) / 2);
   ui::show(sign_, true);
   return ui::text_width(ui::icon(ICON_TROUBLE), Font::ICON_SMALL) + ui::mm(2);

@@ -31,6 +31,7 @@ class Panel {
   struct Fact { lv_obj_t *name = nullptr, *now = nullptr, *rest = nullptr; };
   struct Reel { lv_obj_t *colour = nullptr, *kind = nullptr, *left = nullptr; };
   static constexpr int CHOICES = 4;
+  bool signed_ = false;  // the sign stands over the model
 
   void flat();
   void tall();
@@ -51,7 +52,7 @@ class Panel {
   void corner_key(int x, int y, int side);
   // Something is wrong, or wants a look, and its words do not stand there: a sign in the colour of it. Returns what it takes of the line.
   bool alarm() const { return !noted_ && (printer_->state() == Printer::FAILED || printer_->state() == Printer::NEEDS_YOU || (work() && printer_->pressing)); }
-  tessera::Tone alarm_tone() const { return printer_->state() == Printer::FAILED ? tessera::Tone::ALERT : tessera::Tone::BUSY; }
+  Hue alarm_hue() const { return printer_->state() == Printer::FAILED ? Hue::RED : Hue::ORANGE; }
   int sign(int x, int middle);
   void keys(int y, int h, bool wide, int x = 0);
   void key(KeyId id, int x, int y, int w, int h, const std::string &word, uint32_t icon, lv_color_t ground);

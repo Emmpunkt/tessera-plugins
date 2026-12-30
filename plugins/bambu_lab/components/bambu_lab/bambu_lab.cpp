@@ -68,7 +68,9 @@ class Window : public tessera::Card {
   }
   void on_theme() override { panel_.paint(); }
   void on_picture(lv_obj_t *, tessera::PictureState state) override { panel_.pictured(state); }
-  void on_tap() override { panel_.tap(tessera::tap_point()); }
+  void on_tap() override {
+    if (!panel_.tap(tessera::tap_point()) && (printer_->fault || printer_->notice)) show_trouble(plugin_, printer_);
+  }
   void on_bar_key(int place) override {
     if (keys_[place] == LIGHT) printer_->switch_light();
     if (keys_[place] == CAMERA) look_inside(*printer_);
@@ -142,8 +144,9 @@ Said said(const BambuLab *plugin, const Printer &p) {
           return tessera::fill(tessera::fill(plugin->text(key), "h", std::to_string(minutes / 60)).c_str(), "m", std::to_string(minutes % 60));
         };
         if (minutes) {
-          s.left = minutes < 60 ? tessera::format(plugin->text("minutes"), minutes) : long_still("hours");
-          s.brief = long_still(minutes < 60 ? "brief_minutes" : minutes < 600 ? "brief_hours" : "brief_long");
+          const bool even = minutes % 60 == 0;
+          s.left = minutes < 60 ? tessera::format(plugin->text("minutes"), minutes) : even ? tessera::format(plugin->text("hours_even"), minutes / 60) : long_still("hours");
+          s.brief = long_still(minutes < 60 ? "brief_minutes" : even || minutes >= 600 ? "brief_even" : "brief_hours");
         }
       }
       if (p.state() == Printer::PAUSED) s.when = text("paused");
