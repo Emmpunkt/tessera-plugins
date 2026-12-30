@@ -62,8 +62,8 @@ There is one typeface on a screen, and it can still speak in very different voic
 And colour is more than one hue on white:
 
 - **The whole card in one full hue**, or a field of it: `Field` in [pen.h](recipes/components/recipes/pen.h). The strongest thing there is, and the
-  easiest. It is `ui::pigment`, the same in both looks; `ui::hue` gets lighter at night, and white words drown in it. Every word on it takes
-  `Field::ink(hue)`: white on red, blue, indigo, purple and pink, black on yellow, orange, green and teal. No quiet grey there: rank by size.
+  easiest. It is `ui::pigment`, the same in both looks; `ui::hue` gets lighter at night, and white words drown in it. Every word on it lives in
+  `field.room()` and takes `Field::ink(hue)`: white on red, blue, indigo, purple and pink, black on yellow, orange, green and teal. No quiet grey there: rank by size.
 - **Two inks**, as a print has: one hue and black, on paper.
 - **Black with one light.**
 - **Paper**: a sheet with its own edge, lying on the card.

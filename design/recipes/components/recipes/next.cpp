@@ -21,17 +21,17 @@ class Next : public tessera::Tile {
   void create(const tessera::TileContext &c) override {
     w_ = c.width;
     h_ = c.height;
-    form_ = w_ >= ui::mm(55) ? WIDE : h_ < ui::mm(14) || (h_ < ui::mm(17) && w_ >= ui::mm(34)) ? CELL : h_ < ui::mm(24) ? STANDING : NARROW;
+    form_ = w_ >= ui::mm(55) || (w_ >= ui::mm(45) && h_ >= ui::mm(17) && w_ * 2 > h_ * 3) ? WIDE : h_ < ui::mm(14) || (h_ < ui::mm(17) && w_ >= ui::mm(34)) ? CELL : h_ < ui::mm(24) ? STANDING : NARROW;
     const bool page = h_ >= ui::mm(48) && w_ >= ui::mm(50);
     name_ = page || (form_ == NARROW && w_ >= ui::mm(34)) ? Font::HEADLINE : Font::TITLE;
     quiet_ = page || (form_ == NARROW && w_ >= ui::mm(34)) ? Font::BODY_LARGE : Font::BODY;
     row_face_ = page && w_ >= ui::mm(110) ? Font::HEADLINE : w_ >= ui::mm(34) ? Font::BODY_LARGE : Font::BODY;
     const theme::Role ink = Field::ink(HUE);
     field_.make(c.parent);
-    wait_.make(c.parent, ink);
-    title_ = ui::label(c.parent, name_, ink);
-    when_ = ui::label(c.parent, quiet_, ink);
-    unit_ = ui::label(c.parent, quiet_, ink);
+    wait_.make(field_.room(), ink);
+    title_ = ui::label(field_.room(), name_, ink);
+    when_ = ui::label(field_.room(), quiet_, ink);
+    unit_ = ui::label(field_.room(), quiet_, ink);
     for (int i = 0; i < MOST; ++i) {
       rule_[i] = ui::block(c.parent, theme::LINE);
       what_[i] = ui::label(c.parent, row_face_);
@@ -97,6 +97,12 @@ class Next : public tessera::Tile {
   // Rows from `top` to the foot: as many as fit whole, sharing the room, the first one's words at its top and the last one's on
   // the tile's foot.
   void rows(int x, int w, int top) {
+    // The largest of its letters in which every name is whole.
+    for (; row_face_ != Font::BODY; row_face_ = row_face_ == Font::HEADLINE ? Font::BODY_LARGE : Font::BODY) {
+      bool whole = true;
+      for (int i = 1; i <= MOST; ++i) whole &= ui::text_width(WHAT[i], row_face_) + ui::text_width(WHEN[i], row_face_) + ui::mm(2) < w;
+      if (whole) break;
+    }
     const int cap = ui::cap_height(row_face_), least = std::max(ui::mm(7), ui::line_height(row_face_) + ui::mm(2));
     const int room = h_ - top;
     const int n = w < ui::mm(8) || room < cap ? 0 : std::min((room + least - cap) / least, MOST);
@@ -110,6 +116,7 @@ class Next : public tessera::Tile {
       const int y = top + i * pitch, wide = ui::text_width(WHEN[i + 1], row_face_);
       lv_obj_set_size(rule_[i], w, 1);
       lv_obj_set_pos(rule_[i], x, y - (pitch - cap) / 2);
+      for (auto *l : {what_[i], at_[i]}) ui::set_font(l, row_face_);
       ui::set_text(what_[i], WHAT[i + 1]);
       ui::set_text(at_[i], WHEN[i + 1]);
       ui::put(what_[i], x, y, w - wide - ui::mm(2));

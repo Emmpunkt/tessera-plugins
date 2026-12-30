@@ -136,8 +136,9 @@ class Drawing {
 // ticket has. The same in both looks, and what reads on it is `ink()`: give that to every word on it, never INK or MUTED, which
 // go with the plain card. A glass of ink has no field, and ink() is then the card's own.
 //
-//   field_.make(c.parent);                        // first: what is made after it lies on it
-//   field_.fill(Hue::INDIGO, Field::LEFT, 200);   // to 200 px in the tile's room; keep words `field_.margin()` off that edge
+//   field_.make(c.parent);                                     // first: what is made after it lies over it
+//   title_ = ui::label(field_.room(), Font::TITLE, Field::ink(HUE));  // its words live in it; 0, 0 is the tile's own corner
+//   field_.fill(HUE, Field::LEFT, 200);                        // to 200 px in the tile's room; keep words `margin()` off that edge
 class Field : public Drawing {
  public:
   enum Part : uint8_t { WHOLE, LEFT, TOP };
@@ -145,30 +146,33 @@ class Field : public Drawing {
     if (!coloured()) return theme::INK;
     return hue == Hue::YELLOW || hue == Hue::ORANGE || hue == Hue::GREEN || hue == Hue::TEAL ? theme::PRESET_INK_DARK : theme::PRESET_INK_LIGHT;
   }
+  lv_obj_t *room() const { return obj_; }
   void fill(Hue hue, Part part = WHOLE, int to = 0) {
-    hue_ = hue, part_ = part, to_ = to;
+    hue_ = hue, part_ = part;
     card_ = over_card();
+    lv_obj_set_size(obj_, part == LEFT ? card_.left + to : card_.w, part == TOP ? card_.top + to : card_.h);
+    lv_obj_set_style_pad_left(obj_, card_.left, 0);
+    lv_obj_set_style_pad_top(obj_, card_.top, 0);
+    lv_obj_set_style_radius(obj_, card_.corner, 0);
+    lv_obj_set_style_bg_color(obj_, ui::pigment(hue), 0);
+    lv_obj_set_style_bg_opa(obj_, coloured() ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     again();
   }
   int margin() const { return card_.left; }
 
  protected:
+  // Straight where it meets the rest of the card.
   void paint(const Pen &pen) override {
-    if (!coloured()) return;
-    const lv_color_t c = ui::pigment(hue_);
-    const int r = card_.corner;
-    const int w = part_ == LEFT ? card_.left + to_ : card_.w, h = part_ == TOP ? card_.top + to_ : card_.h;
-    pen.rect(0, 0, w, h, r, c);
-    // Straight where it meets the rest of the card.
-    if (part_ == LEFT && w > r) pen.rect(w - r, 0, r, h, 0, c);
-    if (part_ == TOP && h > r) pen.rect(0, h - r, w, r, 0, c);
+    if (part_ == WHOLE || !coloured()) return;
+    const int w = lv_obj_get_width(obj_), h = lv_obj_get_height(obj_), r = std::min({card_.corner, w, h});
+    if (part_ == LEFT) pen.rect(w - r, 0, r, h, 0, ui::pigment(hue_));
+    else pen.rect(0, h - r, w, r, 0, ui::pigment(hue_));
   }
 
  private:
   static bool coloured() { return !lv_color_eq(ui::pigment(Hue::RED), ui::pigment(Hue::BLUE)); }
   Hue hue_ = Hue::INDIGO;
   Part part_ = WHOLE;
-  int to_ = 0;
   Card card_;
 };
 
