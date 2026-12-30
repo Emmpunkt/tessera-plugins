@@ -71,7 +71,9 @@
     "read": "Tik en lees waarom",
     "look": "Kijk er even naar",
     "notice": "Van de printer",
-    "inside": "Kijk binnen"
+    "inside": "Kijk binnen",
+    "coming": "Het model wordt getekend",
+    "no_model": "Geen plaatje van deze print"
   },
   "app": {
     "name": "Bambu Lab",

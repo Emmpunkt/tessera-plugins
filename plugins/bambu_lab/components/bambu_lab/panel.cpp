@@ -16,7 +16,11 @@ void hide(std::initializer_list<lv_obj_t *> parts) {
 void Panel::make(BambuLab *plugin, lv_obj_t *in, Printer *printer, const std::string &cover, const Room &room) {
   plugin_ = plugin, printer_ = printer, room_ = room, cover_ = cover.c_str();
   no_picture_ = cover.empty() || !ui::pictures();
-  if (!no_picture_) place_ = ui::picture(in, tessera::Placeholder::NONE);
+  if (!no_picture_) {
+    plate_.make(in);
+    if (room.h >= ui::mm(20)) coming_ = ui::text(in, Font::BODY, theme::MUTED), lv_obj_set_style_text_align(coming_, LV_TEXT_ALIGN_CENTER, 0);
+    place_ = ui::picture(in, tessera::Placeholder::NONE);  // over them
+  }
   name_ = ui::label(in, Font::BODY, theme::MUTED);
   ui::marquee(name_);
   number_ = ui::value(in, Font::VALUE);
@@ -48,10 +52,12 @@ void Panel::paint() {
   said_ = said(plugin_, *printer_);
   hue_ = hue_of(*printer_);
   layer_shown_ = false, noted_ = signed_ = false, corner_ = 0;
-  if (made_ != printer_->made) failed_ = false;  // another print: its picture may well come
-  no_picture_ = !place_ || failed_ || printer_->made.empty();
+  if (made_ != printer_->made) failed_ = shown_ = false, waited_ = 0;  // another print: its picture may well come
+  // A page keeps the place and says that there is none; a tile gives its room to the words.
+  no_picture_ = !place_ || printer_->made.empty() || (failed_ && !room_.all);
   // Everything is away until the room asks for it.
-  hide({place_, name_, number_, when_, left_, line_, graph_[0], graph_[1], track_, knob_, note_, code_, sign_});
+  if (place_) plate_.show(false);
+  hide({place_, coming_, name_, number_, when_, left_, line_, graph_[0], graph_[1], track_, knob_, note_, code_, sign_});
   for (auto *c : choice_) ui::show(c, false);
   for (Fact &f : fact_) hide({f.name, f.now, f.rest});
   for (Reel &r : reel_) hide({r.colour, r.kind, r.left});
@@ -238,6 +244,22 @@ void Panel::large() {
 
 // ---- Its parts
 
+// Its edge and a few lines across, still: it is drawn once and costs nothing after.
+void Plate::paint(const Pen &pen) {
+  const float w = lv_obj_get_width(obj_), h = lv_obj_get_height(obj_), half = w * .4f, rise = half * .5f, cx = w / 2, cy = h * .56f;
+  const int thin = std::max(1, int(ui::px(1))), edge = thin + 1;
+  // A point of the plate, 0 to 1 along both sides, where the model's own picture has it.
+  const auto at = [&](float a, float b) { return std::pair<float, float>{cx + (a - b) * half, cy + (a + b - 1) * rise}; };
+  const auto line = [&](float a1, float b1, float a2, float b2, int width) {
+    const auto from = at(a1, b1), to = at(a2, b2);
+    pen.line(from.first, from.second, to.first, to.second, width, color_);
+  };
+  for (int i = 0; i <= 4; ++i) {
+    const int width = i % 4 ? thin : edge;
+    line(i / 4.0f, 0, i / 4.0f, 1, width), line(0, i / 4.0f, 1, i / 4.0f, width);
+  }
+}
+
 // What stands on the plate. The app draws it, for this room and on this ground.
 void Panel::model(int x, int y, int side) {
   if (!place_ || side < ui::mm(6)) return;
@@ -245,6 +267,18 @@ void Panel::model(int x, int y, int side) {
   lv_obj_set_pos(place_, x, y);
   lv_obj_set_size(place_, side, side);
   ask_model();
+  if (shown_) return;
+  plate_.color(lv_color_mix(ui::color(theme::MUTED), ground(), LV_OPA_40));
+  plate_.place(x, y, side, side);
+  plate_.show(true);
+  // Words where they can be read: what is on its way, or that nothing comes.
+  const Font f = large_ ? Font::HEADLINE : Font::BODY;
+  const std::string says = t(failed_ ? "no_model" : "coming");
+  const int wide = side * 9 / 10, high = coming_ ? wrapped_height(says, f, wide) : 0;
+  if (!coming_ || side < ui::mm(24) || high > 2 * ui::line_height(f)) return;
+  text(coming_, f, says);
+  lv_obj_set_pos(coming_, x + (side - wide) / 2, y + side * 85 / 100 - high / 2);
+  lv_obj_set_size(coming_, wide, high);
 }
 void Panel::ask_model() {
   const std::string address = printer_->model(roomy::plain(cover_));
@@ -536,13 +570,18 @@ void Panel::tick(uint32_t now) {
   if (room_.all) plugin_->ask_course(printer_);
   const bool over = sure_ && now >= sure_;
   if (over) sure_ = 0;
+  // The app says when there is no picture; when it says nothing at all, a minute is enough.
+  if (place_ && !address_.empty() && !shown_ && !failed_) {
+    if (!waited_) waited_ = now;
+    else if (now >= waited_ + 60) failed_ = true, paint();
+  }
   // Between two messages only the line and the minutes move.
   if (over || printer_->asked() || printer_->no_answer || printer_->course_came || now >= painted_ + 10) printer_->course_came = false, painted_ = now, paint();
 }
 void Panel::pictured(tessera::PictureState state) {
-  const bool failed = state != tessera::PictureState::SHOWN;
-  if (failed == failed_) return;
-  failed_ = failed;
+  const bool shown = state == tessera::PictureState::SHOWN;
+  if (shown == shown_ && shown != failed_) return;
+  shown_ = shown, failed_ = !shown, waited_ = 0;
   paint();
 }
 // Bambu Lab's own words are jokes in every language but one; any other printer's are shown as they are.

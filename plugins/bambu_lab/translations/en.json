@@ -71,7 +71,9 @@
     "read": "Tap to read why",
     "look": "Needs a look",
     "notice": "From the printer",
-    "inside": "Look inside"
+    "inside": "Look inside",
+    "coming": "The model is being drawn",
+    "no_model": "No picture of this print"
   },
   "app": {
     "name": "Bambu Lab",

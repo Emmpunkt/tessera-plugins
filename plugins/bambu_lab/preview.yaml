@@ -17,6 +17,7 @@ tiles:
   - { tile: print, name: First layer, entity: image.c_cover, sizes: [2x2, 1x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, status: sensor.x_status, stage: sensor.x_stage, progress: sensor.x_progress, layer: sensor.x_layer } }
   - { tile: print, name: One percent, entity: image.c_cover, sizes: [2x2, 1x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, progress: sensor.o_progress, layer: sensor.o_layer, end: sensor.o_end } }
   - { tile: print, name: AMS lost, entity: image.b_cover, sizes: [2x2], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.f_status, stage: sensor.y_stage } }
+  - { tile: print, name: No picture, entity: image.n_cover, sizes: [full, 2x2, 1x2, 1x1], options: { <<: *read } }
   - { tile: print, name: Idle, entity: image.b_cover, sizes: [2x2, full], options: { <<: *read, status: sensor.i_status, nozzle: sensor.i_nozzle, bed: sensor.i_bed, nozzle_to: sensor.gone, bed_to: sensor.gone, layer: sensor.gone } }
   - { tile: print, name: Off, entity: image.gone, sizes: [1x1, 2x1, 2x2], options: { status: sensor.gone } }
 
@@ -25,6 +26,7 @@ states:
   image.p_above: { state: "{now-50m}", attributes: { entity_picture: /api/image_proxy/image.p_above } }
   image.b_cover: { state: "{now-95m}", attributes: { entity_picture: /api/image_proxy/image.b_cover } }
   image.b_above: { state: "{now-95m}", attributes: { entity_picture: /api/image_proxy/image.b_above } }
+  image.n_cover: { state: "{now-95m}", attributes: { entity_picture: /api/image_proxy/image.n_cover } }  # a print whose picture does not come
   image.c_cover: { state: "{now-4h}", attributes: { entity_picture: /api/image_proxy/image.c_cover } }
   image.c_above: { state: "{now-4h}", attributes: { entity_picture: /api/image_proxy/image.c_above } }
   sensor.p_status: { state: running }

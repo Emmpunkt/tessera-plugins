@@ -9,9 +9,20 @@
 //
 // A board without the memory for pictures has a line that fills instead of the model.
 #include "key.h"
+#include "pen.h"
 #include "bambu_lab.h"
 
 namespace esphome::bambu_lab {
+
+// The empty plate of the printer, seen as the model on it is: a still sign that the model is on its way.
+class Plate : public Drawing {
+ public:
+  void color(lv_color_t c) { color_ = c; }
+
+ private:
+  void paint(const Pen &pen) override;
+  lv_color_t color_{};
+};
 
 class Panel {
  public:
@@ -75,6 +86,10 @@ class Panel {
   tessera::Text cover_, address_;
   tessera::Text made_;       // the picture that was asked for last
   bool failed_ = false;      // it did not come
+  bool shown_ = false;       // it lies on its place
+  uint32_t waited_ = 0;      // since when it is on its way
+  Plate plate_;              // what stands there until it does
+  lv_obj_t *coming_{};
   bool no_picture_ = false, layer_shown_ = false, large_ = false;
   bool noted_ = false;  // the words of what is wrong stand there
   int corner_ = 0;  // what the light's key takes of the first line

@@ -1156,8 +1156,9 @@ class Bench(run.Run):
         scaled = dataclasses.replace(scaled, places=tuple(
             picture_service.Service._painted(None, scaled, place, picture_sources.Resolved(fit='within' if source.kind == 'model' else None))
             for place, source in zip(scaled.places, scaled.sources)))
-        body = picture_paint.paint(scaled, raws)
-        url = self.pictures.url(f'{self.screen.key}-question-{number}.bmp', body)
+        # None of its places has one: the app answers without a picture, and the plugin hears PictureState::NONE.
+        url = '' if raws and all(raw is None for raw in raws) else self.pictures.url(
+            f'{self.screen.key}-question-{number}.bmp', picture_paint.paint(scaled, raws))
         message = pq.answer(scaled, url, 'q', '', None)
         for attempt in range(8):
             try:
