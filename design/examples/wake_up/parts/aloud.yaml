@@ -1,0 +1,3 @@
+# The sound, on a board with a speaker. Without this part the alarm lights the glass and says so in the window.
+wake_up:
+  speaker: ts_speaker

@@ -1,0 +1,25 @@
+# The alarms are the screen's own and have no data. `data` shows them at one moment, as the tile's on_state reads it: a Thursday, the
+# hour it is, and each alarm with its time, its days (Monday to Sunday) and whether it is on.
+tiles:
+  - tile: alarm
+    name: Evening
+    data: &evening { at: "23:20", alarms: [["7:00", "1111100", true], ["9:00", "0000011", true]] }
+    sizes: [2x2, full, 1x1, 2x1, 1x2]
+  - tile: alarm
+    name: Turned
+    data: *evening
+    sizes: [2x2]
+    drag: [[0.12, 0.5], [0.12, 0.4], [0.12, 0.28]]
+  - tile: alarm
+    name: Rings
+    data: { at: "7:00", rings: true, alarms: [["7:00", "1111100", true]] }
+    sizes: [2x2]
+    then: [[0.3, 0.8]]
+  - tile: alarm
+    name: "Off"
+    data: { at: "21:00", alarms: [["7:00", "1111100", false], ["9:00", "0000011", false]] }
+    sizes: [2x2]
+  - tile: alarm
+    name: By day
+    data: { at: "14:30", alarms: [["6:45", "1111100", true], ["9:00", "0000011", false], ["7:30", "0000000", true]] }
+    sizes: [full]

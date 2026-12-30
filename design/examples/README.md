@@ -21,6 +21,12 @@ Start here for a value and how it went: a price, a temperature, a sensor over a 
 
 ![Coin watch on four screens, light and dark](pictures/coin_watch.png)
 
+### [wake_up](wake_up)
+
+Start here for a time somebody sets by turning, a countdown to it, a sound that goes off.
+
+![Wake up on four screens, light and dark](pictures/wake_up.png)
+
 ### [kitchen_timer](kitchen_timer)
 
 Start here for something set with a finger that runs on the screen itself, one or more at once, with a popup at the end.

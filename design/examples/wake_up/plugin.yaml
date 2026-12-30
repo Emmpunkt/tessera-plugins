@@ -1,0 +1,134 @@
+# What a screen gets when it takes this plugin: three alarms, kept on the screen and shown in Home Assistant, where an automation can
+# read and set them. They work without Home Assistant and without a network. An alarm is its time, its switch and its days: Monday to
+# Sunday, 1 for a day it rings ("1111100"), all 0 for once, and "-" where there is no alarm.
+datetime:
+  - platform: template
+    id: wake_up_time_1
+    name: "Alarm 1"
+    icon: mdi:alarm
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "07:00:00"
+    entity_category: config
+  - platform: template
+    id: wake_up_time_2
+    name: "Alarm 2"
+    icon: mdi:alarm
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "09:00:00"
+    entity_category: config
+  - platform: template
+    id: wake_up_time_3
+    name: "Alarm 3"
+    icon: mdi:alarm
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "07:00:00"
+    entity_category: config
+
+text:
+  - platform: template
+    id: wake_up_days_1
+    name: "Alarm 1 days"
+    icon: mdi:calendar-week
+    mode: text
+    min_length: 1
+    max_length: 7
+    pattern: "([01]{7}|-)"
+    optimistic: true
+    restore_value: true
+    initial_value: "1111100"
+    entity_category: config
+  - platform: template
+    id: wake_up_days_2
+    name: "Alarm 2 days"
+    icon: mdi:calendar-week
+    mode: text
+    min_length: 1
+    max_length: 7
+    pattern: "([01]{7}|-)"
+    optimistic: true
+    restore_value: true
+    initial_value: "0000011"
+    entity_category: config
+  - platform: template
+    id: wake_up_days_3
+    name: "Alarm 3 days"
+    icon: mdi:calendar-week
+    mode: text
+    min_length: 1
+    max_length: 7
+    pattern: "([01]{7}|-)"
+    optimistic: true
+    restore_value: true
+    initial_value: "-"
+    entity_category: config
+
+# Nothing rings before somebody switched it on.
+switch:
+  - platform: template
+    id: wake_up_on_1
+    name: "Alarm 1 on"
+    icon: mdi:alarm-check
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: template
+    id: wake_up_on_2
+    name: "Alarm 2 on"
+    icon: mdi:alarm-check
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: template
+    id: wake_up_on_3
+    name: "Alarm 3 on"
+    icon: mdi:alarm-check
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+number:
+  - platform: template
+    id: wake_up_snooze
+    name: "Snooze"
+    icon: mdi:alarm-snooze
+    min_value: 1
+    max_value: 30
+    step: 1
+    unit_of_measurement: "min"
+    mode: box
+    optimistic: true
+    restore_value: true
+    initial_value: 9
+    entity_category: config
+  - platform: template
+    id: wake_up_volume
+    name: "Alarm volume"
+    icon: mdi:volume-high
+    min_value: 20
+    max_value: 100
+    step: 10
+    unit_of_measurement: "%"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    initial_value: 70
+    entity_category: config
+
+text_sensor:
+  - platform: template
+    id: wake_up_next
+    name: "Next alarm"
+    icon: mdi:alarm
+    device_class: timestamp
+
+wake_up:
+  alarms:
+    - { time: wake_up_time_1, days: wake_up_days_1, active: wake_up_on_1 }
+    - { time: wake_up_time_2, days: wake_up_days_2, active: wake_up_on_2 }
+    - { time: wake_up_time_3, days: wake_up_days_3, active: wake_up_on_3 }
+  snooze: wake_up_snooze
+  volume: wake_up_volume
+  next_alarm: wake_up_next

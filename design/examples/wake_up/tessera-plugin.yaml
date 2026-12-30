@@ -1,0 +1,38 @@
+# An alarm clock that runs on the screen alone: no entity, no fetch, no permission.
+id: wake_up
+version: 0.1.0
+api: "0.39"
+icon: alarm
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [time, home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 24
+
+parts:
+  - { id: aloud, file: parts/aloud.yaml, label: part_aloud, hint: part_aloud_hint, flash_kb: 130, features: [speaker], default: true }
+
+tiles:
+  - id: alarm
+    name: tile_name
+    icon: alarm
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1400
+    example: tile_example
+
+cards:
+  - { id: alarms, name: card_name, wide: true }
+
+bar_items:
+  - { id: next, label: bar_next, icon: alarm, example: bar_example }
+
+settings:
+  - { key: wake_up_snooze, label: snooze_setting, hint: snooze_setting_hint }
+  - { key: wake_up_volume, label: setting_volume, hint: setting_volume_hint }
+
+events:
+  - { id: rings, label: event_rings, hint: event_rings_hint }
+  - { id: stopped, label: event_stopped, hint: event_stopped_hint }
