@@ -18,7 +18,7 @@ The top bar of each page is the screen's own, from the bench.
 
 The words are the English ones: the picture is the same in every language of the app.
 docs/PUBLISHING.md, "The picture on the Plugins page", says what the app takes (store.png, 1280 x 720, at most 1 MB) and
-that a picture of your own is just as welcome.
+which plugins need the one this tool makes.
 """
 import argparse
 import json

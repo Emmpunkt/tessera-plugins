@@ -111,6 +111,17 @@ REMOVED_PARTS = [((0, 24), re.compile(r'\bvoid\s+on_touch\s*\('),
                   'action(service, entity, fields)')]
 
 
+# A type the plugin makes itself: its name may be one a later minor brought too (a plugin's own `enum class Hue`).
+OWN_TYPE = re.compile(r'\b(?:enum(?:\s+(?:class|struct))?|class|struct)\s+(\w+)\s*(?:final\s*)?(?::[^;{]*)?\{')
+
+
+def first_of_tessera(rule, code, own):
+    """The first match of `rule` in `code` that is Tessera's: not one that begins with a type of the plugin's own, unless
+    it says tessera:: before it."""
+    return next((match for match in rule.finditer(code)
+                 if re.match(r'\w*', match.group()).group() not in own or code.endswith('tessera::', 0, match.start())), None)
+
+
 def call_arguments(code, name):
     """Where `name(` is called in `code`, with how many arguments it has at its own depth."""
     for match in re.finditer(re.escape(name) + r'\s*\(', code):
@@ -700,9 +711,10 @@ def check_folder(folder):
                    for path in sorted(component.rglob('*')) if path.suffix in ('.h', '.cpp', '.c', '.hpp')}
         screen = any(SCREEN_CODE.search(code) for code in sources.values())
         api = tuple(int(n) for n in str(manifest['api']).split('.'))
+        own = {name for code in sources.values() for name in OWN_TYPE.findall(code)}
         for path, code in sources.items():
             for minor, rule, what in API_PARTS:
-                match = rule.search(code)
+                match = first_of_tessera(rule, code, own)
                 if match and api < minor:
                     line = code[:match.start()].count('\n') + 1
                     fail(name, f'{path.relative_to(folder)}:{line}: {what} came with plugin API {minor[0]}.{minor[1]}: '
