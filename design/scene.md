@@ -44,6 +44,11 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 - **One light, from one side.** A ball is a ball by its edge of shadow. One gradient over the whole thing does more than ten details.
 - **Many parts in one mask: tones and gaps.** Leaves, feathers, scales: each its own strength of one ink (the front ones full, the back ones
   half), with a gap of a pixel or two between them. That reads as depth, costs one mask and follows both looks.
+- **The thing stays where it is.** In every state of one tile it has the same size and place; only what it does changes (sits up, slumps, lies
+  on the desk). Fit the words of the longest state first, on two lines if need be, and give the thing what is left in all of them. A drawing
+  that shrinks because a word is longer jumps on the wall.
+- **Let the thing carry the time.** The best scenes need no word: a tomato ripens, a glass fills, a back bends. Draw the first moment, the last
+  and one between, and put all three in `preview.yaml`.
 - **Stars, drops, bubbles and flakes keep off the words**, by `ui::mm(2)`: a star behind a line reads as its full stop.
 - **A level has one reading point.** Beer with foam, water with waves, sand with a hill: decide which edge tells the value (the top of the
   foam), and put the scale, its marks and the value on that one edge. Else the drawing contradicts its own scale.
