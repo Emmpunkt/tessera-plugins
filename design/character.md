@@ -43,7 +43,7 @@ can say why this tile needs it.
 - **Grid**: everything is the same size, and only what is lit differs.
 - **Band**: one line from left to right carries everything, with words over and under it.
 - **Pile**: things lie on each other from the foot up, one for each.
-- **Split**: two fields, hard against each other, each with its own colour.
+- **Split**: two fields, hard against each other, each with its own colour (the recipe `next.cpp`).
 - **The house form**: name, hero, thing at the right, a quiet line.
 
 **The name may go.** A board with "Rotterdam C 14:32 platform 4" needs no "Trains" over it. Keep it only when a guest would not know.
@@ -52,7 +52,8 @@ can say why this tile needs it.
 
 There is one typeface on a screen, and it can still speak in very different voices:
 
-- `BigWord::cut(0.62)`: narrow, tall letters, as on a poster or a ticket. `cut(1.3)`: wide and calm, as on a sign.
+- `BigWord::cut(0.62)`: narrow, tall letters, as on a poster or a ticket, their stems as heavy as they should be. `cut(1.3)`: wide and
+  calm, as on a sign. A word that is as wide as the tile and still leaves height goes narrow and fills it (`words.cpp`).
 - `BigWord::cut(1, true)`: a word on its side.
 - `Dots` ([dots.h](recipes/components/recipes/dots.h)): letters of lamps or of pixels.
 - One letter per plate, or letters far apart in capitals: a board, a sign.
@@ -60,7 +61,9 @@ There is one typeface on a screen, and it can still speak in very different voic
 
 And colour is more than one hue on white:
 
-- **The whole card in one full hue**, `ui::hue(...)`, with words in `theme::INSTRUMENT_INK`. The strongest thing there is, and the easiest.
+- **The whole card in one full hue**, or a field of it: `Field` in [pen.h](recipes/components/recipes/pen.h). The strongest thing there is, and the
+  easiest. It is `ui::pigment`, the same in both looks; `ui::hue` gets lighter at night, and white words drown in it. Every word on it takes
+  `Field::ink(hue)`: white on red, blue, indigo, purple and pink, black on yellow, orange, green and teal. No quiet grey there: rank by size.
 - **Two inks**, as a print has: one hue and black, on paper.
 - **Black with one light.**
 - **Paper**: a sheet with its own edge, lying on the card.

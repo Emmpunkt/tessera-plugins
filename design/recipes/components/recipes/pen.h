@@ -3,6 +3,7 @@
 //   Drawing   one object that paints itself: discs, strokes, arcs
 //   Mask      a picture worked out once, pixel by pixel, in one colour: a moon, a cloud, water
 //   Strips    the same without a mask, for flat shapes: a silhouette, or the plain form of a mask that was not made
+//   Field     a full colour to the edges of the card, or of a part of it, and the ink that reads on it
 //   BigWord   a word larger than the largest font, in one colour or running from one to another, narrow or on its side
 // dots.h beside it has letters and pictures of lamps on a board.
 // sky.cpp shows Drawing, Mask and BigWord.
@@ -129,6 +130,46 @@ class Drawing {
   virtual void paint(const Pen &pen) = 0;
   virtual int past() const { return 0; }
   lv_obj_t *obj_{};
+};
+
+// A field in one full colour, up to the card's own edges: the whole card, or the left or the top part of it, as a poster or a
+// ticket has. The same in both looks, and what reads on it is `ink()`: give that to every word on it, never INK or MUTED, which
+// go with the plain card. A glass of ink has no field, and ink() is then the card's own.
+//
+//   field_.make(c.parent);                        // first: what is made after it lies on it
+//   field_.fill(Hue::INDIGO, Field::LEFT, 200);   // to 200 px in the tile's room; keep words `field_.margin()` off that edge
+class Field : public Drawing {
+ public:
+  enum Part : uint8_t { WHOLE, LEFT, TOP };
+  static theme::Role ink(Hue hue) {
+    if (!coloured()) return theme::INK;
+    return hue == Hue::YELLOW || hue == Hue::ORANGE || hue == Hue::GREEN || hue == Hue::TEAL ? theme::PRESET_INK_DARK : theme::PRESET_INK_LIGHT;
+  }
+  void fill(Hue hue, Part part = WHOLE, int to = 0) {
+    hue_ = hue, part_ = part, to_ = to;
+    card_ = over_card();
+    again();
+  }
+  int margin() const { return card_.left; }
+
+ protected:
+  void paint(const Pen &pen) override {
+    if (!coloured()) return;
+    const lv_color_t c = ui::pigment(hue_);
+    const int r = card_.corner;
+    const int w = part_ == LEFT ? card_.left + to_ : card_.w, h = part_ == TOP ? card_.top + to_ : card_.h;
+    pen.rect(0, 0, w, h, r, c);
+    // Straight where it meets the rest of the card.
+    if (part_ == LEFT && w > r) pen.rect(w - r, 0, r, h, 0, c);
+    if (part_ == TOP && h > r) pen.rect(0, h - r, w, r, 0, c);
+  }
+
+ private:
+  static bool coloured() { return !lv_color_eq(ui::pigment(Hue::RED), ui::pigment(Hue::BLUE)); }
+  Hue hue_ = Hue::INDIGO;
+  Part part_ = WHOLE;
+  int to_ = 0;
+  Card card_;
 };
 
 // A picture in one colour, worked out once: how much of the colour each pixel takes. It lies on any card, and a new look
@@ -477,6 +518,10 @@ class BigWord : public Drawing {
   // done(i) after each letter.
   template <class Stroke, class Done> void strokes(Stroke stroke, Done done, float scale) const {
     const float unit = scale * ui::cap_height(face_) / letters::CAP;
+    // Letters that are only squeezed have thin stems beside thick bars. A narrow cut keeps its stems nearly as they were, and a wide
+    // one does not let them grow: every upright edge moves out (or in) by `bold`, and the letters keep room between them.
+    const float more = (cut_ == &letters::WORD ? STEM_WORD : STEM_DIGIT) * (1 - narrow_) * (narrow_ < 1 ? 0.5f : 0.35f), bold = more / 2 * unit;
+    const int air = std::lround(more * 0.6f / narrow_);
     int x = 0, n = 0;
     uint32_t at = 0, before = 0;
     while (uint32_t code = lv_text_encoded_next(line_.c_str(), &at)) {
@@ -490,15 +535,20 @@ class BigWord : public Drawing {
         int from = shape.point;
         for (int c = 0; c < shape.contours; ++c) {
           const int end = cut_->ends[shape.contour + c];
+          const auto put = [&](float ax, float ay, float bx, float by) { upwards_ ? stroke(ay, -ax, by, -bx) : stroke(ax, ay, bx, by); };
           const auto cut = [&](float ax, float ay, float bx, float by) {
-            if (upwards_) stroke(ay, -ax * narrow_, by, -bx * narrow_);
-            else stroke(ax * narrow_, ay, bx * narrow_, by);
+            ax *= narrow_, bx *= narrow_;
+            // The outline runs up its left edges and down its right ones. Where two edges part, the way there and back closes the gap.
+            const float out = by > ay ? bold : by < ay ? -bold : 0;
+            if (out) put(ax, ay, ax + out, ay);
+            put(ax + out, ay, bx + out, by);
+            if (out) put(bx + out, by, bx, by);
           };
           contour(cut_->points + from, end - from, x + part.dx, part.dy, unit, cut);
           from = end;
         }
       }
-      x += letter->advance;
+      x += letter->advance + air;
       done(n++);
     }
   }
@@ -675,6 +725,7 @@ class BigWord : public Drawing {
           }
       }
   }
+  static constexpr int STEM_WORD = 243, STEM_DIGIT = 185;  // how wide the l and the 1 are, in the outlines' units
   struct Taps { int first; float weight[4]; };
   lv_obj_t *parent_{}, *label_{};
   theme::Role role_ = theme::INK, drawn_ = theme::INK;

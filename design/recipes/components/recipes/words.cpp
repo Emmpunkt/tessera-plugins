@@ -59,6 +59,7 @@ class Words : public tessera::Tile {
     if (stacked(s, first - std::max(cap(quiet) * 12 / 10, std::min(ui::mm(4) + ui::px(6), h_ * 14 / 100)), quiet)) return;
     // Alone: over who, or as high as a flat tile with who at the other side, whichever leaves it larger.
     const int left = w_ - who - ui::mm(3);
+    hero_.cut(1);
     if (flat && hero_cap(s.word, left, h_) > hero_cap(s.word, w_, over)) {
       ui::put(who_, w_ - who, top_ + foot, who);
       return stand(s.word, 0, left, h_);
@@ -87,8 +88,15 @@ class Words : public tessera::Tile {
       }
     }
     if (bare < 0) return false;
-    hero_.fit(s.word, w_, room - y - under(out, size));
-    // Where the word is as wide as the tile and height is left, the sentence stands on the foot, as on a poster: a hole over
+    const int free = room - y - under(out, size);
+    hero_.cut(1);
+    hero_.fit(s.word, w_, free);
+    // As wide as the tile and still height left: the same width in taller letters, as a poster does it.
+    if (const int high = hero_.rise() + hero_.tail(); (free - high) * 100 > h_ * 18) {
+      hero_.cut(std::max(0.6f, high / float(free)));
+      hero_.fit(s.word, w_, free);
+    }
+    // Where even that leaves height, the sentence stands on the foot, as on a poster: a hole over
     // it is quiet, one in its middle or under it looks forgotten.
     const int rest = room - y - hero_.rise() - hero_.tail() - under(out, size), down = rest * 100 > h_ * 18 ? rest : 0;
     y += down;
@@ -100,6 +108,7 @@ class Words : public tessera::Tile {
 
   // The last word of a sentence takes the right side. With words after it the word stands left, what comes before over it.
   bool beside(const Say &s, int foot, int who) {
+    hero_.cut(1);
     const bool last = s.after.empty();
     for (float times : {2.0f, 1.4f})
       for (Font f : SIZES) {
