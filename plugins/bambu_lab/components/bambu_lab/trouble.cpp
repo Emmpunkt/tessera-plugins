@@ -51,7 +51,7 @@ class TroublePopup : public tessera::Popup {
     ui::set_text(code_, trouble.code);
     ui::show(code_, *trouble.code);
     const int under = c_.key + ui::mm(3), named = std::min(wrapped_height(title, Font::BODY_LARGE, c_.width), 2 * ui::line_height(Font::BODY_LARGE)) + ui::mm(1);
-    int y;
+    int y, air = ui::mm(4);
     if (under + named + wrapped_height(words, Font::BODY, c_.width) + code + foot <= c_.height) {
       y = under + place(title_, title, 0, under, c_.width, named + ui::mm(4), {Font::HEADLINE, Font::BODY_LARGE}) + ui::mm(1);
       y += place(words_, words, 0, y, c_.width, c_.height - y - code - foot, {Font::BODY_LARGE, Font::BODY});
@@ -61,10 +61,12 @@ class TroublePopup : public tessera::Popup {
       const int x = c_.key + gap, w = c_.width - x - c_.corner, line = ui::line_height(Font::BODY_LARGE), top = std::max(0, (c_.key - line - (code ? small + ui::mm(1) : 0)) / 2);
       place(title_, title, x, top, w, line, {Font::BODY_LARGE, Font::BODY});
       if (code) ui::put(code_, x, top + line + ui::mm(1), w);
-      y = c_.key + gap;
-      y += place(words_, words, 0, y, c_.width, c_.height - y - foot, {Font::BODY_LARGE, Font::BODY});
+      y = c_.key + ui::mm(1), air = gap;
+      // The words are what it is for: when they need the keys' room too, those stay in the window behind it.
+      if (high_ && wrapped_height(words, Font::BODY, c_.width) > c_.height - y - high_ - air) high_ = 0, go_ = can_look_ = false;
+      y += place(words_, words, 0, y, c_.width, c_.height - y - (high_ ? high_ + air : 0), {Font::BODY_LARGE, Font::BODY});
     }
-    y += ui::mm(4);
+    y += high_ ? air : 0;
     keys_ = y, split_ = can_look_ && go_ ? (c_.width + gap) / 2 : 0;
     ui::show(look_.part(), can_look_);
     ui::show(go_on_.part(), go_);
