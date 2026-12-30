@@ -64,4 +64,4 @@ anything drawn that is not so?
    not designed: give the sentence the hero's place and size, on the foot, with the tile's badge or its drawing at rest.
 
 Then the question that counts: **would somebody ask "what is that?" because it is beautiful?** If the honest answer is that it
-is tidy, you have a form. Go back to the five sentences: usually the hero is too small, or the drawing is missing.
+is tidy, you have a form. Go back to the six sentences: usually the hero is too small, or the drawing is missing.

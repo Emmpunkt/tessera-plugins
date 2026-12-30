@@ -101,7 +101,7 @@ anything yourself: they are smooth, they know both looks, and they take any card
 
 ## The way to work
 
-1. Write the five sentences.
+1. Write the six sentences.
 2. Copy the nearest recipe's file and give it your data. `preview.yaml` gets a real answer first, with the longest name
    and the largest number you can find, and one with no data.
    While the C++ changes, `python3 tools/syntax.py plugins/<id>` says in seconds whether it compiles (after one bench).
