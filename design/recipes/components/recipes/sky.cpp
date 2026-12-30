@@ -265,7 +265,7 @@ class Sky : public tessera::Tile {
       // On a small page there is no room for the moon's own two lines: the word takes it.
       const int head = ui::cap_height(Font::TITLE) + ui::mm(3), under = ui::mm(2) + ui::px(3) + line;
       const bool few = head + below * 24 / 100 + under + ui::mm(4) + note > below;
-      hero_.fit(text("clear"), few ? left : std::min(left, w_ * 40 / 100), few ? below - head - under : below * 24 / 100);
+      hero_.fit(text("clear"), few ? left : std::min(left, w_ * 40 / 100), few ? named - ui::mm(3) - head - under : below * 24 / 100);
       int y = hero_.put(0, head);
       const bool whole = wide("until", small) <= left;
       auto *said = say(whole ? "until" : "from", small);
