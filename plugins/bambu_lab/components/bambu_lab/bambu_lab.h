@@ -25,6 +25,7 @@ class BambuLab : public Component, public tessera::Plugin {
 // What a printer has to say: a share or a few words as the answer, when it is done or what to do under that, and how long still.
 struct Said {
   std::string name, hero, unit, when, left;
+  std::string brief;  // how long still, for a line that is too short for `left`
 };
 Said said(const BambuLab *plugin, const Printer &p);
 // One hue for "at work"; orange when it waits for somebody, red when it went wrong, grey when it rests.

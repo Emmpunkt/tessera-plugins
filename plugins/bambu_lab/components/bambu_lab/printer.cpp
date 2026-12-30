@@ -71,17 +71,32 @@ Printer::Why Printer::why_from(const char *stage) {
   return UNKNOWN;
 }
 
+// What it does before the first layer, of ha-bambulab's some eighty stages: the first of these words that is in it.
+const char *Printer::step_from(const char *stage) {
+  static constexpr const char *STEPS[][2] = {
+      {"level", "levels"}, {"scanning_bed", "levels"}, {"calibrat", "calibrates"}, {"sweeping", "calibrates"}, {"clean", "cleans"},
+      {"check", "checks"}, {"detection", "checks"}, {"identifying", "checks"}, {"inspecting", "checks"}, {"filament", "loads"},
+      {"cooling", "cools"}, {"heat", "heats"}, {"hotend", "heats"}, {"chamber", "heats"}, {"thermal", "heats"}};
+  for (const auto &s : STEPS)
+    if (std::strstr(stage, s[0])) return s[1];
+  return "readies";
+}
+
 void Printer::read(JsonObjectConst data) {
   now_ = read_ = tessera::epoch();
   if (status.empty()) return;
   progress_ = std::clamp(number_of(data, "progress") / 100, 0.0f, 1.0f);
-  layer = number_of(data, "layer"), layers = number_of(data, "layers");
-  made = data["state"] | "";
+  const float at = known(data, "layer");
+  layer = std::isnan(at) ? 0 : at, layers = number_of(data, "layers");
+  made = std::strcmp(data["state"] | "", "unavailable") && std::strcmp(data["state"] | "", "unknown") ? data["state"] | "" : "";
   const char *stage = state_of(data, "stage");
   why = why_from(stage);
   State now = state_from(state_of(data, "status"));
   if (now == PAUSED && why != UNKNOWN) now = NEEDS_YOU;                       // it paused by itself
-  if (now == PRINTING && layer < 1 && progress_ < .01f && *stage && std::strcmp(stage, "printing")) now = WARMING;  // it levels, heats, cleans
+  // Its share counts the time, so a small print is at a quarter before anything lies on the plate. The layer says whether it began.
+  begun_ = std::isnan(at) || !layers ? progress_ >= .01f : at >= 1;
+  if (now == PRINTING && !begun_ && *stage && std::strcmp(stage, "printing")) now = WARMING;
+  step = step_from(stage);
   state_ = now;
 
   end_ = moment(state_of(data, "end"));
@@ -127,7 +142,7 @@ float Printer::progress() const {
 
 std::string Printer::model(const std::string &cover) const {
   // A share of the time is no height: the foot of a model goes slower than its walls. So the layer says it, and else the share.
-  float there = layers > 0 && layer > 0 ? std::min(1.0f, float(layer) / layers) : progress_;
+  float there = !begun_ ? 0 : layers > 0 && layer > 0 ? std::min(1.0f, float(layer) / layers) : progress_;
   if (state_ == DONE) there = 1;
   else if (!busy() && state_ != FAILED) there = 0;
   // Each address is one drawing of the app's: a step a person sees is a hundredth.

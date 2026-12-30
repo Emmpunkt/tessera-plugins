@@ -7,6 +7,8 @@ tiles:
   - { tile: print, name: Out of filament, entity: image.b_cover, sizes: [2x2, 1x1, 2x1], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.f_status, stage: sensor.f_stage } }
   - { tile: print, name: Finished, entity: image.c_cover, sizes: [full, 2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.c_above, status: sensor.d_status, progress: sensor.d_progress, end: sensor.d_end } }
   - { tile: print, name: Warming, entity: image.b_cover, sizes: [2x2], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.w_status, stage: sensor.w_stage, progress: sensor.w_progress, nozzle: sensor.w_nozzle, layer: sensor.gone } }
+  - { tile: print, name: Just sent, entity: image.gone, sizes: [2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.gone, status: sensor.w_status, stage: sensor.i_status, progress: sensor.w_progress, nozzle: sensor.i_nozzle, bed: sensor.i_bed, layer: sensor.gone, end: sensor.gone } }
+  - { tile: print, name: Cleaning, entity: image.c_cover, sizes: [2x2, 1x1, 2x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, stage: sensor.n_stage, progress: sensor.n_progress, layer: sensor.n_layer, layers: sensor.n_layers, end: sensor.n_end } }
   - { tile: print, name: First layer, entity: image.c_cover, sizes: [2x2, 1x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, status: sensor.x_status, stage: sensor.x_stage, progress: sensor.x_progress, layer: sensor.x_layer } }
   - { tile: print, name: One percent, entity: image.c_cover, sizes: [2x2, 1x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, progress: sensor.o_progress, layer: sensor.o_layer, end: sensor.o_end } }
   - { tile: print, name: AMS lost, entity: image.b_cover, sizes: [2x2], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.f_status, stage: sensor.y_stage } }
@@ -62,6 +64,11 @@ states:
   sensor.x_stage: { state: paused_first_layer_error }
   sensor.x_progress: { state: "4" }
   sensor.x_layer: { state: "1" }
+  sensor.n_stage: { state: cleaning_nozzle_tip }
+  sensor.n_progress: { state: "27" }
+  sensor.n_layer: { state: "0" }
+  sensor.n_layers: { state: "31" }
+  sensor.n_end: { state: "{now+14m}" }
   sensor.y_stage: { state: paused_ams_lost }
   sensor.o_progress: { state: "1" }
   sensor.o_layer: { state: "1" }

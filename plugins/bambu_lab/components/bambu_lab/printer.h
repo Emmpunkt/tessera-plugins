@@ -47,6 +47,7 @@ class Printer {
   std::string model(const std::string &cover) const;
   uint32_t end() const { return end_; }     // 0 for not known
 
+  // `made`: when the slicer's picture came. Empty in the first seconds of a print: the last one is gone, the new one not there yet.
   tessera::Text status, pause, resume, stop, speed, light, above, job, made, weight, humidity;
   int layer = 0, layers = 0;
   Heat nozzle, bed;
@@ -57,16 +58,19 @@ class Printer {
   bool light_on = false, no_answer = false;
   bool course_came = false;  // the hour of a temperature is here, and nobody drew it yet
   Why why = UNKNOWN;
+  const char *step = "readies";  // what it does before the first layer, a key of translations/ behind "it_"
 
  private:
   static State state_from(const char *said);
   static Why why_from(const char *stage);
+  static const char *step_from(const char *stage);
   void read_spools(JsonObjectConst data);
   static bool press(const tessera::Text &entity);
 
   State state_ = UNSET;
   Ask asked_ = NOTHING;
   float progress_ = 0;
+  bool begun_ = false;  // something lies on the plate
   uint32_t now_ = 0, read_ = 0, end_ = 0, asked_at_ = 0, silent_ = 0;
 };
 

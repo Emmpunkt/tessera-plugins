@@ -110,15 +110,19 @@ Said said(const BambuLab *plugin, const Printer &p) {
       break;
     }
     default:
-      if (p.state() == Printer::WARMING) s.hero = text("warming");
+      if (p.state() == Printer::WARMING) s.hero = text((std::string("it_") + p.step).c_str());
       else s.hero = share, s.unit = "%";
       if (p.end()) {
         const int32_t days = tessera::days_from_today(p.end());
         s.when = at(days <= 0 ? "done_at" : days == 1 ? "done_tomorrow" : "done_day", p.end());
         const long minutes = p.end() > tessera::epoch() ? long(p.end() - tessera::epoch() + 59) / 60 : 0;
-        if (minutes)
-          s.left = minutes < 60 ? tessera::format(plugin->text("minutes"), minutes)
-                                : tessera::fill(tessera::fill(plugin->text("hours"), "h", std::to_string(minutes / 60)).c_str(), "m", std::to_string(minutes % 60));
+        const auto long_still = [&](const char *key) {
+          return tessera::fill(tessera::fill(plugin->text(key), "h", std::to_string(minutes / 60)).c_str(), "m", std::to_string(minutes % 60));
+        };
+        if (minutes) {
+          s.left = minutes < 60 ? tessera::format(plugin->text("minutes"), minutes) : long_still("hours");
+          s.brief = long_still(minutes < 60 ? "brief_minutes" : minutes < 600 ? "brief_hours" : "brief_long");
+        }
       }
       if (p.state() == Printer::PAUSED) s.when = text("paused");
   }

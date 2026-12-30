@@ -18,6 +18,7 @@ void Panel::make(BambuLab *plugin, lv_obj_t *in, Printer *printer, const std::st
   no_picture_ = cover.empty() || !ui::pictures();
   if (!no_picture_) place_ = ui::picture(in, tessera::Placeholder::NONE);
   name_ = ui::label(in, Font::BODY, theme::MUTED);
+  ui::marquee(name_);
   number_ = ui::value(in, Font::VALUE);
   word_.make(in);
   when_ = ui::label(in, Font::BODY_LARGE);
@@ -45,6 +46,8 @@ void Panel::paint() {
   said_ = said(plugin_, *printer_);
   hue_ = hue_of(*printer_);
   layer_shown_ = false, corner_ = 0;
+  if (made_ != printer_->made) failed_ = false;  // another print: its picture may well come
+  no_picture_ = !place_ || failed_ || printer_->made.empty();
   // Everything is away until the room asks for it.
   hide({place_, name_, number_, when_, left_, line_, graph_[0], graph_[1], track_, knob_});
   for (auto *c : choice_) ui::show(c, false);
@@ -55,9 +58,14 @@ void Panel::paint() {
   if (room_.h < ui::mm(20)) flat();
   else if (large_) large();
   else tall();
-  if (place_ && no_picture_) ask_model();  // it did not come: the next one may, at the place it had
+  if (place_ && failed_) ask_model();  // it did not come: the next one may, at the place it had
   for (Place &k : key_)
     if (k.key.part()) ui::show(k.key.part(), k.there);
+}
+std::string Panel::fitting(std::initializer_list<std::string> says, Font font, int w) {
+  for (const std::string &s : says)
+    if (!s.empty() && ui::text_width(s, font) <= w) return s;
+  return "";
 }
 void Panel::text(lv_obj_t *label, Font font, const std::string &says, theme::Role role) {
   ui::set_font(label, font);
@@ -91,7 +99,7 @@ void Panel::flat() {
   }
   // The second thing to say stands over the answer when the room has two lines, and else at its right.
   const bool share = !said_.unit.empty(), over = foot >= small + ui::mm(2) + ui::cap_height(Font::HEADLINE), wide = right - x >= ui::mm(38);
-  const std::string second = !share && !said_.when.empty() ? said_.when : said_.left;
+  const std::string second = !share && !said_.when.empty() ? fitting({said_.when}, Font::BODY, right - x) : fitting({said_.left, said_.brief}, Font::BODY, right - x);
   int top = 0;
   if (over && !second.empty()) {
     text(left_, Font::BODY, second);
@@ -113,7 +121,8 @@ void Panel::flat() {
 
 void Panel::tall() {
   const int w = room_.w, h = room_.h, gap = ui::mm(room_.all ? 3 : 2) + ui::px(3), high = std::max(ui::px(8), ui::mm(3) / 2);
-  const bool stands = h * 10 > w * 12, narrow = w < ui::mm(40), low = h < ui::mm(35);
+  // Beside each other the model and the words each need a width of their own, so a narrow room stands sooner.
+  const bool narrow = w < ui::mm(40), stands = h * 10 > w * (narrow ? 9 : 12), low = h < ui::mm(35);
   int foot = h;
   if (room_.keys && room_.all && any_key()) {
     const int k = ui::mm(low ? 8 : w < ui::mm(52) ? 9 : 10);
@@ -137,7 +146,7 @@ void Panel::tall() {
   const int facts = fact_height(Font::TITLE);
   if (heats && !narrow && (no_picture_ || room_.all || h >= ui::mm(50)) && foot >= least + over + facts + 2 * gap) {
     const int more = foot - least - over - facts - 2 * gap;
-    const int graph = room_.all && printer_->nozzle.n > 2 && more >= ui::mm(10) ? std::min(more * 5 / 10, int(ui::mm(16))) : 0;
+    const int graph = room_.all && printer_->nozzle.n > 2 && more >= ui::mm(18) ? std::min(more / 2, int(ui::mm(16))) : 0;
     const bool three = w >= ui::mm(56) && layer && !graph;
     const int n = three ? 3 : 2, col = (w + ui::mm(4)) / n, y = foot - facts - graph;
     if (three) fact(0, 0, y, col - ui::mm(4), Font::TITLE, t("layer_name"), std::to_string(printer_->layer), printer_->layers ? "/ " + std::to_string(printer_->layers) : "");
@@ -233,10 +242,10 @@ void Panel::ask_model() {
   const std::string address = printer_->model(roomy::plain(cover_));
   if (address_ == address.c_str()) return;
   // The app draws each step beside Home Assistant, often on a small computer, and nobody sees a print grow by the second: once a
-  // minute at most, and at once when it starts, stops or is done.
+  // minute at most, and at once for another print and when it starts, stops or is done.
   const uint32_t now = tessera::epoch();
-  if (!address_.empty() && printer_->state() == drawn_ && now < drawn_at_ + 60) return;
-  drawn_ = printer_->state(), drawn_at_ = now;
+  if (!address_.empty() && made_ == printer_->made && printer_->state() == drawn_ && now < drawn_at_ + 60) return;
+  drawn_ = printer_->state(), drawn_at_ = now, made_ = printer_->made;
   address_ = address.c_str(), ui::set_picture(place_, address, tessera::Fit::CONTAIN);
 }
 
@@ -248,7 +257,7 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   const int right = keyed ? w - side - ui::mm(2) : corner_ ? w - corner_ - ui::mm(2) : w;
   int top = y, bottom = y + h;
   // The name goes first when the answer would get small, or when the key leaves it no room.
-  if (h >= tight + small + air + ui::mm(9) && !said_.name.empty() && ui::text_width(said_.name, quiet) <= right) {
+  if (h >= tight + small + air + ui::mm(9) && !said_.name.empty() && (ui::text_width(said_.name, quiet) <= right || right >= ui::mm(18))) {
     text(name_, quiet, said_.name);
     top = ui::put(name_, x, y, right) + air;
   }
@@ -260,8 +269,9 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   };
   // The layer has no column of its own, so it stands here.
   const std::string layer = !fact_[0].name || layer_shown_ ? "" : layer_text();
-  if (!layer.empty() && h >= tight + 2 * (small + air) + ui::mm(5)) stand(fact_[0].name, quiet, layer, theme::MUTED);
-  if (!said_.left.empty() && h >= tight + ui::mm(9)) stand(left_, quiet, said_.left, theme::MUTED);
+  const std::string left = fitting({said_.left, said_.brief}, quiet, w);
+  if (!layer.empty() && ui::text_width(layer, quiet) <= w && h >= tight + 2 * (small + air) + ui::mm(5)) stand(fact_[0].name, quiet, layer, theme::MUTED);
+  if (!left.empty() && h >= tight + ui::mm(9)) stand(left_, quiet, left, theme::MUTED);
   if (!said_.when.empty()) {
     const Font f = ui::text_width(said_.when, under) <= w ? under : ui::text_width(said_.when, Font::BODY_LARGE) <= w ? Font::BODY_LARGE : Font::BODY;
     stand(when_, f, said_.when, theme::INK);
@@ -284,7 +294,7 @@ int Panel::hero(int x, int foot, int w, int h, bool on_foot) {
     ui::put(number_, x, on_foot ? foot - ui::cap_height(f) : foot);
     return on_foot ? foot : foot + ui::cap_height(f);
   }
-  word_.fit(said_.hero, w, h * 86 / 100, 2);
+  word_.fit(said_.hero, w, std::min(h * 86 / 100, int(ui::mm(large_ ? 30 : 20))), 2);  // words are read, not measured from afar
   const int top = on_foot ? foot - word_.height() - word_.tail() : foot;
   word_.put(x, top);
   return top + word_.height() + word_.tail();
@@ -356,7 +366,7 @@ void Panel::line(int x, int y, int w, int h) {
   lv_obj_set_pos(line_, x, y);
   lv_obj_set_size(line_, w, h);
   ui::set_color(line_, hue_);
-  ui::set_level(line_, s == Printer::DONE ? 1 : s >= Printer::WARMING ? printer_->progress() : 0);
+  ui::set_level(line_, s == Printer::DONE ? 1 : s > Printer::WARMING ? printer_->progress() : 0);
   ui::show(line_, s > Printer::EMPTY);
 }
 
@@ -458,9 +468,9 @@ void Panel::tick(uint32_t now) {
   if (over || printer_->asked() || printer_->no_answer || printer_->course_came || now >= painted_ + 10) printer_->course_came = false, painted_ = now, paint();
 }
 void Panel::pictured(tessera::PictureState state) {
-  const bool none = state != tessera::PictureState::SHOWN;
-  if (none == no_picture_) return;
-  no_picture_ = none;
+  const bool failed = state != tessera::PictureState::SHOWN;
+  if (failed == failed_) return;
+  failed_ = failed;
   paint();
 }
 // Bambu Lab's own words are jokes in every language but one; any other printer's are shown as they are.

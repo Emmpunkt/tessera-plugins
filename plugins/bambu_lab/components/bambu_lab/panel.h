@@ -48,6 +48,8 @@ class Panel {
   void key(KeyId id, int x, int y, int w, int h, const std::string &word, uint32_t icon, lv_color_t ground);
   void track(int x, int y, int w, int h);
   void line(int x, int y, int w, int h);
+  // The first of these that fits this width whole; nothing when none does: a line cut with dots says less than no line.
+  static std::string fitting(std::initializer_list<std::string> says, Font font, int w);
   void text(lv_obj_t *label, Font font, const std::string &says, theme::Role role = theme::MUTED);
   // The ground it lies on, and the one that stands out from it: of a key, a track, a spool's edge.
   lv_color_t ground() const { return room_.page ? ui::color(theme::PAGE) : ui::card_color(); }
@@ -61,6 +63,8 @@ class Panel {
   Printer *printer_ = nullptr;
   Room room_{};
   tessera::Text cover_, address_;
+  tessera::Text made_;       // the picture that was asked for last
+  bool failed_ = false;      // it did not come
   bool no_picture_ = false, layer_shown_ = false, large_ = false;
   int corner_ = 0;  // what the light's key takes of the first line
   uint32_t sure_ = 0, painted_ = 0, drawn_at_ = 0;
