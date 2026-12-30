@@ -190,6 +190,7 @@ states:                        # entities, as Home Assistant has them
     attributes: { unit_of_measurement: EUR/kWh, today: [0.21, 0.24, 0.31] }
 
 commands:                      # answers to the questions of permissions.ha_commands (tessera::send)
+  # (statistics by entity: a question gets only the entities it names; an answer with none of them is for every question)
   "call_service:calendar.get_events":
     calendar.waste: { events: [{ start: "{now+1d}", summary: Paper }] }
 

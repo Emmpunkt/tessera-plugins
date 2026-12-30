@@ -450,10 +450,10 @@ def sample_photo(width, height):
 
 def asked_only(result, data):
     """Of an answer by id (the statistics of entities) only the ids the question names, as Home Assistant gives: a graph of the
-    bed must not show the nozzle's hour because preview.yaml has both."""
+    bed must not show the nozzle's hour because preview.yaml has both. An answer with none of them is one for every question."""
     wanted = data.get('statistic_ids') if isinstance(data, dict) else None
     if isinstance(wanted, list) and isinstance(result, dict):
-        return {key: value for key, value in result.items() if key in wanted}
+        return {key: value for key, value in result.items() if key in wanted} or result
     return result
 
 
