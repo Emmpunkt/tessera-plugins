@@ -1,10 +1,16 @@
 {
  "abi": "ad295c78fb9edc1c",
  "builder": "9609656fc3dde882",
- "built": "2026-12-30T09:32:56Z",
+ "built": "2026-12-30T09:50:27Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
+  "action_pane": {
+   "0.3.0": {
+    "bytes": 72151,
+    "sha256": "c1169dd9a248f711820ad5462a28b0690a59fffb9b9cbdd0f25ee4d273d9b438"
+   }
+  },
   "air_quality": {
    "0.3.1": {
     "bytes": 120723,
