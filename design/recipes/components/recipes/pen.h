@@ -111,7 +111,7 @@ class Drawing {
   // Over the whole card and not only the room inside its margin: a night, water, a hill that runs on to the edge. 0, 0 is
   // then the card's own corner, and the room of the words starts at `left`, `top`. The card is round at its corners
   // (`corner` is the radius) and cuts nothing off: leave what lies outside them empty.
-  struct Card { int left = 0, top = 0, w = 0, h = 0, corner = 0; };
+  struct Card { int left = 0, top = 0, w = 0, h = 0, corner = 0, right = 0, bottom = 0; };
   Card over_card() {
     lv_obj_t *room = lv_obj_get_parent(obj_), *card = lv_obj_get_parent(room);
     lv_obj_update_layout(card);
@@ -121,6 +121,7 @@ class Drawing {
     Card c{std::max<int>(0, in.x1 - out.x1), std::max<int>(0, in.y1 - out.y1)};
     c.w = std::max(lv_area_get_width(&in), lv_area_get_width(&out));
     c.h = std::max(lv_area_get_height(&in), lv_area_get_height(&out));
+    c.right = std::max<int>(0, out.x2 - in.x2), c.bottom = std::max<int>(0, out.y2 - in.y2);
     c.corner = std::min<int>(lv_obj_get_style_radius(card, LV_PART_MAIN), std::min(c.w, c.h) / 2);
     place(-c.left, -c.top, c.w, c.h);
     return c;
@@ -155,6 +156,8 @@ class Field : public Drawing {
     lv_obj_set_size(obj_, part == LEFT ? card_.left + to : card_.w, part == TOP ? card_.top + to : card_.h);
     lv_obj_set_style_pad_left(obj_, card_.left, 0);
     lv_obj_set_style_pad_top(obj_, card_.top, 0);
+    lv_obj_set_style_pad_right(obj_, part == LEFT ? 0 : card_.right, 0);  // so ui::FOOT is the tile's foot in here too
+    lv_obj_set_style_pad_bottom(obj_, part == TOP ? 0 : card_.bottom, 0);
     lv_obj_set_style_radius(obj_, card_.corner, 0);
     lv_obj_set_style_bg_color(obj_, ui::pigment(hue), 0);
     lv_obj_set_style_bg_opa(obj_, coloured() ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
