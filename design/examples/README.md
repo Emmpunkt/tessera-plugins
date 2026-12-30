@@ -43,6 +43,12 @@ Start here for something that lives and feels: one number bends it, colours the 
 
 ![Plant mood on four screens, light and dark](pictures/plant_mood.png)
 
+### [coffee_count](coffee_count)
+
+Start here for a count of the day, and a tap that adds one.
+
+![Coffee count on four screens, light and dark](pictures/coffee_count.png)
+
 ### [pomodoro](pomodoro)
 
 Start here for a timer whose thing changes with it, with a break and a popup.

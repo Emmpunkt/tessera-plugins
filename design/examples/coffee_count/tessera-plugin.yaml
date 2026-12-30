@@ -1,0 +1,21 @@
+# How many cups of coffee today, as a cup seen from above whose milk has a layer for every one of them.
+id: coffee_count
+version: 0.1.0
+api: "0.39"
+icon: coffee-maker
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [fun, home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 16
+
+tiles:
+  - id: today
+    name: tile_name
+    icon: coffee-maker
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1600
+    example: tile_example

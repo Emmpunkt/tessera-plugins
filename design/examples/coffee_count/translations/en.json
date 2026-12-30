@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "name": "Coffee today",
+    "cups": "cup | cups",
+    "none": "None yet",
+    "last": "Last one at {time}",
+    "last_short": "Last at {time}",
+    "last_one": "Last one",
+    "first_today": "First one",
+    "began": "First one at {time}",
+    "more": "{n} more than yesterday",
+    "fewer": "{n} fewer than yesterday",
+    "same": "As many as yesterday",
+    "yesterday": "Yesterday",
+    "yesterday_all": "Yesterday {cups}",
+    "first": "First one yesterday at {time}",
+    "first_one": "First one yesterday",
+    "name_short": "Coffee",
+    "last_least": "Last {time}"
+  },
+  "app": {
+    "name": "Coffee count",
+    "summary": "A cup seen from above, with a layer of milk for every coffee you have had today.",
+    "tile_name": "Coffee today",
+    "tile_example": "5 cups, the last one at 15:20"
+  }
+}

@@ -1,0 +1,4 @@
+# The day is made up in the plugin itself; `cups` shows it before the first one.
+tiles:
+  - { tile: today, name: Coffee today, sizes: [2x2, full, 1x1, 2x1, 1x2, 3x1, 4x1, 1x3, 3x2] }
+  - { tile: today, name: Our coffee, sizes: [2x2, full, 1x2, 2x1], data: { cups: 0 } }
