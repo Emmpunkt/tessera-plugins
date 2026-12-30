@@ -181,8 +181,9 @@ chose for one, under `entities` and the option's id, and is sent again whenever 
 
 Each is bounded as the tile's own entity is, with `updated`: when Home Assistant last heard from it, in seconds since
 1970, so a tile of several sources can say how old its values are. They share what the tile's own entity and data leave
-of the 2.6 KB, so one with long attributes comes as `{"wait": "too_large"}` alone. An option nobody filled in, or one
-of another domain, is not there: say what to choose until it is.
+of the 2.6 KB. When that is too little for a value or a whole sentence, the names of all chosen entities stay behind
+first, and then `updated`: never count on either. What still does not fit comes as `{"wait": "too_large"}` alone. An
+option nobody filled in, or one of another domain, is not there: say what to choose until it is.
 
 A tile without `data` and without `domains` gets `{}`, and so does a tile with `domains` before a person has chosen
 its entity in the editor: say what to do (a word such as "Choose a sensor") until `state` is there. `state` is always
