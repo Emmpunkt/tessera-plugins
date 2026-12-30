@@ -277,17 +277,18 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   // The layer has no column of its own, so it stands here.
   const std::string layer = !fact_[0].name || layer_shown_ ? "" : layer_text();
   // Its own words need a room; without one this says that there is something to read.
-  const bool more = !noted_ && !said_.read.empty();
+  const bool unsaid = said_.when.empty() && !noted_ && !said_.read.empty(), more = !unsaid && !noted_ && !said_.read.empty();
+  const std::string &when = unsaid ? said_.read : said_.when;
   const std::string left = more ? fitting({said_.read}, quiet, w) : fitting({said_.left, said_.brief}, quiet, w);
   if (!layer.empty() && ui::text_width(layer, quiet) <= w && h >= tight + 2 * (small + air) + ui::mm(5)) stand(fact_[0].name, quiet, layer, theme::MUTED);
   if (!left.empty() && h >= tight + ui::mm(9)) {
     stand(left_, quiet, left, theme::MUTED);
     if (more) ui::set_color(left_, alarm_hue());
   }
-  if (!said_.when.empty()) {
-    const Font f = ui::text_width(said_.when, under) <= w ? under : ui::text_width(said_.when, Font::BODY_LARGE) <= w ? Font::BODY_LARGE : Font::BODY;
-    stand(when_, f, said_.when, theme::INK);
-    if (tinted) ui::set_color(when_, alarm_hue());
+  if (!when.empty()) {
+    const Font f = ui::text_width(when, under) <= w ? under : ui::text_width(when, Font::BODY_LARGE) <= w ? Font::BODY_LARGE : Font::BODY;
+    stand(when_, f, when, theme::INK);
+    if (tinted || unsaid) ui::set_color(when_, alarm_hue());
   }
   // Beside the key it may be as high as the room; under it as wide. The larger of the two.
   const int foot = bottom - ui::px(3), below = y + side + air;

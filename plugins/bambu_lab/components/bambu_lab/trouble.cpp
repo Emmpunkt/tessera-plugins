@@ -47,33 +47,44 @@ class TroublePopup : public tessera::Popup {
     const std::string title = p.fault ? said(plugin_, p).hero : std::string(plugin_->text(p.pressing ? "look" : "notice")), words = roomy::plain(trouble.words);
     go_ = p.fault && p.main() == Printer::RESUME, can_look_ = p.can_look();
     high_ = go_ || can_look_ ? std::max(ui::mm(9), ui::line_height(Font::BODY_LARGE) + ui::mm(2)) : 0;
-    const int gap = ui::mm(2), below = ui::cap_height(Font::BODY) + ui::mm(3) + (high_ ? high_ + ui::mm(4) : 0);
-    int y = c_.key + ui::mm(3);
-    y += place(title_, title, c_.height - y, y, {Font::HEADLINE, Font::BODY_LARGE}) + ui::mm(1);
-    y += place(words_, words, c_.height - y - below, y, {Font::BODY_LARGE, Font::BODY}) + ui::mm(2);
+    const int gap = ui::mm(2), small = ui::cap_height(Font::BODY), code = *trouble.code ? small + ui::mm(2) : 0, foot = high_ ? high_ + ui::mm(4) : 0;
     ui::set_text(code_, trouble.code);
     ui::show(code_, *trouble.code);
-    if (*trouble.code) y = ui::put(code_, 0, y, c_.width) + ui::mm(4);
+    const int under = c_.key + ui::mm(3), named = std::min(wrapped_height(title, Font::BODY_LARGE, c_.width), 2 * ui::line_height(Font::BODY_LARGE)) + ui::mm(1);
+    int y;
+    if (under + named + wrapped_height(words, Font::BODY, c_.width) + code + foot <= c_.height) {
+      y = under + place(title_, title, 0, under, c_.width, named + ui::mm(4), {Font::HEADLINE, Font::BODY_LARGE}) + ui::mm(1);
+      y += place(words_, words, 0, y, c_.width, c_.height - y - code - foot, {Font::BODY_LARGE, Font::BODY});
+      if (code) y = ui::put(code_, 0, y + ui::mm(2), c_.width);
+    } else {
+      // On a low glass the name and the code stand beside the sign, so that the words have the room.
+      const int x = c_.key + gap, w = c_.width - x - c_.corner, line = ui::line_height(Font::BODY_LARGE), top = std::max(0, (c_.key - line - (code ? small + ui::mm(1) : 0)) / 2);
+      place(title_, title, x, top, w, line, {Font::BODY_LARGE, Font::BODY});
+      if (code) ui::put(code_, x, top + line + ui::mm(1), w);
+      y = c_.key + gap;
+      y += place(words_, words, 0, y, c_.width, c_.height - y - foot, {Font::BODY_LARGE, Font::BODY});
+    }
+    y += ui::mm(4);
     keys_ = y, split_ = can_look_ && go_ ? (c_.width + gap) / 2 : 0;
     ui::show(look_.part(), can_look_);
     ui::show(go_on_.part(), go_);
-    look_.fill(theme::TRACK), go_on_.fill(theme::ACCENT);
+    look_.fill(theme::TRACK), go_on_.fill(ui::pigment(Hue::ORANGE));
     if (can_look_) look_.place(0, y, go_ ? split_ - gap : c_.width, high_, plugin_->text("inside"), ICON_CAMERA);
     if (go_) go_on_.place(split_, y, c_.width - split_, high_, plugin_->text("go_on"));
   }
   // The larger font that leaves it whole, and else the smaller, cut at whole lines. Returns how high it is.
-  int place(lv_obj_t *label, const std::string &says, int room, int y, std::initializer_list<Font> fonts) const {
+  int place(lv_obj_t *label, const std::string &says, int x, int y, int w, int room, std::initializer_list<Font> fonts) const {
     Font font = Font::BODY;
     int high = 0;
     for (const Font f : fonts) {
-      font = f, high = wrapped_height(says, f, c_.width);
+      font = f, high = wrapped_height(says, f, w);
       if (high <= room) break;
     }
     if (high > room) high = std::max(1, room / ui::line_height(font)) * ui::line_height(font);
     ui::set_font(label, font);
     ui::set_text(label, says);
-    lv_obj_set_pos(label, 0, y);
-    lv_obj_set_size(label, c_.width, high);
+    lv_obj_set_pos(label, x, y);
+    lv_obj_set_size(label, w, high);
     return high;
   }
 
