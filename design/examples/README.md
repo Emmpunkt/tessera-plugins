@@ -91,6 +91,12 @@ Start here for a way from here to there with something on it: a road, a line, a 
 
 ![Traffic on four screens, light and dark](pictures/traffic.png)
 
+### [slept_well](slept_well)
+
+Start here for several people or things compared, with their letters as the picture.
+
+![Slept well on four screens, light and dark](pictures/slept_well.png)
+
 ### [bathroom_free](bathroom_free)
 
 Start here for yes or no, taken or free, that is read from the end of the landing.

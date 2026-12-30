@@ -1,0 +1,13 @@
+# Invented people, invented nights: one bad night, a morning all slept well, and before the first night.
+tiles:
+  - tile: slept
+    name: Slept
+    sizes: [1x1, 2x1, 1x2, 2x2, full]
+    data: { people: [{ name: Eva, minutes: 490, woke: 0 }, { name: Finn, minutes: 310, woke: 3 }, { name: Noor, minutes: 560, woke: 0 }, { name: Milo, minutes: 420, woke: 1 }] }
+  - tile: slept
+    name: Everybody
+    sizes: [1x1, 2x2]
+    data: { people: [{ name: Eva, minutes: 480, woke: 0 }, { name: Finn, minutes: 530, woke: 0 }, { name: Noor, minutes: 560, woke: 0 }, { name: Milo, minutes: 500, woke: 1 }] }
+  - tile: slept
+    name: No night
+    sizes: [1x1, 2x1]
