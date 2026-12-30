@@ -12,7 +12,7 @@ requires:
   esphome: 2026.6.2
   psram: true   # the model is a picture; a 4 MB board has no memory for it and no room for the rest
 boards: any
-flash_kb: 28
+flash_kb: 95
 
 permissions:
   home_assistant_actions: [button.press, light.turn_on, light.turn_off, select.select_option]
