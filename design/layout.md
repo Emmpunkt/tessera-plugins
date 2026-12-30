@@ -1,13 +1,26 @@
 # How each size is built
 
 A tile's room is `context.width` by `context.height`; the card's own margin is already off. Never decide by
-`context.columns`: a cell is 132 by 37 pixels on a 2.8-inch screen and 420 by 130 on a 4.3-inch one. Decide by
+`context.columns`: a cell is 130 by 39 pixels on a 2.8-inch screen and 416 by 127 on a 4.3-inch one. Decide by
 millimetres and by shape:
 
 ```cpp
 tall_ = h_ >= ui::mm(26) || h_ * 10 > w_ * 7;            // words over the drawing; else words beside it
 page_ = tall_ && h_ >= ui::mm(48) && w_ >= ui::mm(50);   // room for facts, hours, a longer list
 ```
+
+What a tile gets on the bench's four screens, on the grid each of them starts with (measured; a person may choose another grid, so plan
+with these and never write them in the code):
+
+| Size | 2.8-inch (CYD) | 4-inch square | 4.3-inch standing | 10-inch |
+|---|---|---|---|---|
+| 1x1 | 130 x 39, 23 x 7 mm | 192 x 92, 28 x 14 mm | 416 x 127, 48 x 15 mm | 218 x 109, 36 x 18 mm |
+| 2x1 | 284 x 39, 50 x 7 mm | 422 x 92, 62 x 14 mm | | 470 x 109, 78 x 18 mm |
+| 1x2 | 130 x 92, 23 x 16 mm | 192 x 222, 28 x 33 mm | 416 x 300, 48 x 34 mm | 218 x 253, 36 x 42 mm |
+| 2x2 | 284 x 92, 50 x 16 mm | 422 x 222, 62 x 33 mm | | 471 x 253, 78 x 42 mm |
+| The page | 284 x 149, 50 x 26 mm | 422 x 351, 62 x 52 mm | 416 x 644, 48 x 74 mm | 1228 x 685, 205 x 114 mm |
+
+Four rooms to design for, then: the CYD's cell (7 mm high: two lines and no more), a flat one, a tall one, a page.
 
 ## Flat: a cell, or two beside each other
 
