@@ -920,13 +920,15 @@ def kept_in_chip(folder):
 
 def main():
     folders = [Path(arg) for arg in sys.argv[1:]] or [
-        *(f for f in sorted((ROOT / 'plugins').iterdir()) if (f / 'tessera-plugin.yaml').is_file()), ROOT / 'template']
+        *(f for f in sorted((ROOT / 'plugins').iterdir()) if (f / 'tessera-plugin.yaml').is_file()), ROOT / 'template',
+        *(f.parent for f in sorted((ROOT / 'design').glob('examples/*/tessera-plugin.yaml')))]
     checked = {}
     for folder in folders:
         raw, *_ = check_folder(folder)
         manifest = pm().check(raw)
         checked[manifest['id']] = manifest
-        template = Path(folder).resolve() == (ROOT / 'template').resolve()
+        # The template and the design's examples are never on the Plugins page: they need no picture for it.
+        template = Path(folder).resolve() == (ROOT / 'template').resolve() or 'examples' in Path(folder).parts
         hint = '' if template or (Path(folder) / STORE_IMAGE).is_file() else \
             f' (no {STORE_IMAGE} yet: python3 tools/store_image.py {folder} makes its picture on the Plugins page)'
         # Text and List came with plugin API 0.10: an older plugin keeps building on released screens as it is.

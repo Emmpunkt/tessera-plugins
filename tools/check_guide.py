@@ -2,6 +2,8 @@
 
 Somebody who follows the guide to the letter must get a plugin that builds. This reads the names of the plugin API in the
 Markdown (`ui::fit`, `theme::MUTED`, `Font::DIGITS`, `Hue::BLUE`, ...) and looks each up in the headers of the Tessera given.
+And the examples of design/examples draw with the toolbox as the recipes have it: a copy that went its own way teaches two
+things at once.
 """
 import re
 import sys
@@ -18,6 +20,18 @@ def body(text, start):
     return re.sub(r'//[^\n]*', '', text[at.end():text.index('};', at.end())])
 
 
+def copies():
+    """The toolbox files of the examples that are not the recipes' own, but for the namespace; where to copy them from."""
+    own = ROOT / 'design/recipes/components/recipes'
+    wrong = []
+    for path in sorted(ROOT.glob('design/examples/*/components/*/*.h')):
+        source = own / path.name
+        if path.name in ('pen.h', 'letters.h', 'dots.h') and \
+                path.read_text() != source.read_text().replace('esphome::recipes', f'esphome::{path.parent.name}'):
+            wrong.append(f'{path.relative_to(ROOT)}: not {source.relative_to(ROOT)} with its own namespace')
+    return wrong
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -28,7 +42,7 @@ def main():
     for name in re.findall(r'enum class (\w+)', api):
         known[name] = set(re.findall(r'\b[A-Z][A-Z0-9_]*\b', body(api, f'enum class {name}')))
     functions = set(re.findall(r'\b([a-z_]\w*)\(', api))
-    wrong = []
+    wrong = copies()
     for path in sorted([*ROOT.glob('*.md'), *ROOT.glob('docs/*.md'), *ROOT.glob('design/**/*.md')]):
         for number, line in enumerate(path.read_text().splitlines(), 1):
             for kind, name in re.findall(r'\b(\w+)::([A-Z][A-Z0-9_]*)\b(?!\.\.\.)', line):
