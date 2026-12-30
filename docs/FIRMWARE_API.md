@@ -1,4 +1,4 @@
-# The firmware API (plugin API 0.39)
+# The firmware API (plugin API 0.40)
 
 A plugin's code runs on the screen as an ESPHome component. It talks to Tessera's core through one header:
 
@@ -10,7 +10,7 @@ The header lives in the Tessera repository at `components/smart_display/plugin_a
 page explains it. Everything is in namespace `tessera`.
 
 A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.40"` for the parts those
-brought; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
+brought; the plugin API 0.40 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
 
 A plugin adds to the screen in a few kinds of parts: tiles on a page, cards over the page, tap actions for Tessera's own
 tiles, items in the top bar, rows on the settings page, (0.14) screensavers, which the screen shows over the whole
