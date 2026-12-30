@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-12-30T10:43:22Z",
+ "generated": "2026-12-30T10:48:47Z",
  "plugin_api": "0.39",
  "blocked": [],
  "featured": [
@@ -76,6 +76,11 @@
   "custom_card": {
    "repo": "https://github.com/stofle/tessera-plugin-custom-card",
    "repo_id": 1412296533,
+   "path": "."
+  },
+  "datetime_input": {
+   "repo": "https://github.com/joshburkard/tessera-plugin-datetime-input",
+   "repo_id": 1507311306,
    "path": "."
   },
   "dwd_rain": {
@@ -221,6 +226,11 @@
   "radio": {
    "repo": "https://github.com/kuehnhackel/tessera-radio",
    "repo_id": 1482017530,
+   "path": "."
+  },
+  "recover_screensaver": {
+   "repo": "https://github.com/ukuederli/tessera-plugin-recover-screensaver",
+   "repo_id": 1517177209,
    "path": "."
   },
   "samsung_washer": {
@@ -10603,6 +10613,532 @@
    "image": "store.png"
   },
   {
+   "id": "datetime_input",
+   "repo": "https://github.com/joshburkard/tessera-plugin-datetime-input",
+   "repo_id": 1507311306,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.2.5",
+    "sha": "8b0228f8271cacd23619d67923574f3cf46b81a0",
+    "date": "2026-12-29",
+    "tag": "0.2.5"
+   },
+   "manifest": {
+    "id": "datetime_input",
+    "version": "0.2.5",
+    "api": "0.30",
+    "icon": "calendar",
+    "maintainer": "joshburkard",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "time",
+     "home"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 24,
+    "attributes": [
+     "ai-developed"
+    ],
+    "tiles": [
+     {
+      "id": "datetime",
+      "name": "tile_name",
+      "sizes": {
+       "min": "1x1",
+       "max": "9x9"
+      },
+      "memory": 1500,
+      "domains": [
+       "input_datetime"
+      ],
+      "attributes": [
+       "has_date",
+       "has_time"
+      ],
+      "example": "tile_example",
+      "preview": {
+       "title": "{name}",
+       "value": "{state}"
+      },
+      "options": [
+       {
+        "id": "display",
+        "kind": "choice",
+        "label": "opt_display",
+        "default": "name_value",
+        "choices": [
+         {
+          "value": "name_value",
+          "label": "display_name_value"
+         },
+         {
+          "value": "large",
+          "label": "display_large"
+         }
+        ]
+       },
+       {
+        "id": "roll_name",
+        "kind": "toggle",
+        "label": "opt_roll_name",
+        "default": false
+       },
+       {
+        "id": "roll_second",
+        "kind": "toggle",
+        "label": "opt_roll_second",
+        "default": false
+       },
+       {
+        "id": "tap",
+        "kind": "choice",
+        "label": "opt_tap",
+        "default": "automatic",
+        "choices": [
+         {
+          "value": "automatic",
+          "label": "tap_automatic"
+         },
+         {
+          "value": "control",
+          "label": "tap_control"
+         },
+         {
+          "value": "view_only",
+          "label": "tap_view_only"
+         }
+        ]
+       },
+       {
+        "id": "pastel_color",
+        "kind": "choice",
+        "label": "opt_pastel_color",
+        "default": "none",
+        "choices": [
+         {
+          "value": "none",
+          "label": "color_none"
+         },
+         {
+          "value": "red",
+          "label": "color_red"
+         },
+         {
+          "value": "orange",
+          "label": "color_orange"
+         },
+         {
+          "value": "yellow",
+          "label": "color_yellow"
+         },
+         {
+          "value": "green",
+          "label": "color_green"
+         },
+         {
+          "value": "mint",
+          "label": "color_mint"
+         },
+         {
+          "value": "blue",
+          "label": "color_blue"
+         },
+         {
+          "value": "purple",
+          "label": "color_purple"
+         },
+         {
+          "value": "pink",
+          "label": "color_pink"
+         },
+         {
+          "value": "gray",
+          "label": "color_gray"
+         }
+        ]
+       },
+       {
+        "id": "date_format",
+        "kind": "choice",
+        "label": "opt_date_format",
+        "default": "dmy_dot",
+        "choices": [
+         {
+          "value": "dmy_dot",
+          "label": "date_dmy_dot"
+         },
+         {
+          "value": "ymd_dash",
+          "label": "date_ymd_dash"
+         },
+         {
+          "value": "mdy_slash",
+          "label": "date_mdy_slash"
+         },
+         {
+          "value": "dmy_slash",
+          "label": "date_dmy_slash"
+         }
+        ]
+       },
+       {
+        "id": "time_format",
+        "kind": "choice",
+        "label": "opt_time_format",
+        "default": "24",
+        "choices": [
+         {
+          "value": "24",
+          "label": "time_24"
+         },
+         {
+          "value": "12",
+          "label": "time_12"
+         }
+        ]
+       },
+       {
+        "id": "seconds",
+        "kind": "toggle",
+        "label": "opt_seconds",
+        "default": false
+       }
+      ]
+     }
+    ],
+    "cards": [
+     {
+      "id": "editor",
+      "name": "card_name",
+      "wide": true
+     }
+    ],
+    "permissions": {
+     "read_entities": [
+      "input_datetime"
+     ],
+     "home_assistant_actions": [
+      "input_datetime.set_datetime"
+     ]
+    }
+   },
+   "translations": {
+    "de": {
+     "_meta": {
+      "name": "Deutsch"
+     },
+     "screen": {
+      "choose_entity": "Datums-/Zeit-Entität wählen",
+      "waiting": "Warte auf Home Assistant",
+      "unavailable": "Nicht verfügbar",
+      "invalid": "Datum/Uhrzeit ungültig",
+      "changed": "In Home Assistant geändert",
+      "send_failed": "Senden fehlgeschlagen",
+      "hour": "Stunde",
+      "minute": "Minute",
+      "period_label": "AM / PM",
+      "period_am": "AM",
+      "period_pm": "PM",
+      "next": "Weiter",
+      "save": "Speichern",
+      "month_1": "Januar",
+      "month_2": "Februar",
+      "month_3": "März",
+      "month_4": "April",
+      "month_5": "Mai",
+      "month_6": "Juni",
+      "month_7": "Juli",
+      "month_8": "August",
+      "month_9": "September",
+      "month_10": "Oktober",
+      "month_11": "November",
+      "month_12": "Dezember",
+      "weekday_1": "M",
+      "weekday_2": "D",
+      "weekday_3": "M",
+      "weekday_4": "D",
+      "weekday_5": "F",
+      "weekday_6": "S",
+      "weekday_7": "S"
+     },
+     "app": {
+      "name": "Datum und Uhrzeit",
+      "summary": "Einen Home-Assistant-Helfer für Datum und/oder Uhrzeit anzeigen und einstellen.",
+      "tile_name": "Datum und Uhrzeit",
+      "tile_example": "2026-12-22 07:30:00",
+      "card_name": "Datum und Uhrzeit bearbeiten",
+      "opt_display": "Anzeige",
+      "display_name_value": "Name und Wert",
+      "display_large": "Großer Wert",
+      "opt_roll_name": "Langen Namen laufen lassen",
+      "opt_roll_second": "Langen Wert laufen lassen",
+      "opt_tap": "Beim Tippen",
+      "tap_automatic": "Automatisch",
+      "tap_control": "Steuerung öffnen",
+      "tap_view_only": "Nur anzeigen",
+      "opt_pastel_color": "Pastellhintergrund",
+      "color_none": "Keiner",
+      "color_red": "Rot",
+      "color_orange": "Orange",
+      "color_yellow": "Gelb",
+      "color_green": "Grün",
+      "color_mint": "Mint",
+      "color_blue": "Blau",
+      "color_purple": "Violett",
+      "color_pink": "Rosa",
+      "color_gray": "Grau",
+      "opt_date_format": "Datumsformat",
+      "date_dmy_dot": "dd.MM.yyyy",
+      "date_ymd_dash": "yyyy-MM-dd",
+      "date_mdy_slash": "MM/dd/yyyy",
+      "date_dmy_slash": "dd/MM/yyyy",
+      "opt_time_format": "Uhrzeitformat",
+      "time_24": "24-Stunden",
+      "time_12": "12-Stunden (AM/PM)",
+      "opt_seconds": "Sekunden anzeigen"
+     }
+    },
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "choose_entity": "Choose a date/time helper",
+      "waiting": "Waiting for Home Assistant",
+      "unavailable": "Unavailable",
+      "invalid": "Invalid date/time",
+      "changed": "Changed in Home Assistant",
+      "send_failed": "Could not send",
+      "hour": "Hour",
+      "minute": "Minute",
+      "period_label": "AM / PM",
+      "period_am": "AM",
+      "period_pm": "PM",
+      "next": "Next",
+      "save": "Save",
+      "month_1": "January",
+      "month_2": "February",
+      "month_3": "March",
+      "month_4": "April",
+      "month_5": "May",
+      "month_6": "June",
+      "month_7": "July",
+      "month_8": "August",
+      "month_9": "September",
+      "month_10": "October",
+      "month_11": "November",
+      "month_12": "December",
+      "weekday_1": "M",
+      "weekday_2": "T",
+      "weekday_3": "W",
+      "weekday_4": "T",
+      "weekday_5": "F",
+      "weekday_6": "S",
+      "weekday_7": "S"
+     },
+     "app": {
+      "name": "Date and time input",
+      "summary": "View and set a Home Assistant date and/or time helper.",
+      "tile_name": "Date and time",
+      "tile_example": "2026-12-22 07:30:00",
+      "card_name": "Edit date and time",
+      "opt_display": "Display",
+      "display_name_value": "Name and value",
+      "display_large": "Large value",
+      "opt_roll_name": "Roll a long name",
+      "opt_roll_second": "Roll a long value",
+      "opt_tap": "On tap",
+      "tap_automatic": "Automatic",
+      "tap_control": "Open control",
+      "tap_view_only": "View only",
+      "opt_pastel_color": "Pastel background",
+      "color_none": "None",
+      "color_red": "Red",
+      "color_orange": "Orange",
+      "color_yellow": "Yellow",
+      "color_green": "Green",
+      "color_mint": "Mint",
+      "color_blue": "Blue",
+      "color_purple": "Purple",
+      "color_pink": "Pink",
+      "color_gray": "Gray",
+      "opt_date_format": "Date format",
+      "date_dmy_dot": "dd.MM.yyyy",
+      "date_ymd_dash": "yyyy-MM-dd",
+      "date_mdy_slash": "MM/dd/yyyy",
+      "date_dmy_slash": "dd/MM/yyyy",
+      "opt_time_format": "Time format",
+      "time_24": "24-hour",
+      "time_12": "12-hour (AM/PM)",
+      "opt_seconds": "Show seconds"
+     }
+    },
+    "fr": {
+     "_meta": {
+      "name": "Français"
+     },
+     "screen": {
+      "choose_entity": "Choisir un assistant date/heure",
+      "waiting": "En attente de Home Assistant",
+      "unavailable": "Indisponible",
+      "invalid": "Date/heure invalide",
+      "changed": "Modifié dans Home Assistant",
+      "send_failed": "Échec de l'envoi",
+      "hour": "Heure",
+      "minute": "Minute",
+      "period_label": "AM / PM",
+      "period_am": "AM",
+      "period_pm": "PM",
+      "next": "Suivant",
+      "save": "Enregistrer",
+      "month_1": "Janvier",
+      "month_2": "Février",
+      "month_3": "Mars",
+      "month_4": "Avril",
+      "month_5": "Mai",
+      "month_6": "Juin",
+      "month_7": "Juillet",
+      "month_8": "Août",
+      "month_9": "Septembre",
+      "month_10": "Octobre",
+      "month_11": "Novembre",
+      "month_12": "Décembre",
+      "weekday_1": "L",
+      "weekday_2": "M",
+      "weekday_3": "M",
+      "weekday_4": "J",
+      "weekday_5": "V",
+      "weekday_6": "S",
+      "weekday_7": "D"
+     },
+     "app": {
+      "name": "Date et heure",
+      "summary": "Afficher et définir un assistant Home Assistant pour la date et/ou l'heure.",
+      "tile_name": "Date et heure",
+      "tile_example": "2026-12-22 07:30:00",
+      "card_name": "Modifier la date et l'heure",
+      "opt_display": "Affichage",
+      "display_name_value": "Nom et valeur",
+      "display_large": "Grande valeur",
+      "opt_roll_name": "Faire défiler un nom long",
+      "opt_roll_second": "Faire défiler une valeur longue",
+      "opt_tap": "Au toucher",
+      "tap_automatic": "Automatique",
+      "tap_control": "Ouvrir les commandes",
+      "tap_view_only": "Affichage seul",
+      "opt_pastel_color": "Arrière-plan pastel",
+      "color_none": "Aucun",
+      "color_red": "Rouge",
+      "color_orange": "Orange",
+      "color_yellow": "Jaune",
+      "color_green": "Vert",
+      "color_mint": "Menthe",
+      "color_blue": "Bleu",
+      "color_purple": "Violet",
+      "color_pink": "Rose",
+      "color_gray": "Gris",
+      "opt_date_format": "Format de date",
+      "date_dmy_dot": "dd.MM.yyyy",
+      "date_ymd_dash": "yyyy-MM-dd",
+      "date_mdy_slash": "MM/dd/yyyy",
+      "date_dmy_slash": "dd/MM/yyyy",
+      "opt_time_format": "Format d'heure",
+      "time_24": "24 heures",
+      "time_12": "12 heures (AM/PM)",
+      "opt_seconds": "Afficher les secondes"
+     }
+    },
+    "nl": {
+     "_meta": {
+      "name": "Nederlands"
+     },
+     "screen": {
+      "choose_entity": "Kies een datum-/tijdhulp",
+      "waiting": "Wachten op Home Assistant",
+      "unavailable": "Niet beschikbaar",
+      "invalid": "Ongeldige datum/tijd",
+      "changed": "Gewijzigd in Home Assistant",
+      "send_failed": "Verzenden mislukt",
+      "hour": "Uur",
+      "minute": "Minuut",
+      "period_label": "AM / PM",
+      "period_am": "AM",
+      "period_pm": "PM",
+      "next": "Volgende",
+      "save": "Opslaan",
+      "month_1": "Januari",
+      "month_2": "Februari",
+      "month_3": "Maart",
+      "month_4": "April",
+      "month_5": "Mei",
+      "month_6": "Juni",
+      "month_7": "Juli",
+      "month_8": "Augustus",
+      "month_9": "September",
+      "month_10": "Oktober",
+      "month_11": "November",
+      "month_12": "December",
+      "weekday_1": "M",
+      "weekday_2": "D",
+      "weekday_3": "W",
+      "weekday_4": "D",
+      "weekday_5": "V",
+      "weekday_6": "Z",
+      "weekday_7": "Z"
+     },
+     "app": {
+      "name": "Datum en tijd",
+      "summary": "Een Home Assistant-hulpfunctie voor datum en/of tijd bekijken en instellen.",
+      "tile_name": "Datum en tijd",
+      "tile_example": "2026-12-22 07:30:00",
+      "card_name": "Datum en tijd wijzigen",
+      "opt_display": "Weergave",
+      "display_name_value": "Naam en waarde",
+      "display_large": "Grote waarde",
+      "opt_roll_name": "Lange naam laten rollen",
+      "opt_roll_second": "Lange waarde laten rollen",
+      "opt_tap": "Bij tikken",
+      "tap_automatic": "Automatisch",
+      "tap_control": "Bediening openen",
+      "tap_view_only": "Alleen bekijken",
+      "opt_pastel_color": "Pastelachtergrond",
+      "color_none": "Geen",
+      "color_red": "Rood",
+      "color_orange": "Oranje",
+      "color_yellow": "Geel",
+      "color_green": "Groen",
+      "color_mint": "Mint",
+      "color_blue": "Blauw",
+      "color_purple": "Paars",
+      "color_pink": "Roze",
+      "color_gray": "Grijs",
+      "opt_date_format": "Datumnotatie",
+      "date_dmy_dot": "dd.MM.yyyy",
+      "date_ymd_dash": "yyyy-MM-dd",
+      "date_mdy_slash": "MM/dd/yyyy",
+      "date_dmy_slash": "dd/MM/yyyy",
+      "opt_time_format": "Tijdnotatie",
+      "time_24": "24-uurs",
+      "time_12": "12-uurs (AM/PM)",
+      "opt_seconds": "Seconden tonen"
+     }
+    }
+   },
+   "readme": {
+    "en": "# Date and time input\n\nA Tessera plugin for displaying and editing Home Assistant `input_datetime` helpers. It detects whether the helper has a date, a time, or both.\n\n## Setup\n\n1. Install the plugin in Tessera and add it to your screen.\n2. Add the **Date and time** tile in Layout and choose an `input_datetime` entity.\n3. Build and install the screen. Enable Home Assistant actions for the screen.\n\nFor local testing, place this folder at `/config/tessera-plugins/datetime_input` on the Home Assistant host; Tessera lists it as a test plugin. Alternatively, publish the folder as a GitHub repository and add its URL in Tessera.\n\n## Use\n\nTap the tile to open the editor. For a date, use the arrows to browse months and tap a day. Tap the month and year heading to choose another year. For a time, choose the hour and minute from the side-by-side lists; in 12-hour mode also select AM or PM. The existing seconds are retained even when hidden. For a helper with both date and time, tap **Next** after choosing the date; Back returns to the calendar. Tap **Save** to send the complete value. Back from the first page cancels.\n\nThe tile follows Home Assistant's confirmed state. If the entity changes while the editor is open, the draft is replaced with the new state. Unavailable or invalid entities cannot be edited. A successful send is not a confirmation that Home Assistant applied the action; check the tile for the resulting state.\n\n### Tile options\n\n- **Name:** use Tessera's name field, or leave it empty to use the entity's name.\n- **Display:** show the name above the value, or show a large value without the name.\n- **Rolling:** independently roll a long name or value.\n- **On tap:** automatic and open control open the editor; view only disables editing.\n- **Pastel background:** select a color or none. If you used the previous blue-background toggle, select **Blue** again.\n- **Date format:** `dd.MM.yyyy` (default), `yyyy-MM-dd`, `MM/dd/yyyy`, or `dd/MM/yyyy`.\n- **Time format:** 24-hour `HH:mm` (default), or 12-hour with AM/PM. Optionally show seconds.\n\nFormats are per tile: Home Assistant's per-user frontend preferences are not provided to the plugin. They affect presentation and the 12-hour picker, not the Home Assistant action format. The screen fits the largest available font to the value; a date and time may appear on two lines when space permits. Tessera's fallback editor preview uses its own fixed font size and raw entity state, so it may not reflect these options. A compatible firmware-preview module is needed to show the plugin's actual rendering in the editor.\n\nFor catalogue releases, Tessera builds the module for supported Screen Manager previews. Plugins installed directly by GitHub link use the fallback preview instead. A local test plugin can provide its own compatible module at `.preview/datetime_input.wasm`.\n\nRequires a Tessera firmware with plugin API 0.30 or later and ESPHome 2026.6.2 or later. Test the plugin on your screen before relying on it.\n\nThe plugin has been run on the CYD 2.8-inch (ESP32-2432S028) and Waveshare 4-inch 480×480 (ESP32-S3-Touch-LCD-4) screens.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.2.5\n\n- Regenerate the catalogue image with Tessera's official tool.\n\n## 0.2.4\n\n- Remove tile icons and the dependency on Tessera's internal icon table.\n- Move the 12-hour picker and tile period labels into translations.\n\n## 0.2.3\n\n- Allow Tessera to build a browser preview module for catalogue releases.\n\n## 0.2.2\n\n- Show a larger value with the name, or a value without the name.\n- Remove the additional-line options and the previous blue-background toggle.\n- Add Dutch, German, and French translations.\n\n## 0.2.1\n\n- Distinguish normal and large value layouts and show custom text when the tile has room.\n- Add icon and pastel-color choices while preserving previous icon and blue-background settings.\n\n## 0.2.0\n\n- Add tile display, text, tap, icon, background, and date/time format options.\n- Add a 12-hour time picker and keep seconds when editing.\n- Require Tessera plugin API 0.30 or later.\n\n## 0.1.2\n\n- Enlarge the displayed date and time to fit the tile.\n\n## 0.1.1\n\n- Replace field-by-field editing with a calendar and hour/minute selectors.\n\n## 0.1.0\n\n- Add a tile and editor for date-only, time-only, and date-and-time helpers.\n"
+   },
+   "image": "store.png"
+  },
+  {
    "id": "dwd_rain",
    "repo": "https://github.com/hflocki/tessera-dwd-rain",
    "repo_id": 1425984852,
@@ -18689,6 +19225,139 @@
    },
    "changelog": {
     "en": "# Changelog\n\n## 0.1.1\n- The README says the screen it was tried on, and how a station plays by voice with the Voice assistant plugin.\n\n## 0.1.0\n- First version: the tile Radio with keys of up to 16 stations, found by name in the editor (the Radio Browser\n  directory) or typed in with their address, played on a media player of Home Assistant; what plays and the volume\n  over them, quieter, stop and louder under them.\n"
+   },
+   "image": "store.png"
+  },
+  {
+   "id": "recover_screensaver",
+   "repo": "https://github.com/ukuederli/tessera-plugin-recover-screensaver",
+   "repo_id": 1517177209,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.1.0",
+    "sha": "3ad7e5b5214b49bf2ca430dc4d095aa4b4e2375c",
+    "date": "2026-12-29",
+    "tag": "v0.1.0"
+   },
+   "manifest": {
+    "id": "recover_screensaver",
+    "version": "0.1.0",
+    "api": "0.33",
+    "icon": "weather-night",
+    "maintainer": "ukuederli",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "home"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": [
+     "cyd",
+     "cyd9342",
+     "guition",
+     "jc8012p4a1",
+     "jc8012p4a1v2",
+     "jc8012p4a1v3",
+     "waveshare4b",
+     "waveshare35",
+     "jc1060p470",
+     "jc1060p470v2",
+     "hosyond40",
+     "jc3248w535",
+     "waveshare7b",
+     "sunton8048s070",
+     "tab5",
+     "jc8048w550ci",
+     "wavesharep4",
+     "reterminald1001",
+     "jc4880p443",
+     "crowpanel101",
+     "waveshare4v4",
+     "sensecapd1",
+     "freenovefnk0104s",
+     "wt32sc01plus",
+     "wavesharep47b",
+     "wavesharep47",
+     "waveshare101",
+     "waveshare101v3",
+     "waveshare43c",
+     "wt32sc01",
+     "wavesharep443"
+    ],
+    "flash_kb": 6,
+    "savers": [
+     {
+      "id": "pattern",
+      "name": "saver_name",
+      "icon": "weather-night",
+      "step": "own",
+      "when": "always",
+      "memory": 9000,
+      "example": "saver_example",
+      "options": [
+       {
+        "id": "minutes",
+        "kind": "number",
+        "label": "minutes",
+        "hint": "minutes_hint",
+        "default": 15,
+        "min": 1,
+        "max": 240
+       },
+       {
+        "id": "dark",
+        "kind": "toggle",
+        "label": "dark",
+        "hint": "dark_hint",
+        "default": true
+       }
+      ]
+     }
+    ]
+   },
+   "translations": {
+    "de": {
+     "_meta": {
+      "name": "Deutsch"
+     },
+     "screen": {},
+     "app": {
+      "name": "Recover-Bildschirmschoner",
+      "summary": "Ein dunkler Bildschirm im Standby, mit wechselndem Muster hinter dem ausgeschalteten Licht gegen eingebrannte Bilder.",
+      "saver_name": "Recover-Bildschirmschoner",
+      "saver_example": "Fürs Auge schwarz, dahinter zufällige Farben",
+      "minutes": "Neues Muster alle (Minuten)",
+      "minutes_hint": "Wie lange ein Muster steht.",
+      "dark": "Hintergrundlicht aus",
+      "dark_hint": "Aus: zeigt das Muster mit der Standby-Helligkeit, zum Ansehen."
+     }
+    },
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {},
+     "app": {
+      "name": "Recover screensaver",
+      "summary": "A dark screen in standby, with a changing pattern behind the switched-off backlight against image retention.",
+      "saver_name": "Recover screensaver",
+      "saver_example": "Black to the eye, random colors behind it",
+      "minutes": "New pattern every (minutes)",
+      "minutes_hint": "How long one pattern stands.",
+      "dark": "Backlight off",
+      "dark_hint": "Off: shows the pattern at the standby brightness, to look at it."
+     }
+    }
+   },
+   "readme": {
+    "en": "# Recover screensaver\n\nA screen that is dark at night and still gives its pixels something to do. In standby the backlight is off, and behind\nit the glass shows random colors, pixel by pixel. A new pattern comes every 15 minutes, against image retention.\n\n## Set up\n\n1. Add the plugin to a screen in Tessera. The screen builds once. After that the plugin is there, but not in use yet:\n   nothing shows on the screen, and the Plugins page has no settings for it.\n2. In Tessera on your computer, open the screen's **Screen settings** tab and turn on **Auto standby**.\n3. Set **Standby brightness** and **Night brightness** to **5 %**, the lowest step above 0. At 0 Tessera shows no\n   screensaver at all. The plugin switches the light off itself, so the screen is dark all the same.\n4. Under **Screensaver** turn on **Show in standby**. Only then the list and its button appear.\n5. Below the list choose **Add from plugins** and then **Recover screensaver**. Its settings open.\n6. Drag it to the top of the list, or turn the other steps off: the first step that has something to show wins.\n\nTo see that it works, turn **Backlight off** off for a moment: in standby the pattern shows dimly.\n\n| Setting | What it does |\n|---|---|\n| New pattern every (minutes) | 1 to 240, 15 to start with. Every second pattern is the exact opposite of the one before. |\n| Backlight off | Turn it off to see the pattern at the standby brightness, for a check. |\n\n## Good to know\n\n- A touch wakes the screen as always. The light comes back about 0.15 seconds later, once the page is drawn, so the\n  pattern does not flash.\n- The screen keeps working while it is dark. It saves the power of the backlight, not the rest that a standby\n  brightness of 0 saves.\n- It is meant for LCD screens with a backlight, against images that linger. It cannot repair a worn panel.\n- It does not fit e-paper screens, nor the Waveshare 4.3, 5 and 7-inch, which never go dark.\n\n## Tested on\n\nIn Tessera's preview bench as a Guition 4-inch, a CYD 2.8-inch and a Guition 10.1-inch. The bench has no backlight.\n\n## Problems\n\nOpen an issue in this repository, with your screen model and the plugin's version.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.1.0 - 2026-12-29\n- First version: a dark screen in standby with a changing random pattern behind the switched-off backlight.\n"
    },
    "image": "store.png"
   },
