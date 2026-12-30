@@ -1,0 +1,47 @@
+# An IKEA Idasen: a cover with a position, and a sensor of the real height in metres.
+tiles:
+  - tile: desk
+    name: Standing
+    entity: cover.desk
+    options: { height: sensor.desk_height }
+    sizes: [1x1, 2x1, 1x2, 2x2, full]
+  - tile: desk
+    name: Sit asked
+    entity: cover.desk
+    options: { height: sensor.desk_height }
+    sizes: [2x2]
+    then: [[0.2, 0.9]]
+  - tile: desk
+    name: Pulled
+    entity: cover.desk_low
+    options: { height: sensor.desk_low_height }
+    sizes: [2x2]
+    drag: [[0.95, 0.8], [0.95, 0.6], [0.95, 0.4]]
+  - tile: desk
+    name: Going up
+    entity: cover.desk_moves
+    options: { height: sensor.desk_moves_height }
+    sizes: [2x2, 1x2]
+  - tile: desk
+    name: No contact
+    entity: cover.desk_gone
+    sizes: [2x2]
+cards:
+  - { card: heights, entity: cover.desk }
+commands:
+  recorder/statistics_during_period:      # a value for every five minutes, three hours up to now
+    sensor.desk_height: [
+        &s { mean: 0.72 }, *s, *s, *s, *s, *s, *s, *s, &u { mean: 1.12 }, *u, *u, *u,
+        *u, *u, *s, *s, *s, *s, *s, *s, *s, *s, *s, *s,
+        *s, *s, *s, *s, *s, *s, *s, *u, *u, *u, *u, *u]
+    sensor.desk_low_height: [*u, *u, *u, *u, *u, *u, *u, *s, *s, *s, *s, *s,
+        *s, *s, *s, *s, *s, *s, *s, *u, *u, *u, *u, *u,
+        *s, *s, *s, *s, *s, *s, *s, *s]
+states:
+  cover.desk: { state: open, attributes: { current_position: 77 } }
+  sensor.desk_height: { state: "1.12", attributes: { unit_of_measurement: m, device_class: distance } }
+  cover.desk_low: { state: open, attributes: { current_position: 15 } }
+  sensor.desk_low_height: { state: "0.72", attributes: { unit_of_measurement: m, device_class: distance } }
+  cover.desk_moves: { state: opening, attributes: { current_position: 48 } }
+  sensor.desk_moves_height: { state: "0.93", attributes: { unit_of_measurement: m, device_class: distance } }
+  cover.desk_gone: { state: unavailable }

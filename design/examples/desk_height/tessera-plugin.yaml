@@ -1,0 +1,50 @@
+# Desk height: a standing desk with its height, its two heights as keys and a bar to pull. It works a cover with a position (IKEA Idasen, Linak) or a number of the
+# height (ESPHome on a Jarvis or an Uplift), and nothing outside Home Assistant.
+id: desk_height
+version: 0.1.0
+api: "0.39"
+icon: desk
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 24
+
+permissions:
+  home_assistant_actions:
+    - cover.set_cover_position
+    - cover.stop_cover
+    - number.set_value
+    - input_number.set_value
+  # The height of today, from Home Assistant's own statistics: how long somebody stood.
+  ha_commands: ["recorder/statistics_during_period"]
+
+answers:
+  - command: recorder/statistics_during_period
+    fields:
+      mean: { path: "[*][*].mean", as: numbers }
+
+tiles:
+  - id: desk
+    name: tile_name
+    icon: desk
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 900
+    example: tile_example
+    domains: [cover, number, input_number]
+    attributes: [current_position, min, max, unit_of_measurement]
+    options:
+      - { id: height, kind: entity, domains: [sensor], attributes: [unit_of_measurement], device_class: [distance], matches: [height, desk_height], label: height, hint: height_hint }
+      - { id: unit, kind: choice, label: unit, default: cm, choices: [{ value: cm, label: unit_cm }, { value: in, label: unit_in }] }
+      - { id: low, kind: number, group: group_range, min: 40, max: 100, step: 0.5, unit: cm, default: 62, label: low, hint: low_hint }
+      - { id: high, kind: number, group: group_range, min: 80, max: 160, step: 0.5, unit: cm, default: 127, label: high, hint: high_hint }
+
+cards:
+  - { id: heights, name: heights, wide: true }
+
+settings:
+  - { key: desk_sitting_height, label: set_sitting, hint: set_hint }
+  - { key: desk_standing_height, label: set_standing, hint: set_hint }
