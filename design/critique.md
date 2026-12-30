@@ -28,8 +28,8 @@ else was right:
    give it a picture, until it takes the room. Never push the last line to the foot to hide the hole.
 7. Do left edges line up, over the whole tile? Count them: one, two with columns.
 
-   Now the same on the **smallest** screen and in 1x1, 2x1 and 1x2: could the hero be a size larger without touching anything? Then it
-   must be. Nearly every first version fails here.
+   Now the same on the **smallest** screen and in 1x1, 2x1 and 1x2: could the hero be a size larger and keep its air (`layout.md`, "Distances")?
+   Then it must be. Nearly every first version fails here.
 
 **The words**
 8. Count the sizes of type (three) and the inks (two and a hue).

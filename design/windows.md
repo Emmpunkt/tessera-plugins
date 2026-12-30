@@ -3,6 +3,9 @@
 A tile answers in a second. A window is for the person who walked up to the glass and touched it: they stand at arm's length,
 have ten seconds, and want the next question answered. It is the same design, one step closer, never a dump of all the fields.
 
+**No window that says less than its tile.** Write down the question it answers which the tile does not. If there is none, a tap does something
+better: the next quote, the other unit, one more cup. In a state with one sentence ("Season break", "No parcels") it opens nothing.
+
 ## A card: the window a tap opens (`tessera::Card`)
 
 Tessera draws the top bar (the back key, the title) and gives you the room under it, `context.width` by `context.height`,

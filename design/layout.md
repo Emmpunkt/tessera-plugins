@@ -91,6 +91,10 @@ A tile that works something (a desk, a timer, a thermostat) is still about its v
 | A name and the value under it, a value and its caption | `ui::mm(1) + ui::px(3)` to `ui::mm(2)` |
 | Two groups (the words and the drawing) | `ui::mm(3)` to `ui::mm(5)`: at least twice the distance inside a group |
 | Two columns | `ui::mm(2)` on a cell, `ui::mm(5)` on a page |
+| A hero larger than `VALUE` and what stands over and under it | `ui::mm(2)` on a cell, a tenth of its own height on a page, and more |
+
+Take that air off the height **before** you ask `ui::fit` for a hero. As large as it goes, and then touching the line over it, is not large but
+stuck.
 
 Measure from what is seen: `ui::put` places a label by the top of its capitals and returns the foot of them. A label's own
 box has air above and under its letters, which is why tiles laid out with `lv_obj_set_pos` alone look uneven.
