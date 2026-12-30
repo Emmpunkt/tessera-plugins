@@ -55,7 +55,8 @@ Every file has a counterpart in [`template/`](../template); read it next to this
 
 ```sh
 pip install pyyaml                  # once: the tools read YAML with PyYAML
-python3 tools/new_plugin.py my_idea
+python3 tools/new_plugin.py --list                       # examples that already look good
+python3 tools/new_plugin.py my_idea --from plant_mood    # yours, started from one; without --from, from template/
 ```
 
 This makes `plugins/my_idea/` with every name changed. For a plugin in a repository of your own, give a folder:
@@ -436,7 +437,7 @@ came along is offered to go as well.
 | What happens | Why | Fix |
 |---|---|---|
 | The build says "No tessera-plugin.yaml above ..." | The component is not in `components/<id>/` next to the manifest. | Keep the folder layout of the template. |
-| The build says the plugin wants another plugin API | `api:` in the manifest is newer than the screen's core. | Name the lowest API whose parts you use; the core offers plugin API 0.38 now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Or update the screen's firmware. |
+| The build says the plugin wants another plugin API | `api:` in the manifest is newer than the screen's core. | Name the lowest API whose parts you use; the core offers plugin API 0.39 now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Or update the screen's firmware. |
 | The build says a newer API "changed a name it may use" | `api:` is from before a minor that renamed something (0.4: `Plugin::on_tick` became `on_interval`). | Move the code to the new name and raise `api` ([FIRMWARE_API.md](FIRMWARE_API.md), "Versions"). |
 | `check.py` says a key "belongs to the core" or "opens the screen" | `plugin.yaml` sets something a plugin never sets, such as `wifi:` or `http_request:`. | Leave it to the core; data comes through a `fetch` ([LIMITS.md](LIMITS.md), "plugin.yaml"). |
 | `check.py` says "provides speaker, so it makes a speaker: with id: ts_speaker" | The plugin promises a feature it does not make, or gives it another id. | Give the component the feature's id. |

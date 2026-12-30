@@ -1,7 +1,8 @@
 {
   "_meta": { "name": "Nederlands" },
   "screen": {
-    "days": "1 dag | {n} dagen",
+    "name": "Dagen tot",
+    "unit": "dag | dagen",
     "today": "Vandaag",
     "passed": "Voorbij",
     "no_date": "Kies een datum"
@@ -14,6 +15,6 @@
     "date": "Datum",
     "date_hint": "Als jaar-maand-dag, zoals 2026-12-25.",
     "what": "Wat er dan is",
-    "what_hint": "Een paar woorden onder het getal, zoals Vakantie."
+    "what_hint": "Een paar woorden boven het getal, zoals Vakantie."
   }
 }

@@ -10,7 +10,7 @@ then make it your own with `python3 tools/new_plugin.py <your_id>` from the root
 
 1. Add the plugin to a screen in Tessera. The screen builds once.
 2. In Layout, place the **Days until** tile from the library's Plugins group.
-3. In the inspector, fill in the date (year-month-day, such as `2026-12-25`) and a few words for under the number.
+3. In the inspector, fill in the date (year-month-day, such as `2026-12-25`) and a few words for over the number.
 
 ## Good to know
 

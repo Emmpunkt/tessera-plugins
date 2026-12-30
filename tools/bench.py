@@ -109,7 +109,7 @@ BENCH_ACTIONS = '''    - action: render_settings
             // A part that shows: a label with words, or a block with a ground of its own (a bar, a badge, a dot); `own`
             // when the plugin drew it, not the core around it (a card's top bar).
             struct Part {{ lv_obj_t *o; lv_area_t a; bool label; std::string text; bool own; }};
-            struct Count {{ int objects = 0, outside = 0, cut = 0, glyph = 0, faint = 0, clipped = 0, overlap = 0; std::string notes;
+            struct Count {{ int objects = 0, outside = 0, cut = 0, glyph = 0, faint = 0, clipped = 0, overlap = 0, margin = 0, tight = 0; std::string notes;
                            std::vector<Part> parts; }};
             // A label's ink against the ground it stands on (the nearest opaque background up its parents), as the WCAG
             // contrast ratio; below 2.5 a person cannot read it, a colour left behind by a change of look most often.
@@ -128,16 +128,38 @@ BENCH_ACTIONS = '''    - action: render_settings
               if (backdrop) return lv_obj_get_style_bg_color(backdrop, LV_PART_MAIN);
               return theme::color(saver ? theme::CAMERA_PAGE : theme::PAGE);
             }};
+            // The air a font keeps before a word's first letter or a number's first digit, or after the last: a page's digit has 20 pixels of it. Only
+            // for a label as wide as its words, where that is where they begin and end.
+            auto beside = [](lv_obj_t *o, const std::string &text, bool after) {{
+              const lv_font_t *face = lv_obj_get_style_text_font(o, LV_PART_MAIN);
+              const char letter = text.empty() ? 0 : after ? text.back() : text.front();
+              lv_font_glyph_dsc_t g;
+              if (!face || letter <= ' ' || letter > '~' || lv_obj_get_style_width(o, LV_PART_MAIN) != LV_SIZE_CONTENT ||
+                  !lv_font_get_glyph_dsc(face, &g, letter, 0) || !g.box_w) return 0;
+              return std::max<int>(0, after ? int(g.adv_w) - g.ofs_x - g.box_w : g.ofs_x);
+            }};
             std::function<void(lv_obj_t *, const lv_area_t &, Count &, bool)> walk = [&](lv_obj_t *o, const lv_area_t &room, Count &n, bool own) {{
               if (!o || lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) return;
               ++n.objects;
               lv_area_t a; lv_obj_get_coords(o, &a);
               const bool label = lv_obj_check_type(o, &lv_label_class);
-              const std::string text = label ? lv_label_get_text(o) : "";
+              std::string text = label ? lv_label_get_text(o) : "";
+              for (char &c : text) if (c == '\\n') c = ' ';  // a break by hand is no character, and a finding is one line
               auto note = [&](const char *what) {{
                 if (n.notes.size() < 160) n.notes += std::string(what) + (text.empty() ? "" : "[" + text.substr(0, 24) + "]") + ";";
               }};
-              if (a.x2 >= a.x1 && a.y2 >= a.y1 && (a.x1 < room.x1 - 1 || a.y1 < room.y1 - 1 || a.x2 > room.x2 + 1 || a.y2 > room.y2 + 1)) {{
+              // A number by its digits: the line of the largest ones is far higher than they are, and nothing in that air is cut.
+              lv_area_t whole = a;
+              lv_font_glyph_dsc_t zero;
+              const lv_font_t *digits = label && !text.empty() && text.find_first_not_of("0123456789-:. ") == std::string::npos
+                                            ? lv_obj_get_style_text_font(o, LV_PART_MAIN) : nullptr;
+              if (digits && lv_font_get_glyph_dsc(digits, &zero, '0', 0)) {{
+                whole.x1 += beside(o, text, false); whole.x2 -= beside(o, text, true);
+                whole.y1 += lv_font_get_line_height(digits) - digits->base_line - zero.ofs_y - zero.box_h;
+                whole.y2 -= digits->base_line;
+              }}
+              if (whole.x2 >= whole.x1 && whole.y2 >= whole.y1 &&
+                  (whole.x1 < room.x1 - 1 || whole.y1 < room.y1 - 1 || whole.x2 > room.x2 + 1 || whole.y2 > room.y2 + 1)) {{
                 ++n.outside; note("outside");
               }}
               // What of it shows: a parent cuts what lies outside it (LVGL clips a child to its parent unless the parent
@@ -150,6 +172,17 @@ BENCH_ACTIONS = '''    - action: render_settings
                 seen.x2 = std::min(seen.x2, c.x2); seen.y2 = std::min(seen.y2, c.y2);
               }}
               const bool shows = seen.x2 > seen.x1 && seen.y2 > seen.y1;
+              // Of words, what is seen: from the top of their capitals to the foot of their last line, not their line's box.
+              if (label && shows) {{
+                const lv_font_t *face = lv_obj_get_style_text_font(o, LV_PART_MAIN);
+                lv_font_glyph_dsc_t g;
+                if (face && (lv_font_get_glyph_dsc(face, &g, 'H', 0) || lv_font_get_glyph_dsc(face, &g, '0', 0))) {{
+                  seen.y1 = std::max<int32_t>(seen.y1, a.y1 + lv_font_get_line_height(face) - face->base_line - g.ofs_y - g.box_h);
+                  seen.y2 = std::min<int32_t>(seen.y2, a.y2 - face->base_line);
+                }}
+                seen.x1 = std::max<int32_t>(seen.x1, a.x1 + beside(o, text, false));
+                seen.x2 = std::min<int32_t>(seen.x2, a.x2 - beside(o, text, true));
+              }}
               if (shows && label && !text.empty() && lv_obj_get_style_text_opa(o, LV_PART_MAIN) >= LV_OPA_50 && lv_obj_get_style_opa(o, LV_PART_MAIN) >= LV_OPA_50)
                 n.parts.push_back({{o, seen, true, text, own}});
               else if (shows && !label && lv_obj_get_style_bg_opa(o, LV_PART_MAIN) >= LV_OPA_50 && lv_obj_get_style_opa(o, LV_PART_MAIN) >= LV_OPA_50)
@@ -158,9 +191,12 @@ BENCH_ACTIONS = '''    - action: render_settings
                 const lv_font_t *face = lv_obj_get_style_text_font(o, LV_PART_MAIN);
                 // Lower than four fifths of its font's line: the letters are cut off at the top or the bottom.
                 if (face && lv_obj_get_height(o) * 5 < lv_font_get_line_height(face) * 4) {{ ++n.clipped; note("clipped"); }}
-                if (text.size() >= 3 && text.compare(text.size() - 3, 3, "\\u2026") == 0) {{ ++n.cut; note("cut"); }}
+                // LVGL writes the dots into the label's own text, three points, and remembers where they begin.
+                const bool shortened = reinterpret_cast<const lv_label_t *>(o)->dot_begin != 0xFFFFFFFF;
+                const bool ellipsis = text.size() >= 3 && text.compare(text.size() - 3, 3, "\\u2026") == 0;
+                if (shortened || ellipsis) {{ ++n.cut; note("cut"); }}
                 else if (face && !runtime_tiles::face_covers(face, text)) {{ ++n.glyph; note("glyph"); }}
-                if (lv_obj_get_style_text_opa(o, LV_PART_MAIN) >= LV_OPA_50) {{
+                if (saver && lv_obj_get_style_text_opa(o, LV_PART_MAIN) >= LV_OPA_50) {{
                   const float a = luminance(lv_obj_get_style_text_color(o, LV_PART_MAIN)), b = luminance(ground(o));
                   if ((std::max(a, b) + 0.05f) / (std::min(a, b) + 0.05f) < 2.5f) {{ ++n.faint; note("faint"); }}
                 }}
@@ -171,6 +207,15 @@ BENCH_ACTIONS = '''    - action: render_settings
             // pair that are both the core's is left out: a card's top bar is a capsule with its back key and title over
             // it, side by side in the card's root (Tessera's detail_bar::make, since Tessera 0.4.113).
             auto overlaps = [&](Count &n) {{
+              // Words on a ground of their own, drawn over what lies under it (a pill on a cover): nothing shows through.
+              auto grounded = [](const Part &words) {{
+                for (lv_obj_t *p = lv_obj_get_parent(words.o); p; p = lv_obj_get_parent(p)) {{
+                  lv_area_t g; lv_obj_get_coords(p, &g);
+                  if (lv_obj_get_style_bg_opa(p, LV_PART_MAIN) >= LV_OPA_80 && g.x1 <= words.a.x1 && g.x2 >= words.a.x2 && g.y1 <= words.a.y1 && g.y2 >= words.a.y2)
+                    return p;
+                }}
+                return static_cast<lv_obj_t *>(nullptr);
+              }};
               auto holds = [](lv_obj_t *outer, lv_obj_t *inner) {{
                 for (lv_obj_t *p = lv_obj_get_parent(inner); p; p = lv_obj_get_parent(p)) if (p == outer) return true;
                 return false;
@@ -180,12 +225,130 @@ BENCH_ACTIONS = '''    - action: render_settings
                   const Part &x = n.parts[i], &y = n.parts[j];
                   if ((!x.label && !y.label) || (!x.own && !y.own)) continue;
                   if (holds(x.o, y.o) || holds(y.o, x.o)) continue;
+                  if (!x.label) {{
+                    lv_obj_t *ground = grounded(y);
+                    if (ground && !holds(ground, x.o)) continue;
+                  }}
+                  // Words that stand whole on a block drawn before them are a key's or a badge's: they are meant there.
+                  if (!x.label && y.a.x1 >= x.a.x1 && y.a.x2 <= x.a.x2 && y.a.y1 >= x.a.y1 && y.a.y2 <= x.a.y2) continue;
                   const int w = std::min(x.a.x2, y.a.x2) - std::max(x.a.x1, y.a.x1), h = std::min(x.a.y2, y.a.y2) - std::max(x.a.y1, y.a.y1);
                   if (w > 2 && h > 2) {{
                     ++n.overlap;
                     if (n.notes.size() < 160) n.notes += "overlap[" + (x.label ? x.text : y.text).substr(0, 24) + "]" + (x.label && y.label ? "[" + y.text.substr(0, 24) + "]" : std::string("[a block]")) + ";";
                   }}
                 }}
+            }};
+            // A card's margin: the words of a tile stand inside it on all four sides, as far from the top as from the left.
+            // Measured by what is seen of a word (the top of its capitals, the foot of its last line; a letter's tail may
+            // hang under it), and as far as its box goes sideways, without the air a font keeps beside its first and last
+            // letter: ui::value and BigWord put the letter itself on the edge. A picture, a colour or a line may run to the card's edge.
+            auto margins = [&](Count &n, const lv_area_t &room) {{
+              for (const Part &p : n.parts) {{
+                if (!p.label || !p.own) continue;
+                const lv_font_t *face = lv_obj_get_style_text_font(p.o, LV_PART_MAIN);
+                lv_font_glyph_dsc_t g;
+                if (!face || !lv_font_get_glyph_dsc(face, &g, 'H', 0)) {{
+                  if (!face || !lv_font_get_glyph_dsc(face, &g, '0', 0)) continue;
+                }}
+                lv_area_t a; lv_obj_get_coords(p.o, &a);
+                const int air = lv_font_get_line_height(face) - face->base_line - g.ofs_y - g.box_h;
+                const int over = std::max({{room.x1 - a.x1 - beside(p.o, p.text, false), room.y1 - (a.y1 + air),
+                                           a.x2 - room.x2 - beside(p.o, p.text, true), (a.y2 - face->base_line) - room.y2}});
+                if (over > 1) {{
+                  ++n.margin;
+                  if (n.notes.size() < 160) n.notes += "margin[" + p.text.substr(0, 24) + "] " + std::to_string(over) + " px;";
+                }}
+              }}
+            }};
+            // Where a label's words themselves stand, not its box: one as wide as its key hides that its words run out of it.
+            auto words_at = [](lv_obj_t *o) {{
+              lv_area_t a; lv_obj_get_coords(o, &a);
+              const auto mode = lv_label_get_long_mode(o);
+              const int box = lv_obj_get_content_width(o);
+              lv_point_t size;
+              lv_text_get_size(&size, lv_label_get_text(o), lv_obj_get_style_text_font(o, LV_PART_MAIN), lv_obj_get_style_text_letter_space(o, LV_PART_MAIN), 0,
+                               mode == LV_LABEL_LONG_MODE_WRAP ? box : LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+              const auto align = lv_obj_get_style_text_align(o, LV_PART_MAIN);
+              a.x1 += lv_obj_get_style_space_left(o, LV_PART_MAIN);
+              if (align == LV_TEXT_ALIGN_CENTER) a.x1 += (box - size.x) / 2;
+              else if (align == LV_TEXT_ALIGN_RIGHT) a.x1 += box - size.x;
+              a.x2 = a.x1 + size.x - 1;
+              return a;
+            }};
+            // Words and icons against what is really painted behind them, whatever painted it (a key, a drawing, a photo), as
+            // Tessera chooses the ink of the bars on a page a tile took over (smart_display/bar_ink.h): the glass once more without its
+            // words, and the difference in tone (L*, 0 black to 100 white) between the ink and all but the worst twentieth of the
+            // points behind it. Under 33 tones (WCAG's 2.5) nobody reads a word; an icon alone is a large shape, and Tessera's own go down to 18.
+            auto reads = [&](Count &n) {{
+              const lv_style_selector_t whole = static_cast<lv_style_selector_t>(LV_PART_MAIN);
+              std::vector<std::pair<bool, lv_style_value_t>> was;
+              for (const Part &p : n.parts) {{
+                lv_style_value_t v{{}};
+                const bool had = lv_obj_get_local_style_prop(p.o, LV_STYLE_TEXT_OPA, &v, whole) == LV_STYLE_RES_FOUND;
+                was.push_back({{had, v}});
+              }}
+              std::vector<int> opa;
+              for (const Part &p : n.parts) opa.push_back(p.label ? lv_obj_get_style_text_opa(p.o, LV_PART_MAIN) : 0);
+              for (const Part &p : n.parts) if (p.label) lv_obj_set_style_text_opa(p.o, LV_OPA_TRANSP, whole);
+              lv_draw_buf_t *bare = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_RGB565);
+              for (size_t i = 0; i < n.parts.size(); ++i) {{
+                if (!n.parts[i].label) continue;
+                if (was[i].first) lv_obj_set_local_style_prop(n.parts[i].o, LV_STYLE_TEXT_OPA, was[i].second, whole);
+                else lv_obj_remove_local_style_prop(n.parts[i].o, LV_STYLE_TEXT_OPA, whole);
+              }}
+              if (!bare) return;
+              auto tone = [&](lv_color_t c) {{ const float y = luminance(c); return y <= 0.008856f ? 903.3f * y : 116.0f * std::cbrt(y) - 16.0f; }};
+              const int width = bare->header.w, height = bare->header.h;
+              for (size_t i = 0; i < n.parts.size(); ++i) {{
+                const Part &p = n.parts[i];
+                if (!p.label || !p.own) continue;
+                const lv_area_t at = words_at(p.o);
+                const float ink = tone(lv_obj_get_style_text_color(p.o, LV_PART_MAIN));
+                std::vector<float> apart;
+                for (int y = std::max<int>(p.a.y1, 0); y <= std::min<int>(p.a.y2, height - 1); y += 2)
+                  for (int x = std::max<int>({{p.a.x1, at.x1, 0}}); x <= std::min<int>({{p.a.x2, at.x2, width - 1}}); x += 2) {{
+                    const uint16_t c = *static_cast<const uint16_t *>(lv_draw_buf_goto_xy(bare, x, y));
+                    apart.push_back(std::fabs(ink - tone(lv_color_make((c >> 11) * 255 / 31, (c >> 5 & 63) * 255 / 63, (c & 31) * 255 / 31))));
+                  }}
+                if (apart.size() < 4) continue;
+                std::nth_element(apart.begin(), apart.begin() + apart.size() / 20, apart.end());
+                const float stands = apart[apart.size() / 20] * opa[i] / 255;
+                const bool word = std::any_of(p.text.begin(), p.text.end(), [](char c) {{ return c > ' ' && (unsigned char) c < 128; }});
+                const int least = word ? 33 : 18;
+                if (stands < least) {{
+                  ++n.faint;
+                  if (n.notes.size() < 160) n.notes += "faint[" + (word ? p.text.substr(0, 24) : std::string("an icon")) + "] " + std::to_string(int(stands)) + " of " + std::to_string(least) + " tones;";
+                }}
+              }}
+              lv_draw_buf_destroy(bare);
+            }};
+            // A key's words keep air to its ends: a quarter of its height, at most a millimetre and a half.
+            auto tight = [&](Count &n, const lv_area_t &room) {{
+              for (size_t i = 0; i < n.parts.size(); ++i) {{
+                const Part &p = n.parts[i];
+                if (!p.label || !p.own || std::count_if(p.text.begin(), p.text.end(), [](char c) {{ return std::isalnum((unsigned char) c); }}) < 2) continue;
+                const lv_label_long_mode_t mode = lv_label_get_long_mode(p.o);
+                if (mode == LV_LABEL_LONG_MODE_SCROLL || mode == LV_LABEL_LONG_MODE_SCROLL_CIRCULAR) continue;
+                // The block it stands on: one that holds it, or one drawn before it under its middle; never the whole card.
+                lv_area_t a; lv_obj_get_coords(p.o, &a);
+                const int mx = (a.x1 + a.x2) / 2, my = (a.y1 + a.y2) / 2;
+                lv_obj_t *key = nullptr;
+                for (const Part &b : n.parts) {{
+                  if (&b == &p) break;
+                  lv_area_t k; lv_obj_get_coords(b.o, &k);
+                  if (!b.label && b.own && k.x1 <= mx && k.x2 >= mx && k.y1 <= my && k.y2 >= my &&
+                      (k.x2 - k.x1 < room.x2 - room.x1 - 8 || k.y2 - k.y1 < room.y2 - room.y1 - 8)) key = b.o;
+                }}
+                if (!key || !lv_obj_has_flag(key, LV_OBJ_FLAG_CLICKABLE)) continue;
+                lv_area_t k; lv_obj_get_coords(key, &k);
+                const lv_area_t at = words_at(p.o);
+                const int least = std::min<int>((k.y2 - k.y1 + 1) / 4, tessera::ui::mm(3) / 2);
+                const int air = std::min<int>(at.x1 - k.x1, k.x2 - at.x2);
+                if (air + 1 < least) {{
+                  ++n.tight;
+                  if (n.notes.size() < 160) n.notes += "tight[" + p.text.substr(0, 24) + "] " + std::to_string(air) + " px of " + std::to_string(least) + ";";
+                }}
+              }}
             }};
             if (saver) {{
               // A plugin's screensaver (plugin API 0.14): its parts in the stage the host gave it (a child of the black
@@ -213,8 +376,10 @@ BENCH_ACTIONS = '''    - action: render_settings
               const uint32_t parts = root ? lv_obj_get_child_count(root) : 0;
               for (uint32_t i = 0; i < parts; ++i) walk(lv_obj_get_child(root, i), glass, n, i + 1 == parts);
               overlaps(n);
-              ESP_LOGI("render", "audit card objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d notes=%s", n.objects,
-                       n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.notes.c_str());
+              tight(n, glass);
+              reads(n);
+              ESP_LOGI("render", "audit card objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d tight=%d notes=%s", n.objects,
+                       n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.tight, n.notes.c_str());
               return;
             }}
             for (auto &w : runtime_tiles::widgets) {{
@@ -242,8 +407,32 @@ BENCH_ACTIONS = '''    - action: render_settings
             #endif
               for (uint32_t i = 0; i < lv_obj_get_child_count(w.tile); ++i) walk(lv_obj_get_child(w.tile, i), room, n, true);
               overlaps(n);
-              ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d notes=%s",
-                       (unsigned) w.index, n.objects, n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.notes.c_str());
+              // The side padding is the card's margin on every side, but on a card of one low row the core gives way at the
+              // top and the foot (since plugin API 0.39): the room the plugin was handed is the measure there.
+              lv_area_t inside = room;
+              const int side = lv_obj_get_style_space_left(w.tile, LV_PART_MAIN);
+              inside.x1 += side; inside.x2 -= side; inside.y1 += side; inside.y2 -= side;
+              if (w.extra) {{
+                lv_area_t given; lv_obj_get_coords(w.extra, &given);
+                inside.y1 = std::min(inside.y1, given.y1); inside.y2 = std::max(inside.y2, given.y2);
+              }}
+              if (w.spot != spot_view::WIDGET) margins(n, inside);
+              tight(n, room);
+              reads(n);
+              // A page of a large screen is read from across the room: no words in the smallest font, the hours under a drawing neither.
+              if (room.x2 - room.x1 >= tessera::ui::mm(110) && room.y2 - room.y1 >= tessera::ui::mm(60)) {{
+                const lv_font_t *least = tessera::ui::font(tessera::Font::BODY);
+                std::string small;
+                int count = 0;
+                for (const Part &p : n.parts) {{
+                  if (!p.label || !p.own || lv_obj_get_style_text_font(p.o, LV_PART_MAIN) != least) continue;
+                  if (std::count_if(p.text.begin(), p.text.end(), [](char c) {{ return std::isalnum((unsigned char) c); }}) < 3) continue;
+                  if (++count <= 4) small += "[" + p.text.substr(0, 24) + "]";
+                }}
+                if (count) ESP_LOGI("render", "small words tile=%u count=%d %s", (unsigned) w.index, count, small.c_str());
+              }}
+              ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d margin=%d tight=%d notes=%s",
+                       (unsigned) w.index, n.objects, n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.margin, n.tight, n.notes.c_str());
             }}
             ESP_LOGI("render", "audit end");
 '''
@@ -353,6 +542,15 @@ def sample_photo(width, height):
     return out.getvalue()
 
 
+def asked_only(result, data):
+    """Of an answer by id (the statistics of entities) only the ids the question names, as Home Assistant gives: a graph of the
+    bed must not show the nozzle's hour because preview.yaml has both. An answer with none of them is one for every question."""
+    wanted = data.get('statistic_ids') if isinstance(data, dict) else None
+    if isinstance(wanted, list) and isinstance(result, dict):
+        return {key: value for key, value in result.items() if key in wanted} or result
+    return result
+
+
 def answer_of(entry, ask, result, zone=None):
     """What a screen gets of Home Assistant's answer to a plugin's command, as the app sends it (Plugins.answer): the
     fields of the manifest's `answers` when it maps that command, else the answer as it came; both bounded."""
@@ -371,7 +569,8 @@ CUSTOM_BASE = 'guition'
 PORT_OFFSET = 200   # beside run.py's plugin builds (+100), so the two never meet on one port
 REGION = dict(keepalive=120, clock_24h=True, numbers='point', group_min=1, percent_space=False)
 SETTINGS = re.compile(r'settings pages=(\d+)')
-AUDIT = re.compile(r'audit (?:tile=(\d+)|card|saver) objects=(\d+) outside=(\d+) cut=(\d+) glyph=(\d+) faint=(\d+) clipped=(\d+) overlap=(\d+) notes=(.*)$')
+AUDIT = re.compile(r'audit (?:tile=(\d+)|card|saver) objects=(\d+) outside=(\d+) cut=(\d+) glyph=(\d+) faint=(\d+) clipped=(\d+) overlap=(\d+)(?: margin=(\d+))?(?: tight=(\d+))? notes=(.*)$')
+SMALL = re.compile(r'small words tile=(\d+) count=(\d+) (.*?)(?:\x1b.*)?$')
 BOX = re.compile(r'box=(-?\d+),(-?\d+),(-?\d+),(-?\d+)')
 ZONE = 'Europe/Amsterdam'
 SHOWN = re.compile(r'[^a-z0-9_.-]+')
@@ -632,6 +831,12 @@ def spans(kind):
     return [f'{c}x{r}' for r in range(low[1], high[1] + 1) for c in range(low[0], high[0] + 1)]
 
 
+def on_glass(point):
+    """A point of preview.yaml: [x, y], each a part from 0 to 1."""
+    return isinstance(point, list) and len(point) == 2 and all(
+        isinstance(n, (int, float)) and not isinstance(n, bool) and 0 <= n <= 1 for n in point)
+
+
 def examples_of(entry, spec):
     """preview.yaml's tiles, or one per tile type with its defaults; each with an id for the pictures."""
     kinds = {kind['id']: kind for kind in entry.manifest['tiles']}
@@ -644,11 +849,13 @@ def examples_of(entry, spec):
                              f'({", ".join(kinds) or "it has none"})')
         name = example.get('name') or entry.text(kind['name'])
         then = example.get('then') or []
-        if not isinstance(then, list) or len(then) > 4 or any(
-                not isinstance(point, list) or len(point) != 2 or
-                any(isinstance(n, bool) or not isinstance(n, (int, float)) or not 0 <= n <= 1 for n in point) for point in then):
+        if not isinstance(then, list) or len(then) > 4 or not all(map(on_glass, then)):
             raise SystemExit(f'preview.yaml tiles[{i}].then: up to 4 points of the glass, each [x, y] from 0 to 1 '
                              '(docs/PREVIEW.md, "A tap further")')
+        drag = example.get('drag')
+        if drag is not None and (not isinstance(drag, list) or not 2 <= len(drag) <= 8 or not all(map(on_glass, drag))):
+            raise SystemExit(f'preview.yaml tiles[{i}].drag: 2 to 8 points of the tile, each [x, y] from 0 to 1 '
+                             '(docs/PREVIEW.md, "A finger that drags")')
         out.append({**example, 'key': f'{i + 1}-{SHOWN.sub("-", name.lower()).strip("-") or kind["id"]}',
                     'name': name, 'kind': kind,
                     'spans': example.get('sizes') or [*spans(kind), *(s for s in ('full', 'takeover') if kind.get(s))]})
@@ -656,14 +863,14 @@ def examples_of(entry, spec):
 
 
 def layout_of(entry, examples, grid):
-    """(record, compiled tiles, [(example, span)] by tile index, bars, left out) of the bench's layout on this grid:
+    """(record, compiled tiles, [(example, span)] by tile index, bars, left out with whether only the pages were full) of the bench's layout on this grid:
     every example at every span this grid takes, packed in order."""
     wanted, left = [], []
     for example in examples:
         for span in example['spans']:
             name = 'full' if span in ('full', 'takeover') else size_name(*(int(n) for n in span.split('x')), grid, example['kind'].get('full'))
             if not name:
-                left.append((example, span))
+                left.append((example, span, False))
                 continue
             options = {'size': name, 'plugin': dict(example.get('options') or {})}
             if example.get('entity'):
@@ -674,7 +881,7 @@ def layout_of(entry, examples, grid):
     kept = []
     for (tile, origin), slot in zip(wanted, slots):
         if grid.footprint(slot, core.tile_size(tile))[-1] >= grid.max_slots:
-            left.append(origin)
+            left.append((*origin, True))
             continue
         kept.append((dict(tile, slot=slot), origin))
     title = 'Home'
@@ -764,6 +971,8 @@ class Bench(run.Run):
         self.states = {entity: {'state': str(value.get('state', '')), 'attributes': value.get('attributes') or {}}
                        for entity, value in moments(spec.get('states') or {}, spec.get('time_zone') or ZONE, self.now).items()}
         self.read = set()
+        self.small = {}           # tile index -> (how many labels in the smallest font on a large page, some of them)
+        self.moves = False        # whether the glass was ever seen not to stand still (render)
         self.saver_shown = None   # the example of preview.yaml's savers on the glass, for its picture
         # What answers a fetch the screen asks for (plugin API 0.27): the app's own code (Plugins.fetch_reply) with its
         # own stand-in for the service, so preview.yaml's answers map as in the app whatever the tiles are given.
@@ -1033,6 +1242,10 @@ class Bench(run.Run):
             body = json.loads(data.get('body') or '{}')
         except ValueError:
             return
+        if 'event' in body:  # tessera::emit: news for Home Assistant's automations, which nobody answers
+            if body['event'] not in {event['id'] for event in self.entry.manifest.get('events') or ()}:
+                self.find('warning', 'events', f'sent the event {body["event"]!r}, which the manifest does not name under events: the app refuses it')
+            return
         ask, reply = body.get('ask'), {'re': body.get('re') if isinstance(body.get('re'), int) else 0}
         commands = self.spec.get('commands') or {}
         self.asked.append(ask)
@@ -1045,7 +1258,7 @@ class Bench(run.Run):
             reply.update(ok=False, error='no answer in preview.yaml')
             self.find('info', 'questions', f'asked {ask!r}; preview.yaml has no answer under commands, so it got none')
         else:
-            result = moments(commands[ask], self.spec.get('time_zone') or ZONE, self.now)
+            result = asked_only(moments(commands[ask], self.spec.get('time_zone') or ZONE, self.now), body.get('data'))
             reply.update(ok=True, result=answer_of(self.entry, ask, result, self.spec.get('time_zone') or ZONE))
         # An answer that meets a layout on its way waits for it, as the app's own does.
         for attempt in range(8):
@@ -1090,16 +1303,21 @@ class Bench(run.Run):
             line = await self.until(lambda l: f'audit {what} ' in l, 5, f'the {what} audit', start)
             return [AUDIT.search(line).groups()]
         await self.until(lambda l: 'audit end' in l, 5, 'the tile audit', start)
+        for line in self.lines[start:]:
+            if match := SMALL.search(line):
+                self.small[int(match[1])] = (int(match[2]), match[3])
         return [AUDIT.search(l).groups() for l in self.lines[start:] if 'audit tile=' in l]
 
     def faults(self, groups, where, names=None):
-        for tile, _, outside, cut, glyph, faint, clipped, overlap, notes in groups:
+        for tile, _, outside, cut, glyph, faint, clipped, overlap, margin, tight, notes in groups:
             place = f'{names[int(tile)]}, {where}' if names and tile is not None and int(tile) in names else where
             found = [f'{n} {what}' for n, what in ((int(outside), 'outside its area'), (int(cut), 'cut with dots'),
                                                    (int(glyph), 'with a character its font lacks'),
                                                    (int(faint), 'too faint to read on its ground'),
                                                    (int(clipped), 'lower than its letters'),
-                                                   (int(overlap), 'over another part')) if int(n)]
+                                                   (int(overlap), 'over another part'),
+                                                   (int(margin or 0), "in the card's margin"),
+                                                   (int(tight or 0), "against the edge of its key")) if int(n)]
             if found:
                 self.find('warning', place, f'{", ".join(found)}: {notes.strip(";")}')
 
@@ -1115,6 +1333,8 @@ class Bench(run.Run):
         app = PreviewApp(self.entry, self.states, self.args.live, secrets_from_env(self.entry), self.spec.get('time_zone') or ZONE)
         # A tile's options may hold moments too (a date to count down to).
         examples = examples_of(self.entry, moments(self.spec, self.spec.get('time_zone') or ZONE, self.now))
+        if self.args.tile:
+            examples = [example for example in examples if example['tile'] in self.args.tile or example['name'] in self.args.tile]
         own = send_layout.Grid(self.screen.columns, self.screen.rows)
         grids, first = [own], True
         for grid in await self.grids_asked():
@@ -1158,9 +1378,15 @@ class Bench(run.Run):
                 'pages': [], 'taps': [], 'cards': [], 'bar': None, 'settings': []}
         self.views.append(view)
         record, compiled, origins, bars, left = layout_of(self.entry, examples, grid)
-        for example, span in left:
-            self.find('info', f'{example["name"]} {span}', f'not on a {grid.columns} x {grid.rows} grid: it does not take '
-                      'that size there, or the pages are full')
+        for full in (True, False):
+            spans_left = {}
+            for example, span, only_full in left:
+                if only_full == full:
+                    spans_left.setdefault(example['name'], []).append(span)
+            for name_left, missing in spans_left.items():
+                self.find('advice' if full else 'info', f'{name_left} {", ".join(missing)}',
+                          'not drawn: the pages are full. Put what matters first in preview.yaml, or see this one with --tile'
+                          if full else f'not on a {grid.columns} x {grid.rows} grid: it does not take that size there')
         if not compiled:
             if self.entry.manifest['tiles']:
                 self.find('warning', 'tiles', f'no tile of the plugin fits a {grid.columns} x {grid.rows} grid')
@@ -1219,7 +1445,12 @@ class Bench(run.Run):
                 names = {i: f'{o[0]["name"]} {o[1]}' for i, o in origins.items() if o}
                 on = '' if own else f'the {grid.columns} x {grid.rows} grid, '
                 start = len(self.lines)
+                self.small = {}
                 self.faults(await self.audit(), f'{on}page {page + 1}, {theme}', names)
+                for tile, (count, some) in self.small.items() if theme == 'light' else ():
+                    self.find('advice', f'{names.get(tile, tile)}, {on}page {page + 1}',
+                              f'{count} in BODY on a large page, which is read from across the room: BODY_LARGE, or HEADLINE '
+                              f'for a value, the hours under a drawing too: {some}')
                 for i, file in over:
                     area = next((SAFE.search(l).groups()[1:] for l in self.lines[start:] if f'safe tile={i} ' in l), None)
                     if area:
@@ -1283,6 +1514,14 @@ class Bench(run.Run):
         plain = [[{'k': 'plugin', 't': item['t']} for item in items] + [{'k': 'clock'}] for _ in record['layout']['pages']]
         await self.sender.synchronize(self.inbox.object_id, record, REGION, values, plain)
 
+    async def render(self, name, keep=True, timeout=25):
+        """A picture once the glass stands still. A plugin that moves (a turning drum, a pulse) never does: after the first
+        picture that shows so, the others wait for a few seconds and not for all of them."""
+        told = len(self.warnings)
+        image = await super().render(name, keep, min(timeout, 6) if self.moves else timeout)
+        self.moves = self.moves or len(self.warnings) > told
+        return image
+
     async def taps(self, compiled, origins, grid, boxes, out, view):
         """A tap on every plugin tile: what it opens (a card of the plugin) is kept, and closed again."""
         for i, tile in enumerate(compiled):
@@ -1292,6 +1531,9 @@ class Bench(run.Run):
             page = grid.page_of(tile['slot'])
             await self.call('render_page', page=page)
             await self.page_done(page)
+            if origins[i][0].get('drag'):
+                await self.drag(i, *origins[i], area, out, view)
+                continue
             before = await self.render('_before', keep=False)
             heard = len(self.actions)
             await self.tap(*centre)
@@ -1328,6 +1570,34 @@ class Bench(run.Run):
                 await asyncio.sleep(0.4)
             await self.call('render_close_cards')
             await asyncio.sleep(0.4)
+
+    async def drag(self, index, example, span, area, out, view):
+        """A finger along the points of an example's `drag` (preview.yaml), in place of the tap: a picture while it is still
+        down at the last one, and one after it let go. The same finger as the touch panel's, through the touch guard."""
+        x1, y1, x2, y2 = area
+        points = [(x1 + x * (x2 - x1), y1 + y * (y2 - y1)) for x, y in example['drag']]
+        path = [points[0]] + [(a[0] + (b[0] - a[0]) * n / 10, a[1] + (b[1] - a[1]) * n / 10)
+                              for a, b in zip(points, points[1:]) for n in range(1, 11)]
+        shown = await self.render('_before', keep=False)
+        heard = len(self.actions)
+        for step, (x, y) in enumerate(path):
+            await self.call('render_finger', x=round(x), y=round(y), down=True)
+            await asyncio.sleep(0.03 if step else 0.15)
+        for moment, words in (('held', 'finger down'), ('up', 'let go')):
+            if moment == 'up':
+                await self.call('render_finger', x=round(path[-1][0]), y=round(path[-1][1]), down=False)
+            await asyncio.sleep(0.6)
+            now = await self.render('_after', keep=False)
+            if now.tobytes() == shown.tobytes():
+                if moment == 'held':
+                    self.find('info', f'the drag on {example["name"]} {span}', 'changed nothing on the glass while the finger was down')
+                continue
+            file = f'tap-{example["key"]}-{span}-{moment}.png'
+            now.save(out / file)
+            view['taps'].append({'file': file, 'name': f'{example["name"]}, {words}', 'span': span, 'actions': self.actions[heard:]})
+            self.faults([g for g in await self.audit() if g[0] == str(index)], f'the drag on {example["name"]} {span}, {words}')
+        await self.call('render_close_cards')
+        await asyncio.sleep(0.4)
 
     async def cards(self, out, view):
         """Every card of the manifest, opened by its id with the entity preview.yaml gives it, light and dark."""
@@ -1493,6 +1763,14 @@ class Bench(run.Run):
         # Without --window the screen draws in no window at all (SDL's dummy driver): nothing pops up on the desk, and a
         # computer without a display (a CI runner) benches as well.
         env = os.environ if self.args.window else {**os.environ, 'SDL_VIDEODRIVER': 'dummy', 'SDL_RENDER_DRIVER': 'software'}
+        # The port was free before the build, minutes ago. Another bench may have its screen on it now, and this one would
+        # photograph that one's plugin.
+        for _ in range(600):
+            if run.free(self.item.port):
+                break
+            await asyncio.sleep(1)
+        else:
+            raise RuntimeError(f"port {self.item.port} stays in use: another bench runs this board")
         self.process = run.subprocess.Popen([str(self.build.program)], stdout=log, stderr=run.subprocess.STDOUT,
                                             cwd=self.build.work, env=env)
         try:
@@ -1640,7 +1918,7 @@ def index_page(out, entry, screens, findings, started, parts_of):
     # What it found
     parts.append(f'<h2>Findings</h2>')
     if findings:
-        order = {'error': 0, 'warning': 1, 'info': 2}
+        order = {'error': 0, 'warning': 1, 'advice': 2, 'info': 3}
         parts.append('<div class="scroll"><table><tr><th></th><th>Screen</th><th>Where</th><th>What</th></tr>')
         for f in sorted(findings, key=lambda f: (order[f['level']], f['screen'])):
             parts.append(f'<tr><td class="{f["level"]}">{f["level"]}</td><td>{e(f["screen"])}</td><td>{e(f["where"])}</td>'
@@ -1814,7 +2092,7 @@ def once(args, folder, screens, esphome, watch=None):
     warnings = sum(f['level'] in ('warning', 'error') for f in findings)
     # The findings that need a change, on the output too: who runs the bench from a terminal (or an assistant) reads
     # them without opening a file.
-    for f in [f for f in findings if f['level'] in ('error', 'warning')][:30]:
+    for f in [f for f in findings if f['level'] in ('error', 'warning', 'advice')][:30]:
         print(f'  {f["level"]}: {f["screen"]}, {f["where"]}: {f["text"]}', flush=True)
     print(f'{len(screens) - failed} of {len(screens)} screens rendered, {warnings} warnings; open {args.out / "index.html"}', flush=True)
     return failed, warnings
@@ -1830,6 +2108,8 @@ def main():
                         'inches) or 800x480:133 (pixels and dpi), /compact or /standard to choose the look')
     parser.add_argument('--grid', action='append', default=[], help='another grid on every screen that takes it, as 4x3, '
                         'or max for the finest it takes; more than once for several')
+    parser.add_argument('--tile', action='append', default=[], help='only the examples of this tile (its id in the manifest), or the one of this name; '
+                        'a plugin with many tiles and sizes fills the eight pages a layout has, and this shows the rest')
     parser.add_argument('--out', type=Path, help='where the pictures go (default: <plugin>/.preview)')
     parser.add_argument('--work', type=Path, help='where the builds go (default: tools/.cache/bench-build)')
     parser.add_argument('--live', action='store_true', help='ask the web services themselves instead of preview.yaml\'s '

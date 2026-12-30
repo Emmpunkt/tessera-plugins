@@ -1,0 +1,25 @@
+# A whole plugin for one device in the look of Tessera's own tiles (design/native.md). Copy this folder to plugins/<id>,
+# change the id everywhere, then the icon, the domain, the actions and the words.
+id: device
+version: 0.1.0
+api: "0.39"
+icon: robot-mower
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 8
+
+permissions:
+  home_assistant_actions: [lawn_mower.start_mowing, lawn_mower.pause, lawn_mower.dock]
+
+tiles:
+  - id: mower
+    name: mower
+    icon: robot-mower
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 700
+    domains: [lawn_mower]

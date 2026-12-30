@@ -19,9 +19,12 @@ It reads what your plugin adds from its manifest and from its code (`add_tile`, 
 `add_tap_action`, `add_saver`, `settings()`, `tessera::action`), and renders only what is there. And it checks:
 
 - a part of a tile, a card or a screensaver outside its area;
+- a tile's words in the card's margin, which is the same on all four sides;
 - a label cut with dots;
 - a character the font does not have (it draws as nothing);
-- a word too faint to read on its ground, in light and in dark (a colour `on_theme` forgot, most often);
+- a word or an icon too faint to read on what is really painted behind it, a key, a drawing or a photo, in light and in dark (a colour
+  `on_theme` forgot, most often);
+- the words of a key against the edge of that key;
 - two parts over each other (a number under a bar), and a label lower than its own letters;
 - a tile, card or top bar item the code registers and the manifest does not name, or the other way round;
 - an action the code calls that `permissions.home_assistant_actions` does not name;
@@ -122,6 +125,8 @@ python3 tools/preview.py plugins/<id> --strict    # or from the plugin's folder:
 - **It takes a while.** The first build of each of the four default screens takes a few minutes, later runs about half
   a minute each. Give the command a timeout of 20 minutes, or run it in the background and wait for it. A single
   `--board cyd` is the quickest round while the C++ still changes; the four defaults (or `--all`) before you are done.
+- **Does it compile?** After one bench `python3 tools/syntax.py plugins/<id>` answers that in a few seconds, with the compiler's own
+  words. It draws nothing, so it replaces no bench.
 - **Never `--window` or `--watch`.** Both wait for a person and never end on their own.
 - **The check comes first.** The bench runs `tools/check.py` on the plugin with its own Python (which has PyYAML) and
   stops when it fails, so a plugin the app would refuse is never benched.
@@ -151,7 +156,7 @@ python3 tools/preview.py plugins/<id> --strict    # or from the plugin's folder:
 | `adds` | What the plugin adds: `tiles` (id, name, sizes, data, memory: the manifest's), `cards`, `bar_items`, `tap_actions`, `savers` (id, name, step, pictures, taps, moves, memory), `settings_entities`, `settings_rows`, `questions`, `actions`, `api_0_9` (it uses a part of plugin API 0.9), and `mismatches` between manifest and code. |
 | `screens[]` | Each screen: `key`, `title`, `width`, `height`, `dpi`, `look`, `error` when it failed, and its `views`. |
 | `screens[].views[]` | Each grid of it: `grid`, `folder` (empty for its own grid), `tiles[]` (`name`, `span` as `2x1`, `size`, `px`, the `light` and `dark` file), `cards[]`, `taps[]` (with the `actions` a tap asked Home Assistant for), `bar`, `bar_icon`, `savers[]` (`key`, `name`, `id`, `step`, the `light` and `dark` file; on the screen's own grid), `settings[]`, `pages[]`. |
-| `findings[]` | `level` (`error`, `warning` or `info`), `screen`, `where` and `text`. Fix every `error` and `warning`; an `info` says what was not shown and why. |
+| `findings[]` | `level` (`error`, `warning`, `advice` or `info`), `screen`, `where` and `text`. Fix every `error` and `warning`; an `advice` is printed too and stops nothing: words in the smallest font on a large page, which is read from across the room; an `info` says what was not shown and why. |
 
 ## preview.yaml: the data your plugin is shown with
 
@@ -187,6 +192,7 @@ states:                        # entities, as Home Assistant has them
     attributes: { unit_of_measurement: EUR/kWh, today: [0.21, 0.24, 0.31] }
 
 commands:                      # answers to the questions of permissions.ha_commands (tessera::send)
+  # (statistics by entity: a question gets only the entities it names; an answer with none of them is for every question)
   "call_service:calendar.get_events":
     calendar.waste: { events: [{ start: "{now+1d}", summary: Paper }] }
 
@@ -216,6 +222,9 @@ time_zone: Europe/Amsterdam    # the zone of the moments below (default Europe/A
   five minutes as text (`2026-10-11T15:20:00`), `"{now-1d}"` a day ago, `"{epoch+2h}"` in two hours as seconds since
   1970 (a number when it is the whole value). Units: `s`, `m`, `h`, `d`.
 - A tile's `data:` gives what the screen gets as it is, past the map: `data: { wait: failed }` shows its failed state.
+  It works for a tile without a fetch too: name the same tile twice, each with its own `data:`, to see its other moment.
+- A screen has eight pages. Three tiles at five sizes do not fit; the summary says which were left out ("the pages are
+  full"), and `--tile <id>`, or `--tile "<name of an example>"`, shows those by themselves.
 - **A fetch that reads an entity's attribute** (plugin API 0.27, `{place.latitude}` in its URL, [FETCH.md](FETCH.md),
   "An attribute of an entity a person chooses"): the bench fills it in from `states`, for the entity the tile example's
   `options` choose for that option, or the option's `default` when they choose none (`zone.home`). An entity or an
@@ -261,6 +270,26 @@ changed the glass: `tap-<example>-<size>-2.png` for the first of them, `-3` for 
 corner, which closes a popup, and closes the card. A point is right for one shape of glass: the same part of a
 4-inch square is another spot on a 10-inch panel, so give such an example the size and run it with the `--board` it
 was made for. A tap that changed nothing is an `info`.
+
+### A finger that drags
+
+An example with a part that takes a drag (`ui::takes_drag`, plugin API 0.39) can show it dragged instead of tapped:
+
+```yaml
+tiles:
+  - tile: desk
+    name: Desk
+    sizes: [2x2]
+    drag: [[0.7, 0.6], [0.7, 0.2]]   # from 60 % of the tile's height up to 20 %
+```
+
+Two to eight points, `[x, y]` as a part of **the tile**, `0, 0` its top left and `1, 1` its bottom right, so one path
+holds on every glass; more than two go round a dial. The bench puts the finger down at the first, moves it along the
+rest and keeps two pictures: `tap-<example>-<size>-held.png` with the finger still on the glass, and `-up.png` after it let go, with the
+actions the plugin then sent. Look at both: the value must follow the finger in the first, and stay in the second while Home
+Assistant has not answered. It goes through the firmware's own touch path, so a drag that is too short, or across a part that
+only goes up and down, does here what it does on a screen. A drag that changed nothing is an `info`. The tap on that example is
+left out: give the tile a second example for it.
 
 ## Screensavers
 
@@ -332,7 +361,8 @@ It names what is in the way, with its line.
 - **The real Home Assistant and the real services**, unless `--live`: it shows what `preview.yaml` gives.
 - **Speed and memory on the chip.** The pictures are the firmware's own, the timing and the memory are your
   computer's: a tile's `memory` in the manifest, and the flash a plugin costs on a 4 MB board, show on a screen only.
-- **A finger on the glass.** Tap and swipe in `--window`, then try it on a real screen before you publish.
+- **How the glass feels.** Tap, drag and swipe in `--window`, then try it on a real screen before you publish: how fast a
+  drawing follows the finger, and how well a resistive glass (a CYD) reads it, show nowhere else.
 
 A top bar item stands beside the page's name. On a page with a long name a screen leaves an item out that does not fit;
 the bench names its page "Home", so the item shows.
@@ -342,12 +372,16 @@ the bench names its page "Home", so the item shows.
 | The bench says | Usually |
 |---|---|
 | too faint to read on its ground, dark | `on_theme` does not set the colour of that label again. A screen with memory to spare keeps its pages and only calls `on_theme`; a small one builds the tile anew, which hides the mistake there. |
+| too faint to read on its ground, both looks | The ink does not fit the ground: white on `theme::TRACK` or on yellow. The note gives the difference in tone (0 to 100); under 33 nobody reads a word, under 18 an icon. Take the ink from `ink_on(ground)` in `design/recipes/components/recipes/key.h`. |
+| against the edge of its key | The key's words leave less air at its ends than a quarter of its height. A shorter word, a wider key, two lines, or the icon alone: `Key` in the same `key.h` chooses. |
 | cut with dots | The text is longer than the room on the smallest screen or the finest grid. Take a smaller font there (`ui::text_width`), or a shorter text. |
 | with a character its font lacks | `Font::DIGITS` with a letter, or a sign the screen's fonts do not carry. Test with `ui::covers(text, Font::DIGITS)` and step down to `VALUE`. |
 | outside its area | A position or size worked out from a fixed number instead of `TileContext`'s `width` and `height` (a saver's: `SaverContext`'s). |
+| in the card's margin | A word above the top of the tile's room, under its foot or past its sides, by the number of pixels the note says. A digit counts from where it is seen, without the air its font keeps beside it. Place it with `ui::put` from 0 to `height`; never with a negative position to win room: take a smaller font or say less. |
 | words in the backdrop | A tile that takes the page over drew words outside its safe area, where a bar may lie over them. Make that label in `context.parent` (FIRMWARE_API.md, "Taking the page over"). |
 | the screen does not name it in its hello | The manifest names a saver the code does not register with `add_saver`, or under another id. |
 | over another part | Two parts on one place: a number under a bar, two lines on top of each other. Only what shows counts: a part its parent cuts off (LVGL clips a child to its parent) lies nowhere there, so the two halves of a split-flap card, each showing half of its digits, are no fault. On a short tile (the finest grid, `--grid max`) something has to give way: a line, then the name. A card's top bar is the core's: its back key and title lie on its capsule, and the bench does not count them (it does check the title's words, cut with dots on a small screen when the card's name is long). |
 | lower than its letters | A label given less height than its font's line: its letters are cut off. Take its height from `ui::line_height`, or a smaller font. |
+| not drawn: the pages are full | A screen has eight pages. Put the examples that matter first in `preview.yaml`, the one per state; `--tile` shows one alone. |
 | not on a 1 x 4 grid | The grid has no room for that size (a 2x1 tile on one column). Nothing to fix: the editor never offers it there. |
 | the tile waits (asking) | `preview.yaml` has no answer for the tile's fetch. |

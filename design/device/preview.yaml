@@ -1,0 +1,12 @@
+# Its state comes from `states`, as Home Assistant would send it.
+tiles:
+  - { tile: mower, name: Mower, entity: lawn_mower.garden, sizes: [1x1, 2x1, 1x2, 2x2, full] }
+  - { tile: mower, name: Docked mower, entity: lawn_mower.docked, sizes: [2x1] }
+  - { tile: mower, name: Stuck mower, entity: lawn_mower.stuck, sizes: [2x1] }
+  - { tile: mower, name: Lost mower, entity: lawn_mower.offline, sizes: [2x1] }
+
+states:
+  lawn_mower.garden: { state: mowing }
+  lawn_mower.docked: { state: docked }
+  lawn_mower.stuck: { state: error }
+  lawn_mower.offline: { state: unavailable }

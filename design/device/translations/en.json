@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "docked": "Docked",
+    "mowing": "Mowing",
+    "offline": "Unavailable",
+    "paused": "Paused",
+    "returning": "Returning",
+    "stuck": "Needs help"
+  },
+  "app": {
+    "name": "Robot mower",
+    "summary": "A robot mower as Tessera's own tiles look.",
+    "mower": "Robot mower"
+  }
+}

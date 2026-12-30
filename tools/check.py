@@ -50,6 +50,10 @@ SCREEN_RULES = [
     (re.compile(r'lv_color_hex\s*\(|0x[0-9a-fA-F]{6}\b'), 'a colour as a number: use a theme role (tessera::ui::color)'),
     (re.compile(r'LV_EVENT_CLICKED|LV_EVENT_PRESSED'), 'an LVGL tap of its own: use Tile::on_tap, which has the touch filter in front'),
     (re.compile(r'lv_timer_create|xTaskCreate|delay\s*\(\s*\d'), 'a timer, a task or a wait of its own: use on_tick'),
+    # LVGL's software renderer cannot turn or scale a picture of one ink: it paints whatever lies in memory (design/scene.md).
+    (re.compile(r'\b\w+(?:\.|->)(?:rotation|scale_x|scale_y)\s*=(?=[\s\S]*LV_COLOR_FORMAT_A[1248]\b)'
+                r'|LV_COLOR_FORMAT_A[1248]\b(?=[\s\S]*\b\w+(?:\.|->)(?:rotation|scale_x|scale_y)\s*=)'),
+     'a mask (LV_COLOR_FORMAT_A8) that LVGL turns or scales: it comes out as noise, work the shape out turned instead'),
     (re.compile(r'lv_font_t\s+\w+\s*=|font:\s*$|LV_FONT_DECLARE'), 'a font of its own: use the screen\'s fonts (tessera::Font)'),
 ]
 SCREEN_CODE = re.compile(r'plugin_api\.h|\btessera::|\blv_')
@@ -89,7 +93,13 @@ API_PARTS = [((0, 9), re.compile(r'Font::DIGITS|\bui::covers\s*\(|Tone::GOOD|\bu
              # The SD card (docs/FIRMWARE_API.md, "The SD card").
              ((0, 33), re.compile(r'\b(?:tessera::sd\b|sd::(?:card|address)\s*\(|sd::(?:Folder|File)\b)'), 'the SD card (tessera::sd)'),
              ((0, 34), re.compile(r'\bui::dissolve\s*\('), 'a photo that dissolves into the next (ui::dissolve)'),
-             ((0, 37), re.compile(r'\btessera::backlight\s*\('), 'the brightness for the light in the room (tessera::backlight)')]
+             ((0, 37), re.compile(r'\btessera::backlight\s*\('), 'the brightness for the light in the room (tessera::backlight)'),
+             ((0, 38), re.compile(r'\bbackdrop\b'), 'a tile that takes the page over (TileContext::backdrop)'),
+             # The parts that draw data, what sets them, and a part a finger drags.
+             ((0, 39), re.compile(r'\bui::(?:graph|set_graph|graph_point|bars|set_bars|bar_span|ring|set_ring|level|set_level|tape|set_tape|badge|set_badge'
+                                  r'|value|set_value|set_value_font|value_width|show|fit|cap_height|cap_top|put|hue|pigment)\s*\('
+                                  r'|\bui::FOOT\b|\bHue::[A-Z]+\b|\bFont::(?:ICON_LARGE|DIGITS_CARD)\b'), 'the parts that draw data (ui::graph, ui::value, ui::put, Hue)'),
+             ((0, 39), re.compile(r'\bui::(?:takes_drag|detent)\s*\(|\bDrags::[A-Z_]+\b|\bon_drag\s*\('), 'a part a finger drags (ui::takes_drag)')]
 
 # Forms of the C++ API a minor took away (docs/FIRMWARE_API.md, "Versions"): a plugin that still uses one fails its
 # screen's build at that call on a core of that minor or later, whatever its `api` says, since such a minor is not in
@@ -580,7 +590,7 @@ def check_python(folder, name, path):
 # template itself may not keep it.
 TEMPLATE_MAINTAINER = 'your-github-name'
 TEMPLATE_LICENSE = '<year> <your name>'
-TEMPLATE_README = re.compile(r'This is the template for a Tessera plugin', re.I)
+TEMPLATE_README = re.compile(r'This is the template for a Tessera plugin|This is a copy of the example', re.I)
 
 
 STORE_IMAGE = 'store.png'
@@ -674,7 +684,7 @@ def check_folder(folder):
     if not re.search(r'(?m)^##\s+(Set ?up|Setup)\b', readme['en']):
         fail(name, 'README.md needs a "## Set up" section')
     if not template and TEMPLATE_README.search(readme['en']):
-        fail(name, 'README.md still says it is the template; say what your plugin does')
+        fail(name, 'README.md still says it is the template or a copy of an example; say what your plugin does')
     if not template and (folder / 'LICENSE').is_file() \
             and TEMPLATE_LICENSE in (folder / 'LICENSE').read_text(encoding='utf-8', errors='replace'):
         fail(name, f'LICENSE still has the template\'s "{TEMPLATE_LICENSE}": fill in the year and your name')
@@ -920,13 +930,16 @@ def kept_in_chip(folder):
 
 def main():
     folders = [Path(arg) for arg in sys.argv[1:]] or [
-        *(f for f in sorted((ROOT / 'plugins').iterdir()) if (f / 'tessera-plugin.yaml').is_file()), ROOT / 'template']
+        *(f for f in sorted((ROOT / 'plugins').iterdir()) if (f / 'tessera-plugin.yaml').is_file()), ROOT / 'template',
+        *(f.parent for f in sorted((ROOT / 'design').glob('**/tessera-plugin.yaml')))]
     checked = {}
     for folder in folders:
         raw, *_ = check_folder(folder)
         manifest = pm().check(raw)
         checked[manifest['id']] = manifest
-        template = Path(folder).resolve() == (ROOT / 'template').resolve()
+        # The template and the design's examples are never on the Plugins page: they need no picture for it.
+        where = Path(folder).resolve()
+        template = where == (ROOT / 'template').resolve() or (ROOT / 'design').resolve() in where.parents
         hint = '' if template or (Path(folder) / STORE_IMAGE).is_file() else \
             f' (no {STORE_IMAGE} yet: python3 tools/store_image.py {folder} makes its picture on the Plugins page)'
         # Text and List came with plugin API 0.10: an older plugin keeps building on released screens as it is.

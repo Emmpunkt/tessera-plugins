@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 - 2026-12-29
+
+- On a 2.8-inch screen the radar over the whole page keeps the card that says what flies over you, also with the even margins plugins get from Tessera's next version on.
+- With those margins, the tile with the photo or the details leaves out how many aircraft there are on a 2.8-inch screen.
+
 ## 0.5.1 - 2026-12-29
 
 - The radar no longer runs out of aircraft halfway the day. The free service it asks, adsb.lol, now allows 500 questions a day for one home, and the radar used them up by asking every 30 seconds, also when nobody looked. It now asks only while it is in view on a screen that is awake: every minute at first, every three minutes once it has been in view for ten minutes. In between, every aircraft moves on along its course as before.

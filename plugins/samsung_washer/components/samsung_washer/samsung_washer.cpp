@@ -271,7 +271,7 @@ class Face {
     line_ = ui::label(parent, Font::BODY, theme::MUTED);
     const int lb = lh(Font::BODY), g = ui::px(large ? 14 : 8);
     const bool named = place == Place::TILE && *name;
-    if (w >= ui::px(large ? 300 : 200) && h >= ui::px(large ? 190 : 104) && w * 10 >= h * 11) {
+    if (w >= ui::px(large ? 300 : 200) && h >= ui::px(large ? 190 : 88) && w * 10 >= h * 11) {
       // Lying down: the machine at the left. A whole page has room for the row of facts under it.
       int room = h;
       if (place == Place::TILE && w * 10 < h * 16 && h - Facts::height() - g >= ui::px(large ? 240 : 150)) {

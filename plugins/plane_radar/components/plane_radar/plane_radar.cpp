@@ -832,7 +832,7 @@ class RadarTile : public tessera::Tile {
     // at the bottom where the tile is large enough to keep most of the radar free.
     ui::set_card_color(full_ ? tessera::CardColor::INSTRUMENT : tessera::CardColor::NONE);
     if (full_) {
-      const bool sheet = overhead_ && W >= ui::px(150) && H >= ui::px(150);
+      const bool sheet = overhead_ && W >= ui::px(150) && H >= ui::px(140);
       scope_.make_full(c.parent, W, H, sheet ? Sheet::room() : 0, c.backdrop);
       sx_ = sy_ = 0;
       if (sheet) sheet_.make(c.parent, W, H);

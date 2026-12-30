@@ -4,6 +4,33 @@ You are helping someone make or change a plugin for Tessera, the ESP32 touch scr
 file first, then the docs in the order below. Everything here is checked by `tools/check.py`; run it before you say a
 plugin is done.
 
+**Before you draw anything, read [design/SKILL.md](design/SKILL.md) whole.** A plugin that works and looks like a form is not
+done. It has the rules of a beautiful tile, window and popup, which drawing fits which data, recipes that build, and the
+critique you go through with your own pictures after every bench.
+
+## From one sentence to a plugin
+
+"Make me a tile for my plants" is all a person has to say. You do the rest; ask only what you cannot look up or choose well yourself
+(which entity, which stop, which team), and all of it in one question.
+
+1. **Decide what it is.** Three kinds, and most ideas are clearly one of them:
+   - *A device to work like any other* (a mower, a valve, an oven), or a person who asks that it fits with the rest: Tessera's own look,
+     one to one. Start from `device`, read [design/native.md](design/native.md).
+   - *Something serious to read or set* (an alarm, a price, a charger, a printer): figures and controls, beautiful in their function,
+     as Apple would make it. Start from the nearest of `coin_watch` and `kitchen_timer`, or a recipe of `design/recipes/`.
+   - *Something to smile at* (a plant, a cat, coffee, the space station): the tile is the thing itself. Start from the nearest picture example.
+2. **Read** [design/SKILL.md](design/SKILL.md) and answer its six sentences. Then the page of the data you need (the table below).
+3. **Start from what is good already:** `python3 tools/new_plugin.py --list`, then `python3 tools/new_plugin.py <id> --from <example>`.
+   Their pictures are in [design/examples/README.md](design/examples/README.md). Keep how it is laid out for each size; change the thing, the
+   words and the data. A blank start (`new_plugin.py <id>`) is for what no example comes near.
+4. **Fill `preview.yaml` first**, with real answers: an ordinary day, the longest name, the largest number, nothing at all.
+5. **Write, compile, look, criticise, again.** `tools/syntax.py` while you write, the bench after every change, and then
+   [design/critique.md](design/critique.md) with your own pictures open. The first version is never the last: three things are wrong with it.
+6. **Show the person `.preview/overview.png`** and say in two sentences what it does and what they must fill in. Then "When you are done" below.
+
+What the bench refuses is not a matter of taste: words in the card's margin or cut, words up to the edge of a key, words or icons that sink
+into what is behind them. Mend the design, never the check.
+
 ## What a plugin is, in five sentences
 
 1. A plugin is a folder: a manifest (`tessera-plugin.yaml`), an ESPHome package (`plugin.yaml`), an ESPHome component
@@ -16,7 +43,7 @@ plugin is done.
    carries out the plugin's `fetch` (JSON from a web service) with its own code.
 4. A tile of a plugin is `plugin:<plugin id>.<tile id>` in a screen's layout. The core gives it a card's drawing area
    while its page is on the glass, hands it the data the app sent (`on_state`), and ticks it once a second (`on_tick`).
-5. The plugin API is 0.38 now (this branch's Tessera: main goes with the release, dev with Tessera's dev). A manifest names the lowest minor whose
+5. The plugin API is 0.39 now (this branch's Tessera: main goes with the release, dev with Tessera's dev). A manifest names the lowest minor whose
    parts it uses: `api: "0.8"`, `"0.9"` for `Font::DIGITS`, `ui::covers`, `Tone::GOOD`, `ui::set_fill` and
    `ui::tone_color`, `"0.10"` for pictures on a tile, `ui::text` and `tap_point()`, `"0.11"` for `on_press` and
    `on_step`, `"0.12"` for options that keep lists (`multiple`, `search`), a fetch with `each` or `{name|,}`,
@@ -40,7 +67,8 @@ plugin is done.
    `sd:/...`), and `"0.34"` for a photo that dissolves into the next (`ui::dissolve`), and `"0.36"` for a tile in a page's column or
    console (`places`, `TileContext::place`), a popup to read (`PopupWidth::PAGE`), a room that scrolls (`ui::scroller`) and
    a news feed (`format: feed`, `as: pages`, `most`), `"0.37"` for a brightness that follows the room
-   (`tessera::backlight`), and `"0.38"` for a tile that takes the page over (`takeover`, `TileContext::backdrop`). A plugin builds on a core with the
+   (`tessera::backlight`), `"0.38"` for a tile that takes the page over (`takeover`, `TileContext::backdrop`), and `"0.39"` for the parts
+   that draw data (`ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, `ui::put`, `Hue`) and for a part a finger drags (`ui::takes_drag`, `on_drag`). A plugin builds on a core with the
    same major and at least its minor, unless a minor after its own is listed as a break: while the major is 0 a name may
    change its meaning, and the core lists those minors (only 0.4 so far); a form a minor takes away fails in the
    compiler at its call instead. So a plugin of 0.7 builds on a core of 0.24, one of 0.3
@@ -60,6 +88,7 @@ plugin is done.
 | Pictures on a tile (posters, a photo, a logo) | `ui::picture` and `ui::set_picture` with the tile's `pictures` in the manifest; the app fetches them from a host of `permissions.network` or from Home Assistant | docs/FIRMWARE_API.md, "Pictures on a tile" |
 | Photos or files on the SD card in the screen | `tessera::sd` (0.33) with `requires.features: [sd_card]`, and `sd:/...` for `ui::set_picture` | docs/FIRMWARE_API.md, "The SD card" |
 | A key that changes a value of an entity and shows it at once (on and off, play, a setpoint, an option, a volume) | `tessera::wish` (0.31 on tiles, cards and popups), painted from `on_state` | docs/FIRMWARE_API.md, "Values a finger changes" |
+| A dial, a level, a hand of a clock that a finger drags | `ui::takes_drag` and `on_drag` (0.39), sent once when the finger lets go | design/touch.md; docs/FIRMWARE_API.md, "A part a finger drags" |
 | A title, a song, a name that may be longer than its line | `ui::marquee(label)` (0.30) on a label with a width: the text rolls by as on Tessera's own tiles; no animation of your own | docs/FIRMWARE_API.md, "A line that rolls" |
 | The answer of a Home Assistant action (`calendar.get_events`, `nordpool.get_prices_for_date`) | `permissions.ha_commands`, `tessera::send`, and `answers` to map it | docs/MANIFEST.md, "Answers"; docs/FIRMWARE_API.md |
 | To do something in Home Assistant | `tessera::action`, named in `permissions.home_assistant_actions` | docs/FIRMWARE_API.md |
@@ -83,6 +112,9 @@ plugin is done.
 6. [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md), [docs/TESTING.md](docs/TESTING.md),
    [docs/PUBLISHING.md](docs/PUBLISHING.md), [docs/LIMITS.md](docs/LIMITS.md) when you need them.
 
+For how a tile looks, start from [`design/examples/`](design/examples) (whole plugins) or copy a file of [`design/recipes/`](design/recipes): a value over
+time, amounts per hour, a reading on a scale, what comes next, a week of ranges, and the window a tap opens.
+
 The two plugins to copy from: [`template/`](template) (a tile without data, the smallest complete plugin) and
 [`plugins/ov_departures/`](plugins/ov_departures) (a tile with data from a web service, a list of choices and a
 countdown). For the other parts: [`plugins/waste_collection/`](plugins/waste_collection) (a tile of an entity, a card,
@@ -100,7 +132,7 @@ pictures, every board), [`plugins/vinyl_deck/`](plugins/vinyl_deck) (a face of t
 
 ## Rules that are never optional
 
-- **Start from the template**: `python3 tools/new_plugin.py <id>`. Do not write the folder from memory. For a
+- **Start from an example or the template**: `python3 tools/new_plugin.py <id> --from <example>`, or without `--from`. Do not write the folder from memory. For a
   repository of its own, `python3 tools/new_plugin.py <id> ../<repo>`: it adds an AGENTS.md and CLAUDE.md there that
   point back to this repository's rules and tools.
 - **Topics say what it is about**: one or two of the list in `docs/MANIFEST.md`, "What it is about", always. Never a topic of your own; ask for a new one in an issue. What the plugin adds (tiles, a function, hardware)
@@ -239,6 +271,7 @@ Two branches, as Tessera has, and each has its own `index.json`:
 pip install pyyaml                      # once: the check reads YAML (Homebrew's Python refuses: use the bench's,
                                         # tools/.cache/preview-venv/bin/python tools/check.py, which has it)
 python3 tools/check.py plugins/<id>     # must print "<id>: ok"
+python3 tools/syntax.py plugins/<id>    # while you write C++: does it compile, in seconds, after one bench
 python3 tools/preview.py plugins/<id> --strict   # the bench: exit 0, no warning in its findings (docs/PREVIEW.md)
 python3 tools/store_image.py plugins/<id>        # its picture on the Plugins page: plugins/<id>/store.png
 ```

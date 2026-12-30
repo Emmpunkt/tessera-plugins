@@ -1,0 +1,42 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {
+    "thousands": ",",
+    "decimal": ".",
+    "sign_eur": "€",
+    "sign_usd": "$",
+    "sign_gbp": "£",
+    "sign_chf": "CHF",
+    "sign_pln": "PLN",
+    "sign_sek": "SEK",
+    "past_day": "past 24 hours",
+    "now": "Now",
+    "cap": "Market cap",
+    "volume": "Volume, 24 h",
+    "peak": "All-time high",
+    "trillion": "{n} T",
+    "billion": "{n} B",
+    "million": "{n} M",
+    "choose": "Choose a coin",
+    "choose_hint": "In this tile's settings, by name or symbol.",
+    "failed": "No prices right now",
+    "failed_hint": "CoinGecko does not answer. The tile asks again by itself.",
+    "old": "Last known price"
+  },
+  "app": {
+    "name": "Coin watch",
+    "summary": "What Bitcoin, Ethereum and other coins cost now, and how their last 24 hours went.",
+    "tile_name": "Coins",
+    "tile_example": "Bitcoin and its last 24 hours",
+    "card_name": "Coin",
+    "coins": "Coins",
+    "coins_hint": "Type a name or a symbol, such as Bitcoin or ETH. The first one stands largest; a larger tile shows more.",
+    "currency": "Currency",
+    "currency_eur": "Euro",
+    "currency_usd": "US dollar",
+    "currency_gbp": "Pound sterling",
+    "currency_chf": "Swiss franc",
+    "currency_pln": "Polish zloty",
+    "currency_sek": "Swedish krona"
+  }
+}

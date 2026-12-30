@@ -1,4 +1,4 @@
-# The firmware API (plugin API 0.38)
+# The firmware API (plugin API 0.39)
 
 A plugin's code runs on the screen as an ESPHome component. It talks to Tessera's core through one header:
 
@@ -9,8 +9,8 @@ A plugin's code runs on the screen as an ESPHome component. It talks to Tessera'
 The header lives in the Tessera repository at `components/smart_display/plugin_api.h`; it is the reference, and this
 page explains it. Everything is in namespace `tessera`.
 
-A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.38"` for the parts those
-brought; the plugin API 0.38 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
+A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.39"` for the parts those
+brought; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
 
 A plugin adds to the screen in a few kinds of parts: tiles on a page, cards over the page, tap actions for Tessera's own
 tiles, items in the top bar, rows on the settings page, (0.14) screensavers, which the screen shows over the whole
@@ -308,6 +308,30 @@ ui::takes_taps(plus_);                        // in create() or open(): lights w
 - A press shows as a shade of the key's own colour (nothing to set); on a glass of ink a press shows nothing.
 - A tap beside the keys is the tile's own, and lights the tile. Do not make the whole tile one key.
 - A label on the key needs nothing: it takes no taps.
+
+### A part a finger drags (0.39)
+
+A dial that turns, a level that is pulled up, the hand of a clock: `ui::takes_drag(part, way)` in `create()` or `open()`, on a
+part of a tile, a card or a popup, also one you draw yourself. Then `on_drag(const tessera::Drag &drag)` hears the finger.
+
+| `drag.phase` | When | Do |
+|---|---|---|
+| `DOWN` | The finger came down on the part | Remember where the value stood |
+| `MOVE` | It moved | Draw the value under the finger. Send nothing |
+| `UP` | It let go. `drag.moved` is false for a tap on the part | Send it once, with `tessera::wish` |
+| `LOST` | It was no drag of this part after all (the swipe to the next page), the screen refused the touch as it refuses such a tap (too short, a bounce on resistive glass), or the glass was taken away | Put back what stood there, send nothing |
+
+- `drag.at` and `drag.from` are in the part's own pixels; `at` may lie outside it. A part that moves with the finger moves its pixels too: let a
+  part that stands still take the drag.
+- `tessera::Drags::UP_DOWN`, `ACROSS` or `ANY` says which way. Over a tile the other way stays the page's: with `UP_DOWN` a swipe that begins on
+  the part still turns the page.
+- While the finger is on it `on_state` may come: keep the value of Home Assistant, and draw it after the finger let go.
+- `ui::detent(drag, value, low, high)` lets the screen click as the value passes a step, as for Tessera's own sliders (a plugin such as Tap sound
+  makes the click).
+- The part takes no taps besides (`UP` with `moved` false is the tap), it is at least `ui::mm(9)` across, and it does not work in a `ui::scroller`
+  or on a screensaver.
+
+How a thing you drag is designed: [design/touch.md](../design/touch.md).
 
 ## The column of a page (0.36)
 
@@ -1070,23 +1094,25 @@ of sizes.
 
 | Font | Used for |
 |---|---|
-| `DIGITS_PAGE` (0.29) | The digits of Tessera's bedside clock: the largest the whole page takes for `00:00` (212 px on a 4.3-inch, 478 on a 10-inch). On a board where that is not a fifth larger than `DIGITS_LARGE` (the CYD, the 4-inch boards, every board with 4 MB of flash) it is `DIGITS_LARGE` itself. Only `0`-`9` and `:`. |
-| `DIGITS_LARGE` (0.29) | The digits of Tessera's flip clock: two of them fill half the page's width (73 px on a CYD, about 150 on a 4-inch, 270 on a 10-inch). Only `0`-`9` and `:`. |
-| `DIGITS` (0.9) | The digits of a climate card's setpoint (64 px on the standard look, 40 on the compact). Only `0`-`9`, `-`, `.`, `,`, `°` and `%`: take it where `ui::covers(value, Font::DIGITS)`, else step down to `VALUE`. It is a font every screen has already, so it costs no flash. |
+| `DIGITS_PAGE` (0.29) | The digits of Tessera's bedside clock: the largest the whole page takes for `00:00` (212 px on a 4.3-inch, 478 on a 10-inch). On a board where that is not a fifth larger than `DIGITS_LARGE` (the CYD, the 4-inch boards, every board with 4 MB of flash) it is `DIGITS_LARGE` itself. Only `0`-`9`, `:`, `-` and, since 0.39, `.` and `,`. |
+| `DIGITS_LARGE` (0.29) | The digits of Tessera's flip clock: two of them fill half the page's width (73 px on a CYD, about 150 on a 4-inch, 270 on a 10-inch). The same characters. |
+| `DIGITS_CARD` (0.39) | The step between: the digits of Tessera's clock tile, as high as a card of two cells takes (about 125 px on a 4-inch, 145 on a 10-inch). On a board with 4 MB of flash it is `DIGITS` itself. The same characters. |
+| `DIGITS` (0.9) | The digits of a climate card's setpoint (64 px on the standard look, 40 on the compact). Only `0`-`9`, `-`, `.`, `,`, `:`, `°` and `%`: take it where `ui::covers(value, Font::DIGITS)`, else step down to `VALUE`. It is a font every screen has already, so it costs no flash. |
 | `VALUE` | The big number of a card. |
 | `HEADLINE` | Large words. |
 | `TITLE` | A card's name (bold). |
 | `BODY_LARGE` | Words on a key. |
 | `BODY` | A card's second line. |
-| `ICON`, `ICON_SMALL` | Icons of Tessera's set. |
+| `ICON`, `ICON_SMALL` | Icons of Tessera's set ([design/icon-set.md](../design/icon-set.md), when to use one: [design/icons.md](../design/icons.md)). |
+| `ICON_LARGE` (0.39) | An icon as the tile's own picture (64 px on the standard look). A 4 MB board has only the weather and the common ones in it: ask `ui::covers(ui::icon(code), Font::ICON_LARGE)`. |
 
 A clock as large as its tile (0.29): the time in the largest of the clocks' digits that fits, then `DIGITS` or `VALUE`.
-`DIGITS_LARGE` and `DIGITS_PAGE` hold digits and the colon alone, so a 12-hour clock writes its AM or PM in a label of
+The large digits hold no letters, so a 12-hour clock writes its AM or PM in a label of
 its own (`BODY`, `TITLE`).
 
 ```cpp
 void fit_time(lv_obj_t *label, const std::string &time, int width, int height) {
-  for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS, Font::VALUE})
+  for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE})
     if (ui::covers(time, f) && ui::text_width(time, f) <= width && ui::line_height(f) <= height) {
       ui::set_font(label, f);
       break;
@@ -1106,13 +1132,54 @@ screen's look. The ones a tile needs most:
 | `theme::ON_ACCENT` | Text on the accent. |
 | `theme::CARD`, `theme::RAISED`, `theme::LINE`, `theme::TRACK` | Surfaces and lines inside a card. |
 | `theme::MARK_GREEN`, `MARK_AMBER`, `MARK_BLUE`, `MARK_PURPLE` | The four colours of the Tessera mark, the same in light and dark: for a dot or a block that names a kind (a bin, a line). |
-| `theme::INSTRUMENT`, `INSTRUMENT_LINE`, `INSTRUMENT_INK`, `INSTRUMENT_MUTED`, `INSTRUMENT_GLOW` (0.27) | An instrument's face that stays dark in both looks: a radar, a night sky, a dial. Its ground, the lines on it (rings, a grid), its words, its quieter words and the one thing it lights. Draw everything on the ground with these, never with `INK` or `CARD`, which follow the look. |
+| `theme::INSTRUMENT`, `INSTRUMENT_LINE`, `INSTRUMENT_INK`, `INSTRUMENT_MUTED`, `INSTRUMENT_GLOW` (0.27) | An instrument's face that stays dark in both looks: a radar, a night sky, a dial. Its ground, the lines on it (rings, a grid), its words, its quieter words and the one thing it lights. On a card that is `CardColor::INSTRUMENT` you name none of them (0.39): `INK`, `MUTED`, `LINE`, `TRACK`, a tone and a hue take the instrument's inks there by themselves, and keep the card's on a light panel over it. Name one only for a colour LVGL takes from you (`ui::color`), and `INSTRUMENT_GLOW` for the one thing that is lit. |
 
 A part can take a colour by what it means, in both looks: a tone (`tessera::Tone`). `GOOD` (0.9) is Home Assistant's
 green, `BUSY` its amber, `ALERT` its red, `ACCENT` the look's accent, each made readable on the card. A label takes it
 with `ui::set_tone(label, tone, normal)`, a block (a bar, a dot) with `ui::set_fill(block, tone, normal)` (0.9); `normal`
 is the role for `NORMAL`. A level that is good, moderate or bad is `GOOD`, `BUSY` and `ALERT`. Never a colour as a
 number. Before 0.9 a block has no colour by meaning: `TRACK` and `ACCENT`, or the mark's colours where a kind fits.
+
+### Drawing data
+
+The parts Tessera's own tiles draw their data with (0.39). Each is an object as every other: make it once in `create()`, give it a
+size and a place, set what it shows in `on_state`; the same again costs nothing. They are smooth, right in both looks and on any
+card colour, and none of them writes a word. Which one fits which data, and how a tile is laid out with them, is the design
+guide's: [design/data.md](../design/data.md) and [design/layout.md](../design/layout.md).
+
+| Function | What |
+|---|---|
+| `ui::graph(parent, Hue)`, `ui::set_graph(graph, {values, count}, GraphLook)` | A smooth line with a breath of its colour under it and a dot at its end. `low`, `high`: the scale (its own values' by default); `now`: the index of this moment, after which the line is fainter; `line`: a value to compare with, as a dashed line; `area`, `dot`: off when `false`. A `NAN` is skipped. |
+| `ui::graph_point(graph, index)` | Where a value stands in it, for a word at the highest. After its size and values. |
+| `ui::bars(parent, Hue)`, `ui::set_bars(bars, {values, count}, BarsLook)` | Round bars from the left edge to the right. `now`: the bar in full colour, the others soft; `floors`: where each starts, for a range; `hues`: a hue per bar, when it means something; beside `now`, a bar in another hue than the drawing's own stays in full colour. |
+| `ui::bar_span(bars, index)` | A bar's `x` and `width`, for the word under it. |
+| `ui::ring(parent, Hue, RingLook)`, `ui::set_ring(ring, share)` | A gauge open at its foot, filled to 0..1, or a whole ring (`whole: true`). `NAN` is a ring that knows nothing yet. Make the reading in it: `ui::value(ring, ...)`. |
+| `ui::level(parent, Hue)`, `ui::set_level(level, share, LevelLook)` | A lying line as high as its object. `from`: where it starts, for a range; `mark`: a marker at the share, on a thinner track; `steps`: in that many pieces; `scale`: a pointer on a known scale (`Scale::GOOD_TO_BAD`, `BAD_TO_GOOD`, `COLD_TO_WARM`) instead of a filled line; with `range` only from `from` to the share, each place in its own colour, and `low`, `high`: where the scale's ends are, also outside the track. |
+| `ui::tape(parent, Hue)`, `ui::set_tape(tape, value, low, high)` | A ruler with a pointer: an instrument. |
+| `ui::badge(parent, icon, Hue, small)`, `ui::set_badge(...)` | An icon on a soft disc; it sizes itself. |
+| `ui::value(parent, Font)`, `ui::set_value(value, "21.4", "\u00b0C", before)`, `ui::set_value_font`, `ui::value_width` | A number with its unit small and quiet beside it, or before it. The object is as high as the digits, without a font's air. |
+| `ui::fit(number, width, height, unit)` | The largest font it fits in. |
+| `ui::put(part, x, y, width)` | Places a part by what is seen of it (the top of a label's capitals) and returns where it ends. `ui::FOOT` as `y` stands it on the foot of its room. |
+| `ui::show(part, there)` | Hides or shows a part; place what stands around it again. |
+| `ui::cap_height(Font)`, `ui::cap_top(Font)` | The height of the capitals, and the air over them in a line. |
+| `ui::set_color(part, Hue)`, `ui::hue(Hue)` | A label, a block or a part above in a hue: `RED`, `ORANGE`, `YELLOW`, `GREEN`, `TEAL`, `BLUE`, `INDIGO`, `PURPLE`, `PINK`, `GREY`, `INK`. Words get the shade that reads on their card. |
+| `ui::pigment(Hue)` | The colour of a drawn thing itself (a tomato, a leaf), the same in both looks; `ui::hue` is lifted on the dark one |
+
+```cpp
+void create(const tessera::TileContext &c) override {
+  name_ = ui::label(c.parent, Font::TITLE);
+  price_ = ui::value(c.parent, Font::VALUE);
+  line_ = ui::graph(c.parent, Hue::GREEN);
+  int y = ui::put(name_, 0, 0, c.width);
+  y = ui::put(price_, 0, y + ui::mm(2)) + ui::mm(3);
+  lv_obj_set_pos(line_, 0, y);
+  lv_obj_set_size(line_, c.width, c.height - y);
+}
+void on_state(JsonObjectConst data) override {
+  ui::set_value(price_, data["price"] | "", "\u20ac", true);
+  ui::set_graph(line_, {values_.data(), values_.size()});
+}
+```
 
 ### The card's own colour
 
@@ -1130,7 +1197,7 @@ void on_state(JsonObjectConst data) override {
 
 | Function | What |
 |---|---|
-| `ui::set_card_color(CardColor)` | The card of the tile in whose call this is: `RED`, `ORANGE`, `YELLOW`, `GREEN`, `MINT`, `BLUE`, `PURPLE`, `PINK` or `GRAY`, the colours a person can give any tile in the editor. `CardColor::NONE` gives the card back to what the person chose there. `CardColor::INSTRUMENT` (0.28) is the ground of the instrument roles, dark in both looks: a tile that is a radar, a night sky or a clock face edge to edge, drawn with `theme::INSTRUMENT_INK` and its kin. |
+| `ui::set_card_color(CardColor)` | The card of the tile in whose call this is: `RED`, `ORANGE`, `YELLOW`, `GREEN`, `MINT`, `BLUE`, `PURPLE`, `PINK` or `GRAY`, the colours a person can give any tile in the editor. `CardColor::NONE` gives the card back to what the person chose there. `CardColor::INSTRUMENT` (0.28) is the ground of the instrument roles, dark in both looks: a tile that is a radar, a night sky or a clock face edge to edge. Its words and lines take the instrument's inks by themselves (0.39). |
 | `ui::card_color()` | The colour of the card under the tile as it is drawn now: the tile's own, else the person's, else the plain card; the page's colour for a tile whose background the person set to None. For parts that have to go with the card. |
 | `ui::card_color(CardColor)` | A named card colour as this look draws it, anywhere: for a panel on a card over the page that wears the colour its tile wears. |
 
@@ -1313,7 +1380,7 @@ readout by it, so the pictures, a video and whatever reads the frames all stand 
 
 ## Versions
 
-A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.38"`; the plugin API 0.38 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). When a
+A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.39"`; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). When a
 screen is built, `smart_display.register_plugin()` compares it with the core's and stops the build with one sentence
 when it does not fit. A plugin fits a core when all three hold:
 
@@ -1385,6 +1452,7 @@ brought:
 | 0.36 | A tile in a page's column or console: `TileContext::place`; `PopupWidth::PAGE`, a popup to read; `ui::scroller`, a room a finger scrolls; `ui::pager`, the screen's own chevrons and dots under a list on a tile ("The column of a page"). |
 | 0.37 | `tessera::backlight(plugin, awake, standby)`: the brightness follows the light in the room, from a plugin that measures it. `tools/check.py` refuses it in a plugin of an older `api`. |
 | 0.38 | A tile over the whole page that takes the page over: `TileContext::backdrop`, the scenery behind the bars ("Taking the page over"). |
+| 0.39 | The parts that draw data: `ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, colours by `Hue`, and `ui::put`, `ui::show`, `ui::fit` to lay them out ("Drawing data"). A part a finger drags: `ui::takes_drag`, `on_drag`, `ui::detent`. The room of a tile has the same margin on all four sides, also on the compact look. |
 
 A minor of the app's or the manifest's side only still counts: a plugin that uses what it brought needs an app that
 knows it ([MANIFEST.md](MANIFEST.md), "Which minor brought a field").

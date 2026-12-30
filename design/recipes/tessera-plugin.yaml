@@ -1,0 +1,59 @@
+# The design guide's recipes as a plugin that builds: one tile for each, to look at on the bench and to copy from
+# (design/SKILL.md). Its data is made up in the code; a plugin of your own fills the same parts in on_state.
+id: recipes
+version: 0.1.0
+api: "0.39"
+icon: chart-line
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 20
+
+tiles:
+  - id: course
+    name: course
+    icon: chart-line
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 900
+  - id: hours
+    name: hours
+    icon: chart-bar
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 900
+  - id: gauge
+    name: gauge
+    icon: gauge
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 500
+  - id: next
+    name: next
+    icon: calendar
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 900
+  - id: week
+    name: week
+    icon: thermometer
+    sizes: { min: 1x2, max: 4x4, full: true }
+    memory: 1200
+  - id: sky
+    name: sky
+    icon: weather-night
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1200
+  - id: words
+    name: words
+    icon: format-quote-close
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 900
+  - id: route
+    name: route
+    icon: road-variant
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1200
+
+cards:
+  - { id: window, name: window }

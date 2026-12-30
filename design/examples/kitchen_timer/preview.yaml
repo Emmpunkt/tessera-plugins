@@ -1,0 +1,29 @@
+# The timers are the screen's own and have no data. `data` shows them at one moment, as the tile's on_state reads it: the minutes each
+# was set to and the seconds left, under 0 for how long ago it was ready.
+tiles:
+  - tile: timer
+    name: Runs
+    data: &runs { timers: [{ set: 25, left: 1390 }] }
+    sizes: [2x2, full, 1x1, 2x1, 1x2, 3x2]
+  - tile: timer
+    name: At rest
+    data: {}
+    sizes: [2x2, full, 1x1, 2x1]
+    then: [[0.5, 0.45]]
+  - tile: timer
+    name: Slid
+    data: {}
+    sizes: [2x2]
+    drag: [[0.3, 0.3], [0.4, 0.3], [0.55, 0.3], [0.7, 0.3]]
+  - tile: timer
+    name: Two run
+    data: { timers: [{ set: 25, left: 1350 }, { set: 10, left: 492 }] }
+    sizes: [2x2, full]
+  - tile: timer
+    name: Paused
+    data: { timers: [{ set: 10, left: 204, paused: true }] }
+    sizes: [2x2]
+  - tile: timer
+    name: Ready
+    data: { timers: [{ set: 10, left: -125 }] }
+    sizes: [2x2, 1x1]

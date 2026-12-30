@@ -1,0 +1,15 @@
+# Each recipe at the sizes that differ, and as the whole page.
+tiles:
+  - { tile: sky, name: Tonight, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: course, name: Course, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: hours, name: Hours, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: gauge, name: Gauge, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: next, name: Next, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - { tile: week, name: Week, sizes: [1x2, 2x2, 3x2, full] }
+  # Its own texts of translations/, and those of a dinner.
+  - { tile: words, name: Rule, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
+  - tile: words
+    name: Dinner
+    sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full]
+    data: { before: Tonight we eat, word: lasagne, who: "Ready at 18:30", where: Eva cooks }
+  - { tile: route, name: Route, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }
