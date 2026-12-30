@@ -5,6 +5,7 @@
 //   Strips    the same without a mask, for flat shapes: a silhouette, or the plain form of a mask that was not made
 //   Field     a full colour to the edges of the card, or of a part of it, and the ink that reads on it
 //   BigWord   a word larger than the largest font, in one colour or running from one to another, narrow or on its side
+//   Headline  a few words of one size over one to three lines, broken where that leaves them largest
 // dots.h beside it has letters and pictures of lamps on a board.
 // sky.cpp shows Drawing, Mask and BigWord.
 #include <algorithm>
@@ -354,20 +355,21 @@ class BigWord : public Drawing {
   // they do not have keep the plain word: look at the CYD too.
   void cut(float narrow, bool upwards = false) { narrow_ = narrow, upwards_ = upwards; }
   // Make the thing's own mask first: the word takes what is left, and is the screen's own letters where that is too little.
-  // As large as it goes in this room; what is seen of it is width() by height().
-  void fit(const std::string &line, int w, int h) {
+  // As large as it goes in this room; what is seen of it is width() by height(). `most`: its capitals no higher than this.
+  void fit(const std::string &line, int w, int h, int most = 10000) {
+    most_ = most;
     line_.assign(line.data(), line.size());
     cut_ = nullptr;
     if constexpr (OUTLINES)
       if ((narrow_ != 1 || upwards_) && ui::pictures() && drawn_in(letters::WORD)) {
         cut_ = &letters::WORD, face_ = Font::VALUE;
         measure();
-        return large(std::min(w / (x2_ - x1_), h / (y2_ - y1_)), line, w, h);
+        return large(std::min({w / (x2_ - x1_), h / (y2_ - y1_), most_ / float(ui::cap_height(face_))}), line, w, h);
       }
     float scale = 0;  // stays 0 when no font has every letter of it: then it is a label too, never nothing
-    const auto room = [&] { return std::min(w / (x2_ - x1_), h / (y2_ - y1_)); };
+    const auto room = [&] { return std::min({w / (x2_ - x1_), h / (y2_ - y1_), most_ / float(ui::cap_height(face_))}); };
     for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE}) {
-      if (!ui::covers(line, f)) continue;
+      if (!ui::covers(line, f) || (among_words_ && f != Font::VALUE)) continue;
       face_ = f;
       measure();
       scale = room();
@@ -385,6 +387,10 @@ class BigWord : public Drawing {
   }
   int width() const { return w_; }
   int height() const { return h_; }
+  int cap() const { return cap_; }              // how high its capitals are
+  bool is_label() const { return is_label_; }  // it came out in the screen's own letters
+  // A number that stands between words takes their letters, not the lighter ones of the large digits.
+  void among_words() { among_words_ = true; }
   // Its height over the line it stands on, and how far a tail (a y, a p) hangs under that. To stand it on a line where words of
   // other letters stand too: put(x, line - rise()).
   int rise() const { return is_label_ ? h_ : h_ - tail_; }
@@ -439,6 +445,7 @@ class BigWord : public Drawing {
     const bool own = cut_ && (narrow_ != 1 || upwards_);
     if (!own && (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS))) return plain(line, w, h);
     is_label_ = false;
+    cap_ = std::lround(scale * ui::cap_height(face_));
     if (label_) ui::show(label_, false);
     Drawing::show(true);
     w_ = std::max(1, int(std::ceil((x2_ - x1_) * scale)));
@@ -459,11 +466,11 @@ class BigWord : public Drawing {
     ui::show(label_, true);
     Font face = Font::BODY;
     for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE, Font::HEADLINE, Font::BODY_LARGE, Font::TITLE, Font::BODY})
-      if (ui::covers(line, f) && ui::text_width(line, f) <= w && ui::cap_height(f) <= h) { face = f; break; }
+      if (ui::covers(line, f) && ui::text_width(line, f) <= w && ui::cap_height(f) <= std::min(h, most_) && !(among_words_ && digits(f))) { face = f; break; }
     ui::set_font(label_, face);
     if (tinted_) ui::set_color(label_, foot_);
     ui::set_text(label_, line);
-    h_ = ui::cap_height(face);
+    h_ = cap_ = ui::cap_height(face);
     face_ = face;
     measure();
     whole_ = ui::text_width(line, face) <= w;
@@ -729,19 +736,123 @@ class BigWord : public Drawing {
           }
       }
   }
+  static bool digits(Font f) { return f == Font::DIGITS || f == Font::DIGITS_CARD || f == Font::DIGITS_LARGE || f == Font::DIGITS_PAGE; }
   static constexpr int STEM_WORD = 243, STEM_DIGIT = 185;  // how wide the l and the 1 are, in the outlines' units
   struct Taps { int first; float weight[4]; };
   lv_obj_t *parent_{}, *label_{};
   theme::Role role_ = theme::INK, drawn_ = theme::INK;
-  bool tinted_ = false, is_label_ = false, whole_ = true, upwards_ = false;
+  bool tinted_ = false, is_label_ = false, whole_ = true, upwards_ = false, among_words_ = false;
   float narrow_ = 1;
   Hue top_ = Hue::INK, foot_ = Hue::INK;
   tessera::Text line_;
   const letters::Face *cut_ = nullptr;  // the outlines it is drawn from, when it is
   Font face_ = Font::VALUE;
-  int w_ = 0, h_ = 0, tail_ = 0, lead_ = 0;
+  int w_ = 0, h_ = 0, tail_ = 0, lead_ = 0, cap_ = 0, most_ = 10000;
   float x1_ = 0, y1_ = 0, x2_ = 0, y2_ = 0;
   Mask mask_;
+};
+
+// A few words that are the answer ("Open a window", "Time to stand up"): on one to three lines of one size, broken where that
+// leaves them largest. For a word that does nothing but stand in its room; words that lead into one large word are words.cpp.
+class Headline {
+ public:
+  void make(lv_obj_t *parent, theme::Role role = theme::INK, theme::Role drawn = theme::ROLE_COUNT) {
+    for (auto &l : lines_) l.make(parent, role, drawn), l.among_words(), l.away();  // a new part has LVGL's own size: away until it is placed
+  }
+  void tint(Hue top, Hue foot) {
+    for (auto &l : lines_) l.tint(top, foot);
+  }
+  // The same words in the same room cost nothing.
+  void fit(const std::string &text, int w, int h, int lines = MOST) {
+    if (there_ && text == text_.c_str() && w == w_ && h == h_ && lines == lines_most_) return;
+    text_.assign(text.data(), text.size());
+    w_ = w, h_ = h, lines_most_ = lines, there_ = true;
+    for (auto &l : lines_) l.away();
+    const Break best = broken(text, w, h, lines);
+    // All large or none: a board without PSRAM has memory for so many large letters and no more.
+    draw(text, best, std::min(best.cap, memory(best)));
+    int plain = 0;
+    for (int i = 0; i < n_; ++i) plain += lines_[i].is_label();
+    if (plain && plain < n_) draw(text, best, std::min<float>(best.cap, ui::cap_height(Font::VALUE)));
+  }
+  // How high its capitals would be, before anything is drawn: to choose between two places for it.
+  static int cap(const std::string &text, int w, int h, int lines = MOST) {
+    const Break best = broken(text, w, h, lines);
+    return std::min(best.cap, memory(best));
+  }
+  int cap() const { return n_ ? lines_[0].cap() : 0; }
+  int lines() const { return n_; }
+  int width() const {
+    int w = 0;
+    for (int i = 0; i < n_; ++i) w = std::max(w, lines_[i].width());
+    return w;
+  }
+  // From the top of its first line's capitals to the line its last one stands on.
+  int height() const { return cap() + (n_ - 1) * lead(); }
+  // The top of its capitals at y. Returns the line its last words stand on; `tail()` hangs under that.
+  int put(int x, int y) {
+    for (int i = 0; i < n_; ++i) lines_[i].put(x, y + cap() + i * lead() - lines_[i].rise());
+    return y + height();
+  }
+  int tail() const { return n_ ? lines_[n_ - 1].tail() : 0; }
+  void show(bool there) {
+    for (int i = 0; i < n_; ++i) lines_[i].show(there);
+  }
+  void away() {
+    for (auto &l : lines_) l.away();
+    there_ = false;
+  }
+  void again() {
+    for (int i = 0; i < n_; ++i) lines_[i].again();
+  }
+
+ private:
+  static constexpr int MOST = 3;
+  static constexpr float LEAD = 1.4f;  // from line to line, in heights of a capital
+  struct Break { int n = 0; size_t from[MOST + 1]{}; float cap = 0, wide = 0; };
+  int lead() const { return std::lround(cap() * LEAD); }
+  static std::string part(const std::string &text, const Break &b, int i) {
+    return text.substr(b.from[i], b.from[i + 1] - b.from[i] - (i + 1 < b.n));  // without the space it broke at
+  }
+  static Break broken(const std::string &text, int w, int h, int lines) {
+    Break best;
+    Break now;
+    try_from(text, w, h, std::min(lines, int(MOST)), now, best);
+    return best;
+  }
+  static void try_from(const std::string &text, int w, int h, int left, Break now, Break &best) {
+    const size_t from = now.from[now.n];
+    for (size_t space = text.find(' ', from);; space = text.find(' ', space + 1)) {
+      const bool last = space == std::string::npos;
+      if (last || left > 1) {
+        Break next = now;
+        next.from[++next.n] = last ? text.size() : space + 1;
+        next.wide = std::max(next.wide, float(ui::text_width(text.substr(from, (last ? text.size() : space) - from), Font::VALUE)));
+        if (last) {
+          const bool tail = text.find_first_of("gjpqy,", from) != std::string::npos;
+          next.cap = std::min(float(w) / std::max(next.wide, 1.0f) * ui::cap_height(Font::VALUE), h / (1 + (next.n - 1) * LEAD + (tail ? 0.28f : 0)));
+          if (next.cap > best.cap * 1.02f) best = next;
+        } else {
+          try_from(text, w, h, left - 1, next, best);
+        }
+      }
+      if (last) return;
+    }
+  }
+  // The highest capitals there is memory for.
+  static float memory(const Break &b) {
+    const float value = ui::cap_height(Font::VALUE);
+    return value * 0.88f * std::sqrt(float(Mask::left()) / std::max(1.0f, b.wide * value * 1.3f * b.n));
+  }
+  void draw(const std::string &text, const Break &b, float cap) {
+    for (auto &l : lines_) l.away();
+    n_ = b.n;
+    for (int i = 0; i < n_; ++i) lines_[i].fit(part(text, b, i), w_ + 1, h_, std::max(1, int(cap)));
+  }
+  BigWord lines_[MOST];
+  tessera::Text text_;
+  int n_ = 0, w_ = 0, h_ = 0, lines_most_ = 0;
+  bool there_ = false;
 };
 
 }  // namespace esphome::recipes
