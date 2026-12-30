@@ -834,6 +834,7 @@ class Bench(run.Run):
         self.states = {entity: {'state': str(value.get('state', '')), 'attributes': value.get('attributes') or {}}
                        for entity, value in moments(spec.get('states') or {}, spec.get('time_zone') or ZONE, self.now).items()}
         self.read = set()
+        self.moves = False        # whether the glass was ever seen not to stand still (render)
         self.saver_shown = None   # the example of preview.yaml's savers on the glass, for its picture
         # What answers a fetch the screen asks for (plugin API 0.27): the app's own code (Plugins.fetch_reply) with its
         # own stand-in for the service, so preview.yaml's answers map as in the app whatever the tiles are given.
@@ -1355,6 +1356,14 @@ class Bench(run.Run):
         await self.dark(False)
         plain = [[{'k': 'plugin', 't': item['t']} for item in items] + [{'k': 'clock'}] for _ in record['layout']['pages']]
         await self.sender.synchronize(self.inbox.object_id, record, REGION, values, plain)
+
+    async def render(self, name, keep=True, timeout=25):
+        """A picture once the glass stands still. A plugin that moves (a turning drum, a pulse) never does: after the first
+        picture that shows so, the others wait for a few seconds and not for all of them."""
+        told = len(self.warnings)
+        image = await super().render(name, keep, min(timeout, 6) if self.moves else timeout)
+        self.moves = self.moves or len(self.warnings) > told
+        return image
 
     async def taps(self, compiled, origins, grid, boxes, out, view):
         """A tap on every plugin tile: what it opens (a card of the plugin) is kept, and closed again."""
