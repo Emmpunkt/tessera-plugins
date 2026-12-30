@@ -24,9 +24,10 @@ class Night : public Drawing {
   int stars_below = 0;       // stars from the top down to here
 
   // The near side of the moon: a sphere in the sun's light, with its seas where they are and its craters where the light
-  // grazes them. Worked out once, when the tile is made.
-  void rise() {
-    const float r = moon.w / 2.0f;
+  // grazes them. Worked out once, when the tile is made, and before the word is fitted: the word takes the memory left.
+  void rise(int d) {
+    moon.w = moon.h = d;
+    const float r = d / 2.0f;
     if (r < 2) return;
     // x, y and two radii; how dark.
     static const float SEA[][5] = {{-.30f, -.42f, .31f, .27f, 1}, {.22f, -.40f, .17f, .16f, 1}, {.36f, -.10f, .23f, .17f, 1},
@@ -74,7 +75,9 @@ class Night : public Drawing {
     const lv_color_t ink = ui::color(theme::INSTRUMENT_INK), ground = ui::color(theme::INSTRUMENT);
     field(pen, ink);
     if (orion.h) constellation(pen, ink);
-    mask_.draw(pen, moon.x, moon.y, lv_color_mix(ui::hue(Hue::YELLOW), ink, 52));
+    const lv_color_t light = lv_color_mix(ui::hue(Hue::YELLOW), ink, 52);
+    if (mask_.made()) mask_.draw(pen, moon.x, moon.y, light);
+    else if (moon.w) plain(pen, light, lv_color_mix(light, ground, 19));
     for (int i = 0; hours.w && i < 13; ++i) {
       const int size = std::max(3, int(lroundf(hours.h * (0.28f + 0.72f * CLEAR[i])))) | 1;
       pen.disc(hours.x + hours.h / 2.0f + (hours.w - hours.h) * i / 12.0f, hours.y + hours.h / 2.0f, size,
@@ -83,6 +86,21 @@ class Night : public Drawing {
   }
 
  private:
+  // The same moon where there was no memory for its ground: a disc, its lit half, and row by row what is lit past the
+  // middle (or, of a thin moon, what is dark before it).
+  void plain(const Pen &pen, lv_color_t light, lv_color_t dark) const {
+    const int r = moon.w / 2, cx = moon.x + r, cy = moon.y + r;
+    pen.disc(cx, cy, 2 * r, dark);
+    pen.arc(cx, cy, r, r, 90, 270, light);
+    const float past = 2 * LIT - 1;
+    const lv_color_t c = past > 0 ? light : dark, under = past > 0 ? dark : light;
+    for (int y = -r; y < r; ++y) {
+      const float reach = std::sqrt(std::max(0.0f, float(r * r) - (y + 0.5f) * (y + 0.5f))) * std::fabs(past);
+      const int whole = int(reach);
+      if (whole) pen.rect(past > 0 ? cx : cx - whole, cy + y, whole, 1, 0, c);
+      pen.rect(past > 0 ? cx + whole : cx - whole - 1, cy + y, 1, 1, 0, lv_color_mix(c, under, int(255 * (reach - whole))));
+    }
+  }
   // Smooth noise around 0, half up and half down: the ground's roughness.
   static float noise(float x, float y) {
     const int a = int(std::floor(x)), b = int(std::floor(y));
@@ -149,7 +167,6 @@ class Sky : public tessera::Tile {
     else if (shape_ == Shape::BLOCK) block();
     else if (shape_ == Shape::STANDING) standing();
     else page();
-    night_.rise();
   }
   void on_theme() override { night_.again(); }
 
@@ -165,6 +182,7 @@ class Sky : public tessera::Tile {
 
   void flat_tile() {
     const int d = moon_most(std::min(h_, w_ * 45 / 100));
+    night_.rise(d);
     night_.moon = {w_ - d, (h_ - d) / 2, d, d};
     const int room = shape_ == Shape::WIDE ? w_ * 37 / 100 : w_ - d - ui::mm(2);
     ui::put(name_, 0, 0, room);
@@ -189,6 +207,7 @@ class Sky : public tessera::Tile {
   void block() {
     const Font small = w_ >= ui::mm(40) ? Font::BODY_LARGE : Font::BODY;
     const int d = moon_most(std::min(h_ * 68 / 100, w_ * 56 / 100));
+    night_.rise(d);
     night_.moon = {w_ - d, 0, d, d};
     ui::put(name_, 0, 0, w_ - d - ui::mm(2));
     const bool more = w_ >= ui::mm(40);
@@ -211,11 +230,12 @@ class Sky : public tessera::Tile {
     const int small = ui::cap_height(Font::BODY);
     ui::put(name_, 0, 0, w_);
     ui::put(say("from", Font::BODY), 0, -1, w_);
-    hero_.fit(text("clear"), w_ * 70 / 100, h_ * 16 / 100);
-    const int top = h_ - small - ui::mm(2) - hero_.height();
+    const int head = ui::cap_height(Font::TITLE) + ui::mm(2), foot = h_ - small - ui::mm(2), high = h_ * 16 / 100;
+    const int d = moon_most(std::min(w_, foot - high - ui::mm(3) - head));
+    night_.rise(d);
+    hero_.fit(text("clear"), w_ * 70 / 100, high);
+    const int top = foot - hero_.height(), room = top - ui::mm(3) - head;
     hero_.put(0, top);
-    const int head = ui::cap_height(Font::TITLE) + ui::mm(2), room = top - ui::mm(3) - head;
-    const int d = moon_most(std::min(w_, room));
     night_.moon = {(w_ - d) / 2, head + (room - d) / 2, d, d};
     sky_over({0, 0, wide("tonight", Font::TITLE), ui::cap_height(Font::TITLE)}, top - ui::mm(2));
   }
@@ -240,9 +260,13 @@ class Sky : public tessera::Tile {
     ui::put(name_, 0, 0);
     if (w_ * 100 > h_ * 105) {
       const int d = moon_most(std::min(below, w_ * 52 / 100)), left = w_ - d - ui::mm(4);
+      night_.rise(d);
       night_.moon = {w_ - d, (below - d) / 2, d, d};
-      hero_.fit(text("clear"), std::min(left, w_ * 40 / 100), below * 24 / 100);
-      int y = hero_.put(0, ui::cap_height(Font::TITLE) + ui::mm(3));
+      // On a small page there is no room for the moon's own two lines: the word takes it.
+      const int head = ui::cap_height(Font::TITLE) + ui::mm(3), under = ui::mm(2) + ui::px(3) + line;
+      const bool few = head + below * 24 / 100 + under + ui::mm(4) + note > below;
+      hero_.fit(text("clear"), few ? left : std::min(left, w_ * 40 / 100), few ? below - head - under : below * 24 / 100);
+      int y = hero_.put(0, head);
       const bool whole = wide("until", small) <= left;
       auto *said = say(whole ? "until" : "from", small);
       y = ui::put(said, 0, y + ui::mm(2) + ui::px(3));
@@ -255,15 +279,17 @@ class Sky : public tessera::Tile {
         two("orion", "south", x, top, small);
         const int second = x + wide("south", small) + ui::mm(8);
         if (second + wide("rises", small) <= left) two("phase", "rises", second, top, small);
-      } else two("phase", "rises", 0, top, small);
+      } else if (top >= y + ui::mm(4)) two("phase", "rises", 0, top, small);
       night_.words.push_back({0, 0, std::max(hero_.width(), wide(whole ? "until" : "from", small)), y});
       night_.words.push_back({0, top, left, note});
     } else {
-      hero_.fit(text("clear"), w_ * 60 / 100, h_ * 11 / 100);
-      int y = hero_.put(0, ui::cap_height(Font::TITLE) + ui::mm(3));
-      y = ui::put(say("until", small), 0, y + ui::mm(2) + ui::px(3), w_);
-      const int top = below - note, room = top - y - ui::mm(8);
-      const int d = moon_most(std::min(w_ * 94 / 100, room));
+      const int head = ui::cap_height(Font::TITLE) + ui::mm(3), high = h_ * 11 / 100, under = ui::mm(2) + ui::px(3), top = below - note;
+      const int d = moon_most(std::min(w_ * 94 / 100, top - ui::mm(8) - (head + high + under + line)));
+      night_.rise(d);
+      hero_.fit(text("clear"), w_ * 60 / 100, high);
+      int y = hero_.put(0, head);
+      y = ui::put(say("until", small), 0, y + under, w_);
+      const int room = top - y - ui::mm(8);
       night_.moon = {(w_ - d) / 2, y + ui::mm(4) + (room - d) / 2, d, d};
       two("phase", "rises", 0, top, small);
       two("full_moon", "", w_ / 2 + ui::mm(2), top, small, "22 January");

@@ -72,7 +72,10 @@ the masks of a plugin together, 128 by 128 pixels: Wi-Fi lives in the same memor
 has one mask, its largest soft shape, and the rest of it is discs, strokes and columns of plain colour, which cost nothing.
 Such columns shade an upright round thing (a glass, a mug, a pot, a trunk): fill it in strips of a few pixels, each a little darker
 towards the sides, with one light strip where the light falls.
-Look at the CYD's pictures for a part that is missing. Do not let LVGL stretch or turn a mask to save memory (`scale_x`,
+There, three things keep a part from going missing:
+**the thing's mask is made first**, before `BigWord::fit`, which takes what is left; **its size never comes from what is left**
+(`Mask::left()` differs with every other tile on the page); and **it has a plain form** for when its mask was not made (`Mask::made()`):
+`sky.cpp` paints the same moon in rows, without its craters. Look at the CYD's pictures for a part that is missing. Do not let LVGL stretch or turn a mask to save memory (`scale_x`,
 `rotation`): one of this kind comes out as noise. A soft glow round a disc is a few rings of `Pen`'s arcs, each a little fainter. Never keep or make a buffer of your own there without a check for `nullptr`: a
 `tessera::List` that finds no memory restarts the screen.
 

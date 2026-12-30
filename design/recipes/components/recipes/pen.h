@@ -118,14 +118,18 @@ class Mask {
   Mask(const Mask &) = delete;
   Mask &operator=(const Mask &) = delete;
   ~Mask() { drop(); }
-  // The largest one there is room for. A board without PSRAM has 16 KB for all the masks of a plugin together: Wi-Fi lives
-  // in the same memory. A mask past that is not made, so ask before you draw with it, and have a plain form ready.
-  static int most() { return ui::pictures() ? 4 * 1024 * 1024 : 16 * 1024 - held_; }
+  // The most pixels one may have, always the same on a board, so a thing has the same size whatever else is on the page.
+  static int most() { return ui::pictures() ? 4 * 1024 * 1024 : 16 * 1024; }
+  // What is left of it now. A board without PSRAM has 16 KB for all the masks of a plugin together, on every tile of the
+  // page: Wi-Fi lives in the same memory. Never take a size from this. A mask past it is not made: then made() is false, and
+  // the thing is painted in its plain form.
+  static int left() { return ui::pictures() ? most() : most() - held_; }
+  bool made() const { return pixels_ != nullptr; }
   int width() const { return w_; }
   int height() const { return h_; }
   uint8_t *open(int w, int h) {
     drop();
-    if (w < 1 || h < 1 || w * h > most()) return nullptr;
+    if (w < 1 || h < 1 || w * h > left()) return nullptr;
     pixels_ = static_cast<uint8_t *>(roomy::allocate(size_t(w) * h));
     if (pixels_) w_ = w, h_ = h, held_ += w * h;
     return pixels_;
@@ -194,6 +198,7 @@ class BigWord : public Drawing {
   }
   // Colours from the top of the word to its foot, instead of the role.
   void tint(Hue top, Hue foot) { tinted_ = true, top_ = top, foot_ = foot; }
+  // Make the thing's own mask first: the word takes what is left, and is the screen's own letters where that is too little.
   // As large as it goes in this room; what is seen of it is width() by height().
   void fit(const std::string &line, int w, int h) {
     line_.assign(line.data(), line.size());
@@ -206,7 +211,7 @@ class BigWord : public Drawing {
       if (scale >= 1) break;
     }
     mask_.drop();
-    const float limit = std::sqrt(float(Mask::most()) / ((x2_ - x1_) * (y2_ - y1_)));
+    const float limit = std::sqrt(float(Mask::left()) / ((x2_ - x1_) * (y2_ - y1_)));
     scale = std::min(scale, limit * 0.94f);
     // A font of the largest digits is drawn as it is: enlarging that costs more memory than it brings.
     if (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS)) return plain(line, w, h);

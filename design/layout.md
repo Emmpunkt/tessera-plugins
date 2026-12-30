@@ -93,6 +93,11 @@ A tile that works something (a desk, a timer, a thermostat) is still about its v
 | Two columns | `ui::mm(2)` on a cell, `ui::mm(5)` on a page |
 | A hero larger than `VALUE` and what stands over and under it | `ui::mm(2)` on a cell, a tenth of its own height on a page, and more |
 
+**A word that is not yours has any length.** Bench the longest and the shortest one there is, on the smallest screen too. A hero that
+would shrink below `VALUE` while there is height left is broken over two or three lines, where the data says it may, each line at the size
+of the widest; a line of small print in an empty tile is no hero. A sentence of two lines breaks near its middle, never with one word
+alone on the last line: find the narrowest width that still gives two lines and give the label that.
+
 Take that air off the height **before** you ask `ui::fit` for a hero. As large as it goes, and then touching the line over it, is not large but
 stuck.
 
