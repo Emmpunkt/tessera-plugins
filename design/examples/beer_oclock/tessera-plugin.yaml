@@ -1,0 +1,22 @@
+# The manifest: every name below is a key into translations/<language>.json, part "app" (docs/MANIFEST.md).
+id: beer_oclock
+version: 0.1.0
+api: "0.39"
+icon: clock-outline
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [fun, time]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 16
+
+tiles:
+  # The mug that fills. Its time is made up in the C++: it asks nothing of Home Assistant or the internet.
+  - id: countdown
+    name: tile_name
+    icon: clock-outline
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1200
+    example: tile_example

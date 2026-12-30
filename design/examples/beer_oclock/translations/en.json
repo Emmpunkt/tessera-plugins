@@ -1,0 +1,22 @@
+{
+  "_meta": {"name": "English"},
+  "screen": {
+    "name": "Beer o'clock",
+    "now": "Now",
+    "cheers": "Cheers",
+    "min": "min",
+    "min_until": "min until {time}",
+    "full_at": "Full at",
+    "since": "Since",
+    "h": "h",
+    "hours_until": "hours until {time}",
+    "min_left": "min to go",
+    "hours_left": "hours to go"
+  },
+  "app": {
+    "name": "Beer o'clock",
+    "summary": "How long until beer o'clock: a mug that fills through the afternoon.",
+    "tile_name": "Beer o'clock",
+    "tile_example": "48 minutes until 17:00"
+  }
+}

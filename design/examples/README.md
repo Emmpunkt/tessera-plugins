@@ -43,6 +43,12 @@ Start here for something that lives and feels: one number bends it, colours the 
 
 ![Plant mood on four screens, light and dark](pictures/plant_mood.png)
 
+### [beer_oclock](beer_oclock)
+
+Start here for something that fills or empties towards a moment: a glass, a bath, a tank, a battery.
+
+![Beer oclock on four screens, light and dark](pictures/beer_oclock.png)
+
 ### [coffee_count](coffee_count)
 
 Start here for a count of the day, and a tap that adds one.

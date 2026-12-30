@@ -1,0 +1,4 @@
+# What the bench shows (docs/PREVIEW.md): 48 minutes to go, and beer o'clock itself.
+tiles:
+  - { tile: countdown, name: "Beer o'clock", sizes: [1x1, 2x1, 1x2, 2x2, full] }
+  - { tile: countdown, name: "Beer o'clock", data: { left: 0 }, sizes: [2x2] }
