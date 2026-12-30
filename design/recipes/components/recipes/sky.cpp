@@ -243,17 +243,18 @@ class Sky : public tessera::Tile {
   void page() {
     // The hours of the night on the foot.
     static const char *const HOUR[] = {"18:00", "21:00", "0:00", "3:00", "6:00"};
-    const int quiet = ui::cap_height(Font::BODY), star = std::max(ui::px(9), ui::mm(w_ >= ui::mm(120) ? 3 : 2));
+    const Font least = w_ >= ui::mm(110) ? Font::BODY_LARGE : Font::BODY;  // large glass is read from across the room, its hours too
+    const int quiet = ui::cap_height(least), star = std::max(ui::px(9), ui::mm(w_ >= ui::mm(120) ? 3 : 2));
     night_.hours = {0, h_ - quiet - ui::mm(2) - ui::px(2) - star, w_, star};
     for (int i = 0; i < 5; ++i) {
-      auto *l = ui::label(parent_, Font::BODY, theme::MUTED);
+      auto *l = ui::label(parent_, least, theme::MUTED);
       ui::set_text(l, HOUR[i]);
-      const int own = ui::text_width(HOUR[i], Font::BODY);
+      const int own = ui::text_width(HOUR[i], least);
       ui::put(l, std::clamp(star / 2 + (w_ - star) * i / 4 - own / 2, 0, w_ - own), -1);
     }
     // What their light says.
     const int named = night_.hours.y - ui::mm(2) - ui::px(2) - quiet;
-    ui::put(say("by_hour", Font::BODY), 0, named);
+    ui::put(say("by_hour", least), 0, named);
     const int below = named - ui::mm(5);  // the foot of everything over the hours
     const Font small = w_ >= ui::mm(120) ? Font::HEADLINE : Font::BODY_LARGE;
     const int line = ui::cap_height(small), note = 2 * line + ui::mm(1) + ui::px(4);

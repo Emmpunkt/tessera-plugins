@@ -312,14 +312,14 @@ BENCH_ACTIONS = '''    - action: render_settings
                 inside.y1 = std::min(inside.y1, given.y1); inside.y2 = std::max(inside.y2, given.y2);
               }}
               if (w.spot != spot_view::WIDGET) margins(n, inside);
-              // A page of a large screen is read from across the room: words in the smallest font are for under a drawing.
+              // A page of a large screen is read from across the room: no words in the smallest font, the hours under a drawing neither.
               if (room.x2 - room.x1 >= tessera::ui::mm(110) && room.y2 - room.y1 >= tessera::ui::mm(60)) {{
                 const lv_font_t *least = tessera::ui::font(tessera::Font::BODY);
                 std::string small;
                 int count = 0;
                 for (const Part &p : n.parts) {{
                   if (!p.label || !p.own || lv_obj_get_style_text_font(p.o, LV_PART_MAIN) != least) continue;
-                  if (std::count_if(p.text.begin(), p.text.end(), [](char c) {{ return std::isalpha((unsigned char) c); }}) < 4) continue;
+                  if (std::count_if(p.text.begin(), p.text.end(), [](char c) {{ return std::isalnum((unsigned char) c); }}) < 3) continue;
                   if (++count <= 4) small += "[" + p.text.substr(0, 24) + "]";
                 }}
                 if (count) ESP_LOGI("render", "small words tile=%u count=%d %s", (unsigned) w.index, count, small.c_str());
@@ -1315,7 +1315,7 @@ class Bench(run.Run):
                 for tile, (count, some) in self.small.items() if theme == 'light' else ():
                     self.find('advice', f'{names.get(tile, tile)}, {on}page {page + 1}',
                               f'{count} in BODY on a large page, which is read from across the room: BODY_LARGE, or HEADLINE '
-                              f'for a value, unless they stand under a drawing: {some}')
+                              f'for a value, the hours under a drawing too: {some}')
                 for i, file in over:
                     area = next((SAFE.search(l).groups()[1:] for l in self.lines[start:] if f'safe tile={i} ' in l), None)
                     if area:

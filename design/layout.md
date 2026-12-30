@@ -73,7 +73,7 @@ the size that goes wrong most: the small tile's words, in a corner, with a white
 - The hero takes a quarter to a third of the height, the drawing half of the area.
 - Split it into two or three areas, on columns, each with one job, and let every area reach the foot: words and hero at the left,
   the drawing in the middle or at the right, a list as a column of its own.
-- `BODY_LARGE` for everything that is read. `BODY` only under a drawing.
+- `BODY_LARGE` for everything that is read. `BODY` only under a drawing, and not at all on a 10-inch page.
 - Look at the picture and lay a hand over the used part. If a third of the tile stays bare, the hero is too small or the list is
   too tight: spread its rows, enlarge the number. Do not add things to fill it.
 
@@ -132,4 +132,4 @@ A unit stands **beside** its number ("48 min"). It goes **under** it in two case
 the number gets a step larger for it. Never both, and the same way in every size of one kind.
 
 The digit fonts hold digits and `- . , :` alone (`DIGITS` also `° %`): put a currency or a unit in `ui::set_value`'s `unit`,
-and `ui::fit` finds the largest that holds the number. On a 10-inch page nothing is smaller than `BODY_LARGE` but the words under a drawing.
+and `ui::fit` finds the largest that holds the number. On a 10-inch page nothing is smaller than `BODY_LARGE`, the hours under a drawing neither.
