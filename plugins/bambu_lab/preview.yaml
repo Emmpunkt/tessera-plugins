@@ -1,0 +1,109 @@
+# What the bench shows (docs/PREVIEW.md): a printer in the middle of a print; one that ran out of filament; one whose keys Home Assistant
+# may not use, paused; one that is done, one that warms up, a first layer that failed, one at rest and one that is off. The first one's
+# window is asked to stop: the key asks a second time. Then what goes wrong: a fault in the printer's own words with its window and the popup
+# behind the bar's key, the same on a printer without keys, a notice while it prints on, and a print that somebody stopped, which is no fault.
+tiles:
+  - { tile: print, name: Vase, entity: image.p_cover, sizes: [2x2, full, 1x1, 2x1, 1x2], options: &bambu { status: sensor.p_status, progress: sensor.p_progress, end: sensor.p_end, stage: sensor.p_stage, job: sensor.p_job, above: image.p_above, layer: sensor.p_layer, layers: sensor.p_layers, nozzle: sensor.p_nozzle, nozzle_to: sensor.p_nozzle_to, bed: sensor.p_bed, bed_to: sensor.p_bed_to, pause: button.p_pause, resume: button.p_resume, stop: button.p_stop, speed: select.p_speed, light: light.p_light, camera: camera.p_camera, spool_1: sensor.p_tray_1, spool_2: sensor.p_tray_2, spool_3: sensor.p_tray_3, spool_4: sensor.p_tray_4 }, then: [[0.92, 0.93], [0.2, 0.93]] }
+  - { tile: print, name: No keys, entity: image.b_cover, sizes: [2x2, full], options: &read { status: sensor.p_status, progress: sensor.b_progress, end: sensor.b_end, stage: sensor.p_stage, job: sensor.b_job, above: image.b_above, layer: sensor.b_layer, layers: sensor.b_layers, nozzle: sensor.p_nozzle, nozzle_to: sensor.p_nozzle_to, bed: sensor.p_bed, bed_to: sensor.p_bed_to, light: light.p_light, camera: camera.p_camera, spool_1: sensor.p_tray_1, spool_2: sensor.p_tray_2, spool_3: sensor.p_tray_3, spool_4: sensor.p_tray_4 } }
+  - { tile: print, name: Fault it explains, entity: image.b_cover, sizes: [full, 2x2, 1x1], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.f_status, stage: sensor.p_stage, fault: binary_sensor.e_fault }, then: [[0.5, 0.5]] }
+  - { tile: print, name: Needs a look, entity: image.p_cover, sizes: [2x2, 1x2, full], options: { <<: *bambu, notices: binary_sensor.e_notices }, then: [[0.5, 0.5]] }
+  - { tile: print, name: Out of filament, entity: image.b_cover, sizes: [2x2, 1x1, 2x1], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.f_status, stage: sensor.f_stage } }
+  - { tile: print, name: Fault without keys, entity: image.b_cover, sizes: [2x2, full], options: { <<: *read, status: sensor.f_status, stage: sensor.f_stage, fault: binary_sensor.r_fault } }
+  - { tile: print, name: Stopped by hand, entity: image.c_cover, sizes: [2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.c_above, status: sensor.x_status, stage: sensor.i_status, fault: binary_sensor.c_fault } }
+  - { tile: print, name: Finished, entity: image.c_cover, sizes: [full, 2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.c_above, status: sensor.d_status, progress: sensor.d_progress, end: sensor.d_end, spool_1: sensor.h_tray_1, spool_2: sensor.h_tray_2, spool_3: sensor.h_tray_3, spool_4: sensor.h_tray_4 } }
+  - { tile: print, name: Warming, entity: image.b_cover, sizes: [2x2], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.w_status, stage: sensor.w_stage, progress: sensor.w_progress, nozzle: sensor.w_nozzle, layer: sensor.gone } }
+  - { tile: print, name: Just sent, entity: image.gone, sizes: [2x2, 1x1], options: { <<: *read, job: sensor.c_job, above: image.gone, status: sensor.w_status, stage: sensor.i_status, progress: sensor.w_progress, nozzle: sensor.i_nozzle, bed: sensor.i_bed, layer: sensor.gone, end: sensor.gone } }
+  - { tile: print, name: Cleaning, entity: image.c_cover, sizes: [2x2, 1x1, 2x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, stage: sensor.n_stage, progress: sensor.n_progress, layer: sensor.n_layer, layers: sensor.n_layers, end: sensor.n_end } }
+  - { tile: print, name: First layer, entity: image.c_cover, sizes: [2x2, 1x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, status: sensor.x_status, stage: sensor.x_stage, progress: sensor.x_progress, layer: sensor.x_layer } }
+  - { tile: print, name: One percent, entity: image.c_cover, sizes: [2x2, 1x1], options: { <<: *bambu, job: sensor.c_job, above: image.c_above, progress: sensor.o_progress, layer: sensor.o_layer, end: sensor.o_end } }
+  - { tile: print, name: AMS lost, entity: image.b_cover, sizes: [2x2], options: { <<: *bambu, job: sensor.b_job, above: image.b_above, status: sensor.f_status, stage: sensor.y_stage } }
+  - { tile: print, name: No picture, entity: image.n_cover, sizes: [full, 2x2, 1x2, 1x1], options: { <<: *read } }
+  - { tile: print, name: Idle, entity: image.b_cover, sizes: [2x2, full], options: { <<: *read, status: sensor.i_status, nozzle: sensor.i_nozzle, bed: sensor.i_bed, nozzle_to: sensor.gone, bed_to: sensor.gone, layer: sensor.gone } }
+  - { tile: print, name: Off, entity: image.gone, sizes: [1x1, 2x1, 2x2], options: { status: sensor.gone } }
+
+states:
+  image.p_cover: { state: "{now-50m}", attributes: { entity_picture: /api/image_proxy/image.p_cover } }
+  image.p_above: { state: "{now-50m}", attributes: { entity_picture: /api/image_proxy/image.p_above } }
+  image.b_cover: { state: "{now-95m}", attributes: { entity_picture: /api/image_proxy/image.b_cover } }
+  image.b_above: { state: "{now-95m}", attributes: { entity_picture: /api/image_proxy/image.b_above } }
+  image.n_cover: { state: "{now-95m}", attributes: { entity_picture: /api/image_proxy/image.n_cover } }  # a print whose picture does not come
+  image.c_cover: { state: "{now-4h}", attributes: { entity_picture: /api/image_proxy/image.c_cover } }
+  image.c_above: { state: "{now-4h}", attributes: { entity_picture: /api/image_proxy/image.c_above } }
+  sensor.p_status: { state: running }
+  sensor.p_progress: { state: "62", attributes: { unit_of_measurement: "%" } }
+  sensor.p_end: { state: "{now+130m}" }
+  sensor.p_stage: { state: printing }
+  sensor.p_job: { state: Twisted_vase_0.2mm.3mf }
+  sensor.p_layer: { state: "295" }
+  sensor.p_layers: { state: "475" }
+  sensor.p_nozzle: { state: "218", attributes: { unit_of_measurement: "°C" } }
+  sensor.p_nozzle_to: { state: "220", attributes: { unit_of_measurement: "°C" } }
+  sensor.p_bed: { state: "59", attributes: { unit_of_measurement: "°C" } }
+  sensor.p_bed_to: { state: "60", attributes: { unit_of_measurement: "°C" } }
+  button.p_pause: { state: unknown }
+  button.p_resume: { state: unknown }
+  button.p_stop: { state: unknown }
+  select.p_speed: { state: standard, attributes: { options: [silent, standard, sport, ludicrous] } }
+  light.p_light: { state: "on" }
+  camera.p_camera: { state: streaming }
+  # Sentences of our own, as long as Bambu Lab's: half of theirs are under 120 characters, nine in ten under 210.
+  binary_sensor.e_fault: { state: "on", attributes: { code: 0300_8014, error: "The nozzle is covered with filament, or the plate does not lie straight. Clean the nozzle and lay the plate against the stops at the back. Then choose Resume, or stop the print when the part has come loose from the plate." } }
+  binary_sensor.r_fault: { state: "on", attributes: { code: 0700_8011, error: "The filament of this slot has run out. Put a new spool of the same filament in it and choose Resume." } }
+  binary_sensor.c_fault: { state: "on", attributes: { code: 0300_400C, error: The task was cancelled. } }
+  binary_sensor.e_notices: { state: "on", attributes: { Count: 1, 1-Code: HMS_0300_0100_0001_0008, 1-Severity: serious, 1-Error: "The bed warms up slower than it should. The power may be low, or the heater may be worn." } }
+  sensor.p_tray_1: { state: Bambu PETG HF, attributes: { type: PETG, color: "#8E9089FF", remain: 64, active: true, empty: false } }
+  sensor.p_tray_2: { state: Bambu PLA Basic, attributes: { type: PLA, color: "#F4F4F2FF", remain: 91, active: false, empty: false } }
+  sensor.p_tray_3: { state: Bambu PLA Matte, attributes: { type: PLA, color: "#C12E1FFF", remain: 12, active: false, empty: false } }
+  sensor.p_tray_4: { state: Bambu TPU, attributes: { type: TPU, color: "#1B1B1BFF", remain: 38, active: false, empty: false } }
+  # Spools the printer did not recognise: -1 or less is not known.
+  sensor.h_tray_1: { state: Generic PLA, attributes: { type: PLA, color: "#161616FF", remain: -1, active: false, empty: false } }
+  sensor.h_tray_2: { state: Generic PLA, attributes: { type: PLA, color: "#FFF144FF", remain: -1, active: false, empty: false } }
+  sensor.h_tray_3: { state: Bambu PLA Matte, attributes: { type: PLA, color: "#F99963FF", remain: -15, active: false, empty: false } }
+  sensor.h_tray_4: { state: Bambu PLA Matte, attributes: { type: PLA, color: "#F99963FF", remain: 7, active: false, empty: false } }
+  sensor.b_job: { state: Shelf bracket for the workshop wall 0.2mm PETG.stl }
+  sensor.c_job: { state: Pipe_clamp_25mm.gcode }
+  sensor.b_progress: { state: "38" }
+  sensor.b_end: { state: "{now+345m}" }
+  sensor.b_layer: { state: "166" }
+  sensor.b_layers: { state: "400" }
+  sensor.f_status: { state: pause }
+  sensor.f_stage: { state: paused_filament_runout }
+  sensor.d_status: { state: finish }
+  sensor.d_progress: { state: "100" }
+  sensor.d_end: { state: "{now-20m}" }
+  sensor.w_status: { state: prepare }
+  sensor.w_stage: { state: heating_hotend }
+  sensor.w_progress: { state: "0" }
+  sensor.w_nozzle: { state: "148", attributes: { unit_of_measurement: "°C" } }
+  sensor.x_status: { state: failed }
+  sensor.x_stage: { state: paused_first_layer_error }
+  sensor.x_progress: { state: "4" }
+  sensor.x_layer: { state: "1" }
+  sensor.n_stage: { state: cleaning_nozzle_tip }
+  sensor.n_progress: { state: "27" }
+  sensor.n_layer: { state: "0" }
+  sensor.n_layers: { state: "31" }
+  sensor.n_end: { state: "{now+14m}" }
+  sensor.y_stage: { state: paused_ams_lost }
+  sensor.o_progress: { state: "1" }
+  sensor.o_layer: { state: "1" }
+  sensor.o_end: { state: "{now+3h}" }
+  sensor.i_status: { state: idle }
+  sensor.i_nozzle: { state: "24", attributes: { unit_of_measurement: "°C" } }
+  sensor.i_bed: { state: "23", attributes: { unit_of_measurement: "°C" } }
+  sensor.gone: { state: unavailable }
+  image.gone: { state: unavailable }
+
+commands:
+  "recorder/statistics_during_period":
+    sensor.p_nozzle: [{ mean: 31 }, { mean: 96 }, { mean: 178 }, { mean: 219.6 }, { mean: 220.2 }, { mean: 219.8 }, { mean: 220.1 }, { mean: 220 }, { mean: 219.7 }, { mean: 220.3 }, { mean: 220 }, { mean: 219.9 }]
+    sensor.p_bed: [{ mean: 27 }, { mean: 38 }, { mean: 49 }, { mean: 54.6 }, { mean: 60 }, { mean: 60.1 }, { mean: 59.9 }, { mean: 60 }, { mean: 60.1 }, { mean: 60 }, { mean: 59.8 }, { mean: 60 }]
+
+# Drawn for this plugin and free to use: three parts of our own as a slicer shows them, and the same from above.
+pictures:
+  /api/image_proxy/image.p_cover: preview/vase.png
+  /api/image_proxy/image.p_above: preview/vase_top.png
+  /api/image_proxy/image.b_cover: preview/bracket.png
+  /api/image_proxy/image.b_above: preview/bracket_top.png
+  /api/image_proxy/image.c_cover: preview/clamp.png
+  /api/image_proxy/image.c_above: preview/clamp_top.png

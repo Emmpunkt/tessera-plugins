@@ -99,7 +99,8 @@ API_PARTS = [((0, 9), re.compile(r'Font::DIGITS|\bui::covers\s*\(|Tone::GOOD|\bu
              ((0, 39), re.compile(r'\bui::(?:graph|set_graph|graph_point|bars|set_bars|bar_span|ring|set_ring|level|set_level|tape|set_tape|badge|set_badge'
                                   r'|value|set_value|set_value_font|value_width|show|fit|cap_height|cap_top|put|hue|pigment)\s*\('
                                   r'|\bui::FOOT\b|\bHue::[A-Z]+\b|\bFont::(?:ICON_LARGE|DIGITS_CARD)\b'), 'the parts that draw data (ui::graph, ui::value, ui::put, Hue)'),
-             ((0, 39), re.compile(r'\bui::(?:takes_drag|detent)\s*\(|\bDrags::[A-Z_]+\b|\bon_drag\s*\('), 'a part a finger drags (ui::takes_drag)')]
+             ((0, 39), re.compile(r'\bui::(?:takes_drag|detent)\s*\(|\bDrags::[A-Z_]+\b|\bon_drag\s*\('), 'a part a finger drags (ui::takes_drag)'),
+             ((0, 40), re.compile(r'"model:'), 'a 3D print as it is being built (the address model:)')]
 
 # Forms of the C++ API a minor took away (docs/FIRMWARE_API.md, "Versions"): a plugin that still uses one fails its
 # screen's build at that call on a core of that minor or later, whatever its `api` says, since such a minor is not in

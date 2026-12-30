@@ -1,4 +1,4 @@
-# The firmware API (plugin API 0.39)
+# The firmware API (plugin API 0.40)
 
 A plugin's code runs on the screen as an ESPHome component. It talks to Tessera's core through one header:
 
@@ -9,8 +9,8 @@ A plugin's code runs on the screen as an ESPHome component. It talks to Tessera'
 The header lives in the Tessera repository at `components/smart_display/plugin_api.h`; it is the reference, and this
 page explains it. Everything is in namespace `tessera`.
 
-A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.39"` for the parts those
-brought; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
+A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.40"` for the parts those
+brought; the plugin API 0.40 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
 
 A plugin adds to the screen in a few kinds of parts: tiles on a page, cards over the page, tap actions for Tessera's own
 tiles, items in the top bar, rows on the settings page, (0.14) screensavers, which the screen shows over the whole
@@ -181,8 +181,9 @@ chose for one, under `entities` and the option's id, and is sent again whenever 
 
 Each is bounded as the tile's own entity is, with `updated`: when Home Assistant last heard from it, in seconds since
 1970, so a tile of several sources can say how old its values are. They share what the tile's own entity and data leave
-of the 2.6 KB, so one with long attributes comes as `{"wait": "too_large"}` alone. An option nobody filled in, or one
-of another domain, is not there: say what to choose until it is.
+of the 2.6 KB. When that is too little for a value or a whole sentence, the names of all chosen entities stay behind
+first, and then `updated`: never count on either. What still does not fit comes as `{"wait": "too_large"}` alone. An
+option nobody filled in, or one of another domain, is not there: say what to choose until it is.
 
 A tile without `data` and without `domains` gets `{}`, and so does a tile with `domains` before a person has chosen
 its entity in the editor: say what to do (a word such as "Choose a sensor") until `state` is there. `state` is always
@@ -461,6 +462,12 @@ reaches the card; an LVGL object of your own takes the tap itself when it is cli
 `lv_obj_remove_flag(obj, LV_OBJ_FLAG_CLICKABLE)`), and an LVGL slider on the card keeps its drags. The card may close
 itself or open another from `on_tap`, as from any of its calls.
 
+**Keys in the top bar** (0.40): `tessera::set_bar_key(place, icon, tone)` puts a round key at the right of the open card's
+top bar, where Tessera's own cards have their power key: for what belongs to the whole card (a lamp, a camera, a fault).
+`place` counts from the edge, 0 to 2, without a gap; `icon` 0 takes the key away; `Tone::ACCENT` is a key that is lit, another
+tone colours its icon. Call it in `open()` and again in `on_state`: the same again costs nothing. A tap comes to
+`on_bar_key(int place)`.
+
 `CardContext` has `parent`, `width`, `height`, `entity` (what it was opened for, `""` for none) and `tile` (-1 for
 none). `on_state` gets a plugin tile's data, or `{"state", "name"}` of one of Tessera's tiles. The title is the tile's
 name unless `open_card` passes one; `tessera::close_card()` closes it as Back does.
@@ -702,6 +709,12 @@ Where a picture may come from, checked by the app for every address:
   media player's cover, `camera:<entity>`, a camera's picture (the newest frame of its stream while one runs), and
   `entity:<entity>`, the entity's own picture. The app answers them exactly as it answers Tessera's own tiles, and they
   need no `permissions.network` and no `attributes: [entity_picture]`. Only the entity the tile, card or step shows.
+- **A 3D print as it is being built** (0.40): `model:<entity>?done=620&above=<entity>&layers=475&at=<text>`. The entity is the image entity
+  with the slicer's picture of the plate (Bambu Studio's and OrcaSlicer's, as the ha-bambulab integration gives it). The app works out
+  how high each part of it stands and draws it up to `done` (0 to 1000), the layer it is at glowing and the rest as glass, in the place's
+  own size and for its ground. `above`: the image entity of the same device with the same plate from above, which gives the true height;
+  without it a level line stands in. `layers`: how many there are, for the grain. `at`: any text that changes with a new print, so
+  the app reads the pictures again. Each address is one drawing: step `done` by 10. Set it with `Fit::CONTAIN`.
 - (0.33) a JPEG on the SD card in the screen, `sd:/photos/a.jpg`: the screen reads it itself and the app is not asked
   ("The SD card", below).
 
@@ -1273,6 +1286,8 @@ ui::rotate(plane_, track - 45);   // in on_tick: the same angle again costs noth
 | `tessera::action(service, entity, fields)` | The same with a JSON object of fields of any type (0.12, "Actions"). |
 | `tessera::wish(entity, field, value)` | A value a finger changed (0.14): it shows at once and Home Assistant squares it ("Values a finger changes"); on tiles, cards and popups since 0.31. |
 | `tessera::open_card(plugin_id, card, entity, tile, title)`, `close_card()` | Open or close a card. |
+| `tessera::set_bar_key(place, icon, tone)` | A key in the open card's top bar (0.40, "A card"); a tap comes to `Card::on_bar_key`. |
+| `tessera::open_camera(entity, name)` | Tessera's own full view of a camera (0.40), over the page and the open card: live where the screen streams, else picture after picture. Only a camera somebody chose for the tile, in an option of kind `entity` whose `domains` name `camera`. A board without pictures does nothing and answers false: show a key for it only when `ui::pictures()`. |
 | `tessera::show_popup(plugin, make, width)`, `close_popup(plugin)`, `popup_shown(plugin)` | Show, close or ask after a popup (0.18, "A popup"). |
 | `tessera::tap_point()` | Where the finger of the tile's `on_tap` was (0.10), or of a card's (0.12), in its own pixels; `-1,-1` when unknown. Valid during `on_tap`. |
 | `tessera::send(plugin, request)` | Ask the app (see "Questions to the app"). |
@@ -1380,7 +1395,7 @@ readout by it, so the pictures, a video and whatever reads the frames all stand 
 
 ## Versions
 
-A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.39"`; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). When a
+A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.40"`; the plugin API 0.40 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). When a
 screen is built, `smart_display.register_plugin()` compares it with the core's and stops the build with one sentence
 when it does not fit. A plugin fits a core when all three hold:
 
@@ -1453,6 +1468,7 @@ brought:
 | 0.37 | `tessera::backlight(plugin, awake, standby)`: the brightness follows the light in the room, from a plugin that measures it. `tools/check.py` refuses it in a plugin of an older `api`. |
 | 0.38 | A tile over the whole page that takes the page over: `TileContext::backdrop`, the scenery behind the bars ("Taking the page over"). |
 | 0.39 | The parts that draw data: `ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, colours by `Hue`, and `ui::put`, `ui::show`, `ui::fit` to lay them out ("Drawing data"). A part a finger drags: `ui::takes_drag`, `on_drag`, `ui::detent`. The room of a tile has the same margin on all four sides, also on the compact look. |
+| 0.40 | A 3D print as it is being built: the address `model:<image entity>` of a picture place, drawn by the app from the slicer's picture ("Pictures on a tile"). Keys in a card's top bar: `tessera::set_bar_key`, `Card::on_bar_key`. `tessera::open_camera`, Tessera's own full view of a camera. In the manifest `texts` of an entity option, attributes that are sentences. In the editor a device picked with **Fill from a device** brings the devices that hang under it. |
 
 A minor of the app's or the manifest's side only still counts: a plugin that uses what it brought needs an app that
 knows it ([MANIFEST.md](MANIFEST.md), "Which minor brought a field").

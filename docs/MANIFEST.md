@@ -87,7 +87,7 @@ fetch:
       label: [LinePublicNumber, DestinationName50]
 ```
 
-It names `api: "0.7"` and builds on today's core, which offers plugin API 0.39: no minor after 0.7 changed a name
+It names `api: "0.7"` and builds on today's core, which offers plugin API 0.40: no minor after 0.7 changed a name
 ([FIRMWARE_API.md](FIRMWARE_API.md), "Versions"). The fetch is plain `http` because OVapi offers nothing else and the
 fetch carries no secret.
 
@@ -109,7 +109,7 @@ fetch carries no secret.
 |---|---|---|
 | `id` | yes | The plugin's id. Unique in the index, the same as its folder and its component, and never changed. |
 | `version` | yes | Three numbers, `1.0.0`. Raise it for every change that reaches screens, and give it a `## 1.0.0` heading with its lines at the top of `CHANGELOG.md` ([MAKING_A_PLUGIN.md](MAKING_A_PLUGIN.md#the-changelog)). |
-| `api` | yes | The plugin API it was written for, as major and minor in quotes: `"0.8"`; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Without quotes YAML reads a number, which the check refuses. It builds on a core with the same major and at least that minor, unless a minor after its own up to the core's is listed as a break (0.4, where a name changed its meaning; a form a minor takes away, as 0.24 did four, fails in the compiler at its call instead); `tools/check.py` refuses an `api` newer than the core it checks against, and one from before such a minor ([FIRMWARE_API.md](FIRMWARE_API.md), "Versions"). |
+| `api` | yes | The plugin API it was written for, as major and minor in quotes: `"0.8"`; the plugin API 0.40 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Without quotes YAML reads a number, which the check refuses. It builds on a core with the same major and at least that minor, unless a minor after its own up to the core's is listed as a break (0.4, where a name changed its meaning; a form a minor takes away, as 0.24 did four, fails in the compiler at its call instead); `tools/check.py` refuses an `api` newer than the core it checks against, and one from before such a minor ([FIRMWARE_API.md](FIRMWARE_API.md), "Versions"). |
 | `icon` | yes | <a id="icon"></a>A Material Design Icons name from Tessera's icon set (`screen_manager/app/tile_icons.py` in the Tessera repository, such as `bus`, `train`, `calendar`, `thermometer`, `lightbulb`). The screen's icon font holds only that set. Tiles and top bar items take it when they name no icon of their own. |
 | `maintainer` | yes | The GitHub name of whoever looks after the plugin, 1 to 39 characters. `tools/check.py` refuses the template's `your-github-name` in any folder but `template/`. |
 | `license` | yes | An SPDX name that goes with AGPL-3.0: `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `MPL-2.0`, `LGPL-2.1-or-later`, `LGPL-3.0-or-later`, `GPL-3.0-or-later`, `GPL-3.0-only`, `AGPL-3.0-or-later`, `AGPL-3.0-only`, `Unlicense`, `0BSD`, `CC0-1.0`. |
@@ -304,6 +304,7 @@ An option:
 | `search` | For `choice` with `options_from` (0.12): `true` finds the choices by what the person types. The editor sends it, from two characters on, as `{search}` of that fetch: `url: https://api.deezer.com/search/artist?q={search}`. Without `multiple` the option keeps one pick. No option of the tile may be called `search`. |
 | `min`, `max`, `step`, `unit` | For `number`: the range (both required, `min` less than `max`), the step (more than 0, default 1), and a unit of up to 8 characters. |
 | `domains`, `attributes` | For `entity` (0.15): the domains whose entities the person may choose, 1 to 8 (`[sensor]`), and the attributes the tile reads of the chosen one, as a tile's own `attributes`. Only in a tile's options, and only with `api: "0.15"` or later. The tile's fetch may put one of those attributes in its URL (0.27, `{place.latitude}`, [FETCH.md](FETCH.md), "An attribute of an entity a person chooses"). |
+| `texts` | For `entity` (0.40): 1 to 6 attributes that are sentences, spelled as Home Assistant spells them (`[error, 1-Error]`). They come with the other attributes, up to 240 bytes long, where any other text ends at 48; less when the message is full. |
 | `device_class`, `matches` | For `entity` (0.26): which entities of its domains the option is for. `device_class` is 1 to 8 of Home Assistant's device classes (`[carbon_dioxide]`, `[power]`, `[temperature]`); `matches` is 1 to 8 words for entities that have no device class (`[voc_index]`): the entity's translation key, or the end of its id after an underscore (`sensor.hall_voc_index`). Each a word of `a-z`, `0-9` and `_`, at most 64 characters. An entity fits when either says so; the list offers the ones that fit, with a key under it to show every entity of the domains. Only the list: an entity that does not fit is still kept when a person chooses it. |
 | `group` | For any option (0.26): a text key. Options with the same group stand together in a section of that name, folded until one of them has a value, after the options without a group. For what most people leave alone: limits, fine tuning. |
 | `optional` | For `number` (0.26): `true` lets the field stay empty. An empty one is not in the tile's options at all (never 0), so read it with a default that says "not set": `c.options["limit"] \| NAN`. It has no `default`. |
@@ -337,7 +338,7 @@ spares a person the list of every sensor in the house: `device_class` for what H
 for what it does not. And when the entities a tile reads usually come from one device, `from_device: true` on the tile
 adds one picker above the options: the devices that have entities for at least two of them, the one with the most
 first ("Weather station · 5 sensors"). Choosing a device fills in every option it has an entity for, and leaves the
-rest as they were; where a device has two for one option it takes the one that is enabled, not a diagnostic and not a
+rest as they were. What hangs under that device counts too (0.40): a printer brings the spools of its filament changer. Where a device has two for one option it takes the one that is enabled, not a diagnostic and not a
 raw value. It is a one-time fill of the ordinary options: nothing else is kept, and each can be changed after.
 
 ```yaml
