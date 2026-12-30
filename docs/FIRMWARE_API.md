@@ -9,7 +9,7 @@ A plugin's code runs on the screen as an ESPHome component. It talks to Tessera'
 The header lives in the Tessera repository at `components/smart_display/plugin_api.h`; it is the reference, and this
 page explains it. Everything is in namespace `tessera`.
 
-A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.39"` for the parts those
+A manifest names the plugin API it was written for: `api: "0.8"`, or `"0.9"` up to `"0.40"` for the parts those
 brought; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). Which cores a plugin builds on is under "Versions" at the end of this page.
 
 A plugin adds to the screen in a few kinds of parts: tiles on a page, cards over the page, tap actions for Tessera's own
@@ -702,6 +702,12 @@ Where a picture may come from, checked by the app for every address:
   media player's cover, `camera:<entity>`, a camera's picture (the newest frame of its stream while one runs), and
   `entity:<entity>`, the entity's own picture. The app answers them exactly as it answers Tessera's own tiles, and they
   need no `permissions.network` and no `attributes: [entity_picture]`. Only the entity the tile, card or step shows.
+- **A 3D print as it is being built** (0.40): `model:<entity>?done=620&above=<entity>&layers=475&at=<text>`. The entity is the image entity
+  with the slicer's picture of the plate (Bambu Studio's and OrcaSlicer's, as the ha-bambulab integration gives it). The app works out
+  how high each part of it stands and draws it up to `done` (0 to 1000), the layer it is at glowing and the rest as glass, in the place's
+  own size and for its ground. `above`: the image entity of the same device with the same plate from above, which gives the true height;
+  without it a level line stands in. `layers`: how many there are, for the grain. `at`: any text that changes with a new print, so
+  the app reads the pictures again. Each address is one drawing: step `done` by 10. Set it with `Fit::CONTAIN`.
 - (0.33) a JPEG on the SD card in the screen, `sd:/photos/a.jpg`: the screen reads it itself and the app is not asked
   ("The SD card", below).
 
@@ -1380,7 +1386,7 @@ readout by it, so the pictures, a video and whatever reads the frames all stand 
 
 ## Versions
 
-A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.39"`; the plugin API 0.39 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). When a
+A manifest names the plugin API it was written for: `api: "0.8"` up to `"0.40"`; the plugin API 0.40 is the one the core offers now (this branch's Tessera: main goes with the release, dev with Tessera's dev). When a
 screen is built, `smart_display.register_plugin()` compares it with the core's and stops the build with one sentence
 when it does not fit. A plugin fits a core when all three hold:
 
@@ -1453,6 +1459,7 @@ brought:
 | 0.37 | `tessera::backlight(plugin, awake, standby)`: the brightness follows the light in the room, from a plugin that measures it. `tools/check.py` refuses it in a plugin of an older `api`. |
 | 0.38 | A tile over the whole page that takes the page over: `TileContext::backdrop`, the scenery behind the bars ("Taking the page over"). |
 | 0.39 | The parts that draw data: `ui::graph`, `ui::bars`, `ui::ring`, `ui::level`, `ui::tape`, `ui::badge`, `ui::value`, colours by `Hue`, and `ui::put`, `ui::show`, `ui::fit` to lay them out ("Drawing data"). A part a finger drags: `ui::takes_drag`, `on_drag`, `ui::detent`. The room of a tile has the same margin on all four sides, also on the compact look. |
+| 0.40 | A 3D print as it is being built: the address `model:<image entity>` of a picture place, drawn by the app from the slicer's picture ("Pictures on a tile"). In the editor a device picked with **Fill from a device** brings the devices that hang under it. |
 
 A minor of the app's or the manifest's side only still counts: a plugin that uses what it brought needs an app that
 knows it ([MANIFEST.md](MANIFEST.md), "Which minor brought a field").

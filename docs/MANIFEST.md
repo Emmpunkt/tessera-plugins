@@ -337,7 +337,7 @@ spares a person the list of every sensor in the house: `device_class` for what H
 for what it does not. And when the entities a tile reads usually come from one device, `from_device: true` on the tile
 adds one picker above the options: the devices that have entities for at least two of them, the one with the most
 first ("Weather station · 5 sensors"). Choosing a device fills in every option it has an entity for, and leaves the
-rest as they were; where a device has two for one option it takes the one that is enabled, not a diagnostic and not a
+rest as they were. What hangs under that device counts too (0.40): a printer brings the spools of its filament changer. Where a device has two for one option it takes the one that is enabled, not a diagnostic and not a
 raw value. It is a one-time fill of the ordinary options: nothing else is kept, and each can be changed after.
 
 ```yaml

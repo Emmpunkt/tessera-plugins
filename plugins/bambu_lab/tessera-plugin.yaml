@@ -1,0 +1,63 @@
+# A Bambu Lab printer as an instrument: the model on its plate as it is being built, how far, when it is done, layer, temperatures, spools
+# and its keys. Every name, label and hint is a key into translations/<language>.json, part "app"; docs/MANIFEST.md has every field.
+id: bambu_lab
+version: 0.1.0
+api: "0.40"
+icon: printer-3d
+maintainer: MaxGramser
+license: MIT
+stage: beta
+topics: [tech, home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 28
+
+permissions:
+  home_assistant_actions: [button.press, light.turn_on, light.turn_off, select.select_option]
+  ha_commands: ["recorder/statistics_during_period"]   # the last hour of a temperature
+
+answers:
+  - command: recorder/statistics_during_period
+    fields:
+      mean: { path: "[*][*].mean", as: numbers }
+
+tiles:
+  - id: print
+    name: tile_name
+    icon: printer-3d
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 7000
+    # The tile belongs to the slicer's picture of what is printed (ha-bambulab's cover image). `matches` below are that integration's
+    # own keys, so they are the same in every language of Home Assistant.
+    domains: [image]
+    pictures: 1
+    example: tile_example
+    from_device: true
+    options:
+      - { id: status, kind: entity, domains: [sensor], matches: [print_status], label: status, hint: status_hint }
+      - { id: progress, kind: entity, domains: [sensor], matches: [print_progress], label: progress }
+      - { id: end, kind: entity, domains: [sensor], matches: [end_time], label: end }
+      - { id: stage, kind: entity, domains: [sensor], matches: [stage], label: stage, hint: stage_hint }
+      - { id: job, kind: entity, domains: [sensor], matches: [subtask_name], label: job }
+      - { id: above, kind: entity, domains: [image], matches: [pick_image], label: above, hint: above_hint }
+      - { id: pause, kind: entity, domains: [button], matches: [pause], label: pause, hint: keys_hint, group: keys }
+      - { id: resume, kind: entity, domains: [button], matches: [resume], label: resume, group: keys }
+      - { id: stop, kind: entity, domains: [button], matches: [stop], label: stop, hint: stop_hint, group: keys }
+      - { id: speed, kind: entity, domains: [select], matches: [printing_speed], attributes: [options], label: speed, group: keys }
+      - { id: light, kind: entity, domains: [light], matches: [chamber_light], label: light, group: keys }
+      - { id: layer, kind: entity, domains: [sensor], matches: [current_layer], label: layer, group: figures }
+      - { id: layers, kind: entity, domains: [sensor], matches: [total_layers], label: layers, group: figures }
+      - { id: nozzle, kind: entity, domains: [sensor], matches: [nozzle_temp], label: nozzle, group: figures }
+      - { id: nozzle_to, kind: entity, domains: [sensor, number], matches: [target_nozzle_temp, target_nozzle_temperature], label: nozzle_to, group: figures }
+      - { id: bed, kind: entity, domains: [sensor], matches: [bed_temp], label: bed, group: figures }
+      - { id: bed_to, kind: entity, domains: [sensor, number], matches: [target_bed_temp, target_bed_temperature], label: bed_to, group: figures }
+      - { id: weight, kind: entity, domains: [sensor], matches: [print_weight], label: weight, group: figures }
+      - { id: spool_1, kind: entity, domains: [sensor], matches: [tray_1], attributes: &spool [type, color, remain, active, empty], label: spool_1, hint: spool_hint, group: spools }
+      - { id: spool_2, kind: entity, domains: [sensor], matches: [tray_2], attributes: *spool, label: spool_2, group: spools }
+      - { id: spool_3, kind: entity, domains: [sensor], matches: [tray_3], attributes: *spool, label: spool_3, group: spools }
+      - { id: spool_4, kind: entity, domains: [sensor], matches: [tray_4], attributes: *spool, label: spool_4, group: spools }
+      - { id: humidity, kind: entity, domains: [sensor], matches: [humidity], label: humidity, group: spools }
+
+cards:
+  - { id: print, name: tile_name, pictures: 1 }

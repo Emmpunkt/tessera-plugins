@@ -566,7 +566,8 @@ def answer_of(entry, ask, result, zone=None):
 DEFAULT_BOARDS = ('cyd', 'guition', 'waveshare43-portrait', 'jc8012p4a1')
 # A glass no board has is built on the Guition's chain with its sizes, density, look and grids replaced.
 CUSTOM_BASE = 'guition'
-PORT_OFFSET = 200   # beside run.py's plugin builds (+100), so the two never meet on one port
+# Beside run.py's plugin builds (+100), so the two never meet on one port. Two benches at once: another number for one of them.
+PORT_OFFSET = int(os.environ.get('TESSERA_BENCH_PORTS') or 200)
 REGION = dict(keepalive=120, clock_24h=True, numbers='point', group_min=1, percent_space=False)
 SETTINGS = re.compile(r'settings pages=(\d+)')
 AUDIT = re.compile(r'audit (?:tile=(\d+)|card|saver) objects=(\d+) outside=(\d+) cut=(\d+) glyph=(\d+) faint=(\d+) clipped=(\d+) overlap=(\d+)(?: margin=(\d+))?(?: tight=(\d+))? notes=(.*)$')
@@ -1138,7 +1139,9 @@ class Bench(run.Run):
                 # so preview.yaml's file for the `entity_picture` of its state stands in for it.
                 own = (self.states.get(getattr(source, 'ref', '')) or {}).get('attributes', {}).get('entity_picture')
                 file = named.get(own) if isinstance(own, str) else None
-            if url.startswith(SAVER_PICTURE):
+            if getattr(source, 'kind', '') == 'model':
+                raws.append(self.print_model(source, question.places[n], named))
+            elif url.startswith(SAVER_PICTURE):
                 shown = self.saver_shown or {}
                 raws.append((self.args.plugin.resolve() / str(shown['picture'])).read_bytes() if shown.get('picture')
                             else sample_photo(self.screen.width, self.screen.height) if shown.get('step') == 'photos'
@@ -1151,7 +1154,8 @@ class Bench(run.Run):
         # As the app paints them: within the screen's cap, each place as its source says.
         scaled = question.scaled(pq.scale_for(question.box, question.cap))
         scaled = dataclasses.replace(scaled, places=tuple(
-            picture_service.Service._painted(None, scaled, place, picture_sources.Resolved()) for place in scaled.places))
+            picture_service.Service._painted(None, scaled, place, picture_sources.Resolved(fit='within' if source.kind == 'model' else None))
+            for place, source in zip(scaled.places, scaled.sources)))
         body = picture_paint.paint(scaled, raws)
         url = self.pictures.url(f'{self.screen.key}-question-{number}.bmp', body)
         message = pq.answer(scaled, url, 'q', '', None)
@@ -1163,6 +1167,31 @@ class Bench(run.Run):
                 if attempt == 7:
                     self.find('warning', 'pictures', f'the pictures of {owner.key} did not reach the screen: {error}')
                 await asyncio.sleep(0.5)
+
+    def print_model(self, source, place, named):
+        """A print being built (plugin API 0.40, `model:`), drawn by the app's own code from the files preview.yaml names for
+        the `entity_picture` of the slicer's picture and of its view from above."""
+        import plate_model
+        import picture_question as pq
+
+        def file_of(entity):
+            address = (self.states.get(entity) or {}).get('attributes', {}).get('entity_picture')
+            return (self.args.plugin.resolve() / str(named[address])).read_bytes() if address in named else None
+        picture, above = file_of(source.ref), file_of(source.param('above'))
+        if picture is None:
+            self.find('info', 'pictures', f'preview.yaml names no picture for {source.ref}: its place stays empty')
+            return None
+        if source.param('above') and above is None:
+            self.find('info', 'pictures', f'preview.yaml names no picture for {source.param("above")}: a level line stands in')
+        models = self.__dict__.setdefault('models', {})
+        key = (source.ref, source.param('above'))
+        if key not in models:
+            models[key] = plate_model.read_bytes(picture, above)
+        if models[key] is None:
+            return None
+        light = sum(part * (place.ground >> shift & 0xFF) for part, shift in ((.299, 16), (.587, 8), (.114, 0)))
+        return plate_model.draw(models[key], int(source.param('done', '0')) / pq.MODEL_DONE, min(place.w, place.h), light < 128,
+                                int(source.param('layers', '0')))
 
     async def answer_pictures(self, data):
         """The pictures of a plugin tile's, card's or screensaver's places (a card: plugin API 0.13, a screensaver: 0.14),
@@ -2140,7 +2169,8 @@ def main():
         raise SystemExit('--window shows one screen: name it with --board or --screen')
     busy = [str(s.variant.port) for s in screens if not run.free(s.variant.port)]
     if busy:
-        raise SystemExit(f'ports {", ".join(busy)} are in use: another bench is running; stop it first')
+        raise SystemExit(f'ports {", ".join(busy)} are in use: another bench is running. Wait for it, or give this one ports of its own: '
+                         'TESSERA_BENCH_PORTS=1200')
     esphome = shlex.split(os.environ.get('ESPHOME', 'esphome'))
     watch = Watch(folder) if args.watch else None
     try:
