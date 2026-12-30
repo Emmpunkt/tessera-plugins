@@ -31,6 +31,17 @@ Such an object brings everything with it: its shape, its colours, its letters, i
 
 Not in the table? Better. The table is what we thought of first, and so did everybody else.
 
+**Three moves that made the best ones.** After choosing the world, try all three on it:
+
+- **Let the word be the thing.** Not a picture with a word beside it: the word itself does what it says. A family's night is
+  written in Zs: each Z is somebody, as wide as the hours slept, with a zigzag more for every time awake. No axis, no legend, and
+  the night is read in a second.
+- **Let the word lie in the scene.** "Free" does not stand over a drawing of a door; it lies on the floor in the light that falls
+  through the open door. When the door shuts, the light goes, and "Taken" glows in the dark.
+- **Let the state change the scene, not a badge.** The best before date of the air is a packet that a pair of scissors cuts open,
+  as far as the time has run. After twenty minutes of "Taken" a cat sits down at the door. One such turn, for the moment that
+  matters, and only then: that is the detail people tell each other about.
+
 ## 2. The composition: not the first one
 
 Draw three with a pencil (in words, in your notes), each from another row. The house form may be one of them only when you
@@ -81,6 +92,12 @@ A home is no fairground. Ten tiles with ten characters hang on one page, and it 
   fight, and a flat tile without any is just as good. A key, a card or a letter never gets depth.
 - **Read at two metres in one second.** The object serves the answer. If the flaps make the time harder to read, the flaps go.
 - **The card's own shape and margin.** A full colour or a scene runs to the card's edge (`Drawing::over_card`); every word stays in the room.
+  When the world takes a bite out of the card (teeth, a torn edge, a stub, a frame, a creature along the side), the room for words begins
+  behind that bite, with the same margin again. Teeth through a line of text is the first fault everybody sees.
+- **A letter stays that letter.** Widened, squeezed, slanted or lying down: a Z wider than it is high is an N, and the idea is gone.
+  Turn the row into two by two before you bend a letter past reading.
+- **What the bench reads is true.** It looks for the ground under a word in its parents. A word on something you drew gets a parent of its
+  own in that colour (as `Field::room()` is), so that "too faint" means too faint.
 - **The words' sizes and inks** of [layout.md](layout.md), the least sizes too. Small print that says something is never smaller than `Font::BODY`.
 - **Still.** Nothing moves, blinks or flips by itself.
 - **Every size.** On a CYD's cell the world is one part of it: one flap, the stub, the needle. It must still be that world.
