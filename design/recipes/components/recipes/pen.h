@@ -217,7 +217,7 @@ class BigWord : public Drawing {
     if (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS)) return plain(line, w, h);
     is_label_ = false;
     if (label_) ui::show(label_, false);
-    show(true);
+    Drawing::show(true);
     w_ = std::max(1, int(std::ceil((x2_ - x1_) * scale)));
     h_ = std::max(1, int(std::ceil((y2_ - y1_) * scale)));
     if (!enlarge(scale)) return plain(line, w, h);  // no room for it now: the screen's own letters, never a restart
@@ -225,6 +225,11 @@ class BigWord : public Drawing {
   }
   int width() const { return w_; }
   int height() const { return h_; }
+  // Away and back, in whichever of its two forms it is now; fit() brings it back too.
+  void show(bool there) {
+    Drawing::show(there && !is_label_);
+    if (label_) ui::show(label_, there && is_label_);
+  }
   // Its top left corner, by what is seen of it. Returns its foot.
   int put(int x, int y) {
     if (is_label_) return ui::put(label_, x, y, w_ + 1);
@@ -247,7 +252,7 @@ class BigWord : public Drawing {
   void plain(const std::string &line, int w, int h) {
     mask_.drop();
     is_label_ = true;
-    show(false);
+    Drawing::show(false);
     if (!label_) label_ = ui::label(parent_, Font::VALUE, role_);
     ui::show(label_, true);
     Font face = Font::BODY;
