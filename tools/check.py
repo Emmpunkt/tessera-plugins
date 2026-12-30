@@ -590,7 +590,7 @@ def check_python(folder, name, path):
 # template itself may not keep it.
 TEMPLATE_MAINTAINER = 'your-github-name'
 TEMPLATE_LICENSE = '<year> <your name>'
-TEMPLATE_README = re.compile(r'This is the template for a Tessera plugin', re.I)
+TEMPLATE_README = re.compile(r'This is the template for a Tessera plugin|This is a copy of the example', re.I)
 
 
 STORE_IMAGE = 'store.png'
@@ -684,7 +684,7 @@ def check_folder(folder):
     if not re.search(r'(?m)^##\s+(Set ?up|Setup)\b', readme['en']):
         fail(name, 'README.md needs a "## Set up" section')
     if not template and TEMPLATE_README.search(readme['en']):
-        fail(name, 'README.md still says it is the template; say what your plugin does')
+        fail(name, 'README.md still says it is the template or a copy of an example; say what your plugin does')
     if not template and (folder / 'LICENSE').is_file() \
             and TEMPLATE_LICENSE in (folder / 'LICENSE').read_text(encoding='utf-8', errors='replace'):
         fail(name, f'LICENSE still has the template\'s "{TEMPLATE_LICENSE}": fill in the year and your name')
@@ -931,14 +931,15 @@ def kept_in_chip(folder):
 def main():
     folders = [Path(arg) for arg in sys.argv[1:]] or [
         *(f for f in sorted((ROOT / 'plugins').iterdir()) if (f / 'tessera-plugin.yaml').is_file()), ROOT / 'template',
-        *(f.parent for f in sorted((ROOT / 'design').glob('examples/*/tessera-plugin.yaml')))]
+        *(f.parent for f in sorted((ROOT / 'design').glob('**/tessera-plugin.yaml')))]
     checked = {}
     for folder in folders:
         raw, *_ = check_folder(folder)
         manifest = pm().check(raw)
         checked[manifest['id']] = manifest
         # The template and the design's examples are never on the Plugins page: they need no picture for it.
-        template = Path(folder).resolve() == (ROOT / 'template').resolve() or 'examples' in Path(folder).parts
+        where = Path(folder).resolve()
+        template = where == (ROOT / 'template').resolve() or (ROOT / 'design').resolve() in where.parents
         hint = '' if template or (Path(folder) / STORE_IMAGE).is_file() else \
             f' (no {STORE_IMAGE} yet: python3 tools/store_image.py {folder} makes its picture on the Plugins page)'
         # Text and List came with plugin API 0.10: an older plugin keeps building on released screens as it is.

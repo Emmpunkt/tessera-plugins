@@ -1,9 +1,11 @@
 # The thing itself
 
-A graph on a white card is a good tile. The tiles people walk up to do something else: they **are** what they are about. The
-sky tile is no card with facts about the night. It is the night, with the moon lit as it is tonight, and one word: Clear.
+A graph on a white card is a good tile, and for a price, an alarm, a machine or anything somebody has to read or set it is usually the
+best one: figures and controls, beautiful in their function ([character.md](character.md), "The tone"). This page is for the other kind,
+the subject somebody smiles at or looks up to. Those tiles **are** what they are about. The sky tile is no card with facts about the
+night. It is the night, with the moon lit as it is tonight, and one word: Clear.
 
-Try this first, before you choose a chart. It takes four steps.
+Is yours of that kind? Then try this before you choose a chart. It takes four steps.
 
 1. **Name the thing.** Not the data, the thing in the world: not "tide height" but the sea against a wall; not "flight status"
    but a plane between two coasts; not "electricity price" but the day, as a clock.

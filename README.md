@@ -4,14 +4,25 @@ Plugins add something to a [Tessera](https://github.com/MaxGramser/homeassistant
 everyone needs: a tile with the next bus, hardware on one board, a feature of your own. A plugin is built into the
 firmware of the screens you choose, and the Tessera app in Home Assistant gives its tiles their data.
 
+## Make your own with one sentence
+
+Give this to your AI assistant (Claude Code, Codex, Cursor or any other that can run commands):
+
+> Clone https://github.com/MaxGramser/tessera-plugins, read its AGENTS.md and make me a Tessera plugin that shows how my plants are doing.
+
+Change the last words into your idea. The repository gives it everything else: the rules, a design guide, examples that already look
+good to start from, and a bench that draws your plugin on every kind of screen on your own computer, with no screen at hand.
+[See the examples](design/examples/README.md). Doing it by hand works just as well: [Making a plugin](#making-a-plugin).
+
 This repository holds:
 
 | Folder | What |
 |---|---|
 | [`plugins/`](plugins) | The plugins Tessera ships, one folder each. Every folder is a complete plugin. |
 | [`template/`](template) | A small plugin that works, to start your own from. |
+| [`design/`](design) | How a plugin looks good: the guide, [examples](design/examples/README.md) with their code, and recipes. |
 | [`docs/`](docs) | How plugins work and how to make one, step by step. |
-| [`tools/`](tools) | `check.py` (check a plugin), `preview.py` (the bench: see it on every kind of screen), `new_plugin.py` (start one), `store_image.py` (its picture on the Plugins page), `build_index.py` (write the index), `build_likes.py` (copy the likes, ratings and homes). |
+| [`tools/`](tools) | `check.py` (check a plugin), `preview.py` (the bench: see it on every kind of screen), `new_plugin.py` (start one, from an example too), `syntax.py` (does it compile, in seconds), `store_image.py` (its picture on the Plugins page), `build_index.py` (write the index), `build_likes.py` (copy the likes, ratings and homes). |
 | `index.json` | The list the Tessera app reads. Written by `tools/build_index.py`, never by hand. |
 | `blocked.yaml` | Plugin versions the app refuses to build. |
 | `featured.yaml` | The plugins Tessera recommends to start with. |
@@ -69,7 +80,8 @@ longer builds and says so, and Tessera's own plugins move with it ([docs/FIRMWAR
 git clone https://github.com/MaxGramser/tessera-plugins
 cd tessera-plugins
 pip install pyyaml                           # the check needs PyYAML
-python3 tools/new_plugin.py my_idea          # plugins/my_idea/, copied from template/
+python3 tools/new_plugin.py --list           # examples to start from
+python3 tools/new_plugin.py my_idea --from plant_mood   # plugins/my_idea/, a copy of one; without --from, of template/
 python3 tools/check.py plugins/my_idea       # the same check the app does
 python3 tools/preview.py --setup             # once: what the bench needs (docs/PREVIEW.md)
 python3 tools/preview.py plugins/my_idea --open   # every tile, card and setting on every kind of screen

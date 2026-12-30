@@ -8,6 +8,29 @@ plugin is done.
 done. It has the rules of a beautiful tile, window and popup, which drawing fits which data, recipes that build, and the
 critique you go through with your own pictures after every bench.
 
+## From one sentence to a plugin
+
+"Make me a tile for my plants" is all a person has to say. You do the rest; ask only what you cannot look up or choose well yourself
+(which entity, which stop, which team), and all of it in one question.
+
+1. **Decide what it is.** Three kinds, and most ideas are clearly one of them:
+   - *A device to work like any other* (a mower, a valve, an oven), or a person who asks that it fits with the rest: Tessera's own look,
+     one to one. Start from `device`, read [design/native.md](design/native.md).
+   - *Something serious to read or set* (an alarm, a price, a charger, a printer): figures and controls, beautiful in their function,
+     as Apple would make it. Start from the nearest of `coin_watch`, `wake_up`, `kitchen_timer`, `desk_height`, or a recipe of `design/recipes/`.
+   - *Something to smile at* (a plant, a cat, coffee, the space station): the tile is the thing itself. Start from the nearest picture example.
+2. **Read** [design/SKILL.md](design/SKILL.md) and answer its six sentences. Then the page of the data you need (the table below).
+3. **Start from what is good already:** `python3 tools/new_plugin.py --list`, then `python3 tools/new_plugin.py <id> --from <example>`.
+   Their pictures are in [design/examples/README.md](design/examples/README.md). Keep how it is laid out for each size; change the thing, the
+   words and the data. A blank start (`new_plugin.py <id>`) is for what no example comes near.
+4. **Fill `preview.yaml` first**, with real answers: an ordinary day, the longest name, the largest number, nothing at all.
+5. **Write, compile, look, criticise, again.** `tools/syntax.py` while you write, the bench after every change, and then
+   [design/critique.md](design/critique.md) with your own pictures open. The first version is never the last: three things are wrong with it.
+6. **Show the person `.preview/overview.png`** and say in two sentences what it does and what they must fill in. Then "When you are done" below.
+
+What the bench refuses is not a matter of taste: words in the card's margin or cut, words up to the edge of a key, words or icons that sink
+into what is behind them. Mend the design, never the check.
+
 ## What a plugin is, in five sentences
 
 1. A plugin is a folder: a manifest (`tessera-plugin.yaml`), an ESPHome package (`plugin.yaml`), an ESPHome component
@@ -89,8 +112,8 @@ critique you go through with your own pictures after every bench.
 6. [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md), [docs/TESTING.md](docs/TESTING.md),
    [docs/PUBLISHING.md](docs/PUBLISHING.md), [docs/LIMITS.md](docs/LIMITS.md) when you need them.
 
-For how a tile looks, copy from [`design/recipes/`](design/recipes) first: a value over time, amounts per hour, a reading on a
-scale, what comes next, a week of ranges, and the window a tap opens.
+For how a tile looks, start from [`design/examples/`](design/examples) (whole plugins) or copy a file of [`design/recipes/`](design/recipes): a value over
+time, amounts per hour, a reading on a scale, what comes next, a week of ranges, and the window a tap opens.
 
 The two plugins to copy from: [`template/`](template) (a tile without data, the smallest complete plugin) and
 [`plugins/ov_departures/`](plugins/ov_departures) (a tile with data from a web service, a list of choices and a
@@ -109,7 +132,7 @@ pictures, every board), [`plugins/vinyl_deck/`](plugins/vinyl_deck) (a face of t
 
 ## Rules that are never optional
 
-- **Start from the template**: `python3 tools/new_plugin.py <id>`. Do not write the folder from memory. For a
+- **Start from an example or the template**: `python3 tools/new_plugin.py <id> --from <example>`, or without `--from`. Do not write the folder from memory. For a
   repository of its own, `python3 tools/new_plugin.py <id> ../<repo>`: it adds an AGENTS.md and CLAUDE.md there that
   point back to this repository's rules and tools.
 - **Topics say what it is about**: one or two of the list in `docs/MANIFEST.md`, "What it is about", always. Never a topic of your own; ask for a new one in an issue. What the plugin adds (tiles, a function, hardware)

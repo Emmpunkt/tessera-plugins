@@ -55,7 +55,8 @@ Every file has a counterpart in [`template/`](../template); read it next to this
 
 ```sh
 pip install pyyaml                  # once: the tools read YAML with PyYAML
-python3 tools/new_plugin.py my_idea
+python3 tools/new_plugin.py --list                       # examples that already look good
+python3 tools/new_plugin.py my_idea --from plant_mood    # yours, started from one; without --from, from template/
 ```
 
 This makes `plugins/my_idea/` with every name changed. For a plugin in a repository of your own, give a folder:

@@ -39,7 +39,8 @@ class Key {
   }
   void fill(theme::Role ground) { fill(tessera::ui::color(ground)); }
   // False when no form fits: the word is cut with dots, which the bench reports. Give it more room or a shorter word.
-  bool place(int x, int y, int w, int h, const std::string &word, uint32_t icon = 0) {
+  // `most`: the largest font it may take, so the keys of a row share the one that fits the longest of them.
+  bool place(int x, int y, int w, int h, const std::string &word, uint32_t icon = 0, tessera::Font most = tessera::Font::BODY_LARGE) {
     namespace ui = tessera::ui;
     using tessera::Font;
     lv_obj_set_pos(key_, x, y);
@@ -51,7 +52,8 @@ class Key {
     Font font = Font::BODY;
     bool words = false;
     for (const bool with : {true, false})
-      for (const Font f : {Font::BODY_LARGE, Font::BODY}) {
+      for (const Font f : {Font::HEADLINE, Font::BODY_LARGE, Font::BODY}) {
+        if (ui::cap_height(f) > ui::cap_height(most)) continue;
         if (words || word.empty() || (with && !icon)) continue;
         const int needs = ui::text_width(word, f) + (with ? sign + gap : 0);
         if (needs <= room) words = true, font = f, wide = needs, beside = with ? sign + gap : 0;

@@ -372,7 +372,7 @@ the bench names its page "Home", so the item shows.
 | The bench says | Usually |
 |---|---|
 | too faint to read on its ground, dark | `on_theme` does not set the colour of that label again. A screen with memory to spare keeps its pages and only calls `on_theme`; a small one builds the tile anew, which hides the mistake there. |
-| too faint to read on its ground, both looks | The ink does not fit the ground: white on `theme::TRACK` or on yellow. The note gives the difference in tone (0 to 100); under 33 nobody reads it. Take the ink from `ink_on(ground)` in `design/recipes/components/recipes/key.h`. |
+| too faint to read on its ground, both looks | The ink does not fit the ground: white on `theme::TRACK` or on yellow. The note gives the difference in tone (0 to 100); under 33 nobody reads a word, under 18 an icon. Take the ink from `ink_on(ground)` in `design/recipes/components/recipes/key.h`. |
 | against the edge of its key | The key's words leave less air at its ends than a quarter of its height. A shorter word, a wider key, two lines, or the icon alone: `Key` in the same `key.h` chooses. |
 | cut with dots | The text is longer than the room on the smallest screen or the finest grid. Take a smaller font there (`ui::text_width`), or a shorter text. |
 | with a character its font lacks | `Font::DIGITS` with a letter, or a sign the screen's fonts do not carry. Test with `ui::covers(text, Font::DIGITS)` and step down to `VALUE`. |

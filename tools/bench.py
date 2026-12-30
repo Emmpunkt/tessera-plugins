@@ -278,7 +278,7 @@ BENCH_ACTIONS = '''    - action: render_settings
             // Words and icons against what is really painted behind them, whatever painted it (a key, a drawing, a photo), as
             // Tessera chooses the ink of the bars on a page a tile took over (smart_display/bar_ink.h): the glass once more without its
             // words, and the difference in tone (L*, 0 black to 100 white) between the ink and all but the worst twentieth of the
-            // points behind it. Under 33 tones (WCAG's 2.5) nobody reads it.
+            // points behind it. Under 33 tones (WCAG's 2.5) nobody reads a word; an icon alone is a large shape, and Tessera's own go down to 18.
             auto reads = [&](Count &n) {{
               const lv_style_selector_t whole = static_cast<lv_style_selector_t>(LV_PART_MAIN);
               std::vector<std::pair<bool, lv_style_value_t>> was;
@@ -313,10 +313,11 @@ BENCH_ACTIONS = '''    - action: render_settings
                 if (apart.size() < 4) continue;
                 std::nth_element(apart.begin(), apart.begin() + apart.size() / 20, apart.end());
                 const float stands = apart[apart.size() / 20] * opa[i] / 255;
-                if (stands < 33) {{
+                const bool word = std::any_of(p.text.begin(), p.text.end(), [](char c) {{ return c > ' ' && (unsigned char) c < 128; }});
+                const int least = word ? 33 : 18;
+                if (stands < least) {{
                   ++n.faint;
-                  const bool word = std::any_of(p.text.begin(), p.text.end(), [](char c) {{ return c > ' ' && (unsigned char) c < 128; }});
-                  if (n.notes.size() < 160) n.notes += "faint[" + (word ? p.text.substr(0, 24) : std::string("an icon")) + "] " + std::to_string(int(stands)) + " of 33 tones;";
+                  if (n.notes.size() < 160) n.notes += "faint[" + (word ? p.text.substr(0, 24) : std::string("an icon")) + "] " + std::to_string(int(stands)) + " of " + std::to_string(least) + " tones;";
                 }}
               }}
               lv_draw_buf_destroy(bare);

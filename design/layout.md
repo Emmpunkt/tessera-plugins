@@ -103,6 +103,7 @@ A tile that works something (a desk, a timer, a thermostat) is still about its v
   What does not fit loses its icon first, then goes on two lines, then becomes the icon alone, or a shorter word. Never a smaller font than BODY.
 - **Its ink follows its ground**: white on the accent and most hues, dark on orange, yellow and a pale ground. White on `theme::TRACK` is
   not there at all in the light look. `Key` in [key.h](recipes/components/recipes/key.h) does both, the air and the ink: copy it and make every key with it.
+- **Keys in one row have one size of word**: the one that fits the longest of them (`most` in `Key::place`).
 - As few as that size can carry: none on a cell (a tap opens the window), one or two on a tall tile, three or four on a page.
   All the others live in the window.
 - One is the main one (`windows.md`, "Keys"). A grid of equal keys is a remote control: nobody sees what it is set to.
