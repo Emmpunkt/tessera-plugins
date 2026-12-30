@@ -68,7 +68,7 @@ ui::takes_taps(sit_);
 void on_drag(const tessera::Drag &d) override {
   using D = tessera::Drag;
   if (d.phase == D::DOWN) { held_ = true; start_ = shown_; return; }
-  if (d.phase == D::LOST) { held_ = false; return paint(start_); }        // it was a swipe: as if nothing happened
+  if (d.phase == D::LOST) { held_ = false; return paint(start_); }        // a swipe, or a touch too short to count: as if nothing happened
   if (d.phase == D::MOVE) {
     const int to = snapped(start_ + (d.from.y - d.at.y) * range_ / room_);
     ui::detent(d, to, low_, high_);                                      // clicks as it passes a step

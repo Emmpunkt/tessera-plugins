@@ -319,7 +319,7 @@ part of a tile, a card or a popup, also one you draw yourself. Then `on_drag(con
 | `DOWN` | The finger came down on the part | Remember where the value stood |
 | `MOVE` | It moved | Draw the value under the finger. Send nothing |
 | `UP` | It let go. `drag.moved` is false for a tap on the part | Send it once, with `tessera::wish` |
-| `LOST` | It was no drag of this part after all (the swipe to the next page), or the glass was taken away | Put back what stood there |
+| `LOST` | It was no drag of this part after all (the swipe to the next page), the screen refused the touch as it refuses such a tap (too short, a bounce on resistive glass), or the glass was taken away | Put back what stood there, send nothing |
 
 - `drag.at` and `drag.from` are in the part's own pixels; `at` may lie outside it. A part that moves with the finger moves its pixels too: let a
   part that stands still take the drag.
