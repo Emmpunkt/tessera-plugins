@@ -76,9 +76,10 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 
 ## How it is made
 
-Copy [recipes/components/recipes/pen.h](recipes/components/recipes/pen.h) into your plugin: `Drawing` (discs, strokes, arcs), `Mask` (soft shades,
+Copy [recipes/components/recipes/pen.h](recipes/components/recipes/pen.h) and `letters.h` beside it into your plugin: `Drawing` (discs, strokes, arcs), `Mask` (soft shades,
 pixel by pixel), `Strips` (a flat shape by the same `shade(x, y)`, in a fifth of the memory) and `BigWord` (a word larger than the largest font; a number has its own digits up to a page's height, with `ui::value` and `ui::fit`, and
-needs this only where their steps leave it small, as in the ring of `gauge.cpp`). `sky.cpp` beside it uses them at every size.
+needs this only where their steps leave it small, as in the ring of `gauge.cpp`). A `BigWord` is drawn from the outlines of the
+screen's own letters, sharp at any size, so on a page let it be as large as its room. `sky.cpp` beside it uses them at every size.
 
 One object paints everything, so it costs the screen no more than a label: a room with a handler of `LV_EVENT_DRAW_MAIN`, and in it
 discs, strokes and arcs in whole pixels. What has soft shades (a moon, a cloud, water) is worked out pixel by pixel **once**, in

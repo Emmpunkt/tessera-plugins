@@ -2,12 +2,9 @@
 // reads the week before it reads a number, and a warm day has a warm colour: each degree its own, the same in every week.
 // A whole page has room for the answer too: the warmest day, large, over the rows or beside them.
 #include "recipes.h"
+#include "pen.h"
 
 namespace esphome::recipes {
-
-using tessera::Font;
-using tessera::Hue;
-namespace ui = tessera::ui;
 
 class Week : public tessera::Tile {
  public:
@@ -22,12 +19,11 @@ class Week : public tessera::Tile {
     name_ = ui::label(c.parent, Font::TITLE);
     head_ = ui::cap_height(Font::TITLE) + ui::mm(3);
     if (h_ >= ui::mm(60)) {
-      best_ = ui::value(c.parent, Font::DIGITS);
+      best_.make(c.parent);
       said_ = ui::label(c.parent, beside_ ? Font::HEADLINE : Font::BODY_LARGE, theme::MUTED);
-      ui::set_value_font(best_, ui::fit("26\xC2\xB0", beside_ ? left_ : w_ / 2, h_ * (beside_ ? 32 : 18) / 100));
-      ui::set_value(best_, "26\xC2\xB0");
+      best_.fit("26\xC2\xB0", beside_ ? left_ - ui::mm(8) : w_ / 2, h_ * (beside_ ? 32 : 18) / 100);
       ui::set_text(said_, "Friday, the warmest day");
-      const int y = ui::put(best_, 0, head_);
+      const int y = best_.put(0, head_);
       head_ = ui::put(said_, 0, y + ui::mm(beside_ ? 5 : 2) + ui::px(3), beside_ ? left_ : w_) + ui::mm(6);
       if (beside_) {
         head_ = 0;
@@ -82,7 +78,8 @@ class Week : public tessera::Tile {
   bool beside_ = false;
   int w_ = 0, h_ = 0, rows_ = 0, head_ = 0, left_ = 0;
   Font face_ = Font::BODY;
-  lv_obj_t *name_{}, *best_{}, *said_{}, *cold_{}, *day_[MOST]{}, *low_[MOST]{}, *high_[MOST]{}, *bar_[MOST]{};
+  BigWord best_;
+  lv_obj_t *name_{}, *said_{}, *cold_{}, *day_[MOST]{}, *low_[MOST]{}, *high_[MOST]{}, *bar_[MOST]{};
 };
 
 tessera::Tile *week(const tessera::Plugin *plugin) { return new Week(plugin); }

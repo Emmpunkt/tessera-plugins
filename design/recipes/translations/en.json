@@ -3,6 +3,8 @@
     "name": "English"
   },
   "screen": {
+    "after": "or you come home with cake.",
+    "before": "Never go shopping when you are",
     "by_hour": "How clear each hour is",
     "clear": "Clear",
     "from": "From 21:00",
@@ -13,7 +15,10 @@
     "rises": "Rises at 22:40",
     "south": "Due south at 23:30",
     "tonight": "Tonight",
-    "until": "From 21:00 until sunrise"
+    "until": "From 21:00 until sunrise",
+    "where": "On the fridge",
+    "who": "Rule of the house",
+    "word": "hungry"
   },
   "app": {
     "name": "Design recipes",
@@ -24,6 +29,7 @@
     "gauge": "A reading on a scale",
     "next": "What comes next",
     "week": "A week of ranges",
-    "sky": "The thing itself"
+    "sky": "The thing itself",
+    "words": "One large word"
   }
 }

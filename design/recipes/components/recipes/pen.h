@@ -10,7 +10,9 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include "esphome/core/defines.h"
 #include "esphome/components/smart_display/plugin_api.h"
+#include "letters.h"
 #include "lvgl_private.h"  // lv_image_cache_drop, which LVGL keeps out of lvgl.h
 
 namespace esphome::recipes {
@@ -285,8 +287,10 @@ class Strips {
 
 // A word or a number as large as its room. The screen's largest letters are Font::VALUE, a few millimetres high, and its
 // largest digits come in steps; on a page the hero wants several times that. So it takes the largest font that holds the
-// word and still fits, and enlarges its letters the rest of the way, by the distance to their edge, which gives smooth,
-// slightly round shapes. Where a font is nearly as large as the room it is an ordinary label.
+// word and still fits, and goes the rest of the way itself: from the outlines of the same letters (letters.h), sharp at any
+// size; or, on a board without PSRAM and for a letter that is not there (Greek, Cyrillic), by enlarging the font's own letters
+// by the distance to their edge, which gives smooth, slightly round shapes. Where a font is nearly as large as the room it
+// is an ordinary label.
 class BigWord : public Drawing {
  public:
   // `drawn`: the role its large letters take where the card's own words change by themselves (an instrument's face), since
@@ -303,16 +307,24 @@ class BigWord : public Drawing {
   // As large as it goes in this room; what is seen of it is width() by height().
   void fit(const std::string &line, int w, int h) {
     line_.assign(line.data(), line.size());
+    cut_ = nullptr;
     float scale = 0;  // stays 0 when no font has every letter of it: then it is a label too, never nothing
+    const auto room = [&] { return std::min(w / (x2_ - x1_), h / (y2_ - y1_)); };
     for (Font f : {Font::DIGITS_PAGE, Font::DIGITS_LARGE, Font::DIGITS_CARD, Font::DIGITS, Font::VALUE}) {
       if (!ui::covers(line, f)) continue;
       face_ = f;
       measure();
-      scale = std::min(w / (x2_ - x1_), h / (y2_ - y1_));
+      scale = room();
       if (scale >= 1) break;
     }
     mask_.drop();
     if (scale <= 0) return plain(line, w, h);
+    // The largest digits are a lighter cut than the words, here too.
+    if constexpr (OUTLINES)
+      if (ui::pictures() && scale >= 1.12f)
+        for (const letters::Face *cut : {&letters::DIGIT, &letters::WORD})
+          if (!cut_ && (cut == &letters::WORD || face_ != Font::VALUE) && drawn_in(*cut)) cut_ = cut;
+    if (cut_) measure(), scale = room();
     // As large as the memory that is left lets it be, its soft edge counted: (a * scale + rim) * (b * scale + rim) pixels.
     const float a = x2_ - x1_, b = y2_ - y1_, rim = 2 * PAST + 1, half = rim * (a + b) / 2;
     scale = std::min(scale, (std::sqrt(half * half + a * b * std::max(0.0f, float(Mask::left()) - rim * rim)) - half) / (a * b));
@@ -324,7 +336,10 @@ class BigWord : public Drawing {
     w_ = std::max(1, int(std::ceil((x2_ - x1_) * scale)));
     h_ = std::max(1, int(std::ceil((y2_ - y1_) * scale)));
     tail_ = std::max(0, int(std::lround(y2_ * scale)));
-    if (!enlarge(scale)) return plain(line, w, h);  // no room for it now: the screen's own letters, never a restart
+    bool drawn;
+    if constexpr (OUTLINES) drawn = cut_ ? outline(scale) : enlarge(scale);
+    else drawn = enlarge(scale);
+    if (!drawn) return plain(line, w, h);  // no room for it now: the screen's own letters, never a restart
     again();
   }
   int width() const { return w_; }
@@ -337,6 +352,11 @@ class BigWord : public Drawing {
   void show(bool there) {
     Drawing::show(there && !is_label_);
     if (label_) ui::show(label_, there && is_label_);
+  }
+  // Away, and its memory back, which the thing beside it may need on a board without PSRAM. fit() makes it again.
+  void away() {
+    show(false);
+    mask_.drop();
   }
   // Its top left corner, by what is seen of it. Returns its foot.
   int put(int x, int y) {
@@ -364,8 +384,15 @@ class BigWord : public Drawing {
   // AIR: empty pixels round the small letters, for what reads past them; PAST: round the large ones, for the soft edge and
   // the foot of a round letter, which reach a little further than what is measured.
   static constexpr int AIR = 5, PAST = 2;
+  // The outlines take 23 KB of the firmware, which a board without PSRAM does not have to spare: it is built without them.
+#if defined(USE_PSRAM) || !defined(USE_ESP32)
+  static constexpr bool OUTLINES = true;
+#else
+  static constexpr bool OUTLINES = false;
+#endif
   void plain(const std::string &line, int w, int h) {
     mask_.drop();
+    cut_ = nullptr;
     is_label_ = true;
     Drawing::show(false);
     if (!label_) label_ = ui::label(parent_, Font::VALUE, role_);
@@ -384,7 +411,7 @@ class BigWord : public Drawing {
     tail_ = std::max(0, int(std::lround(y2_)));
   }
   // Every letter of the word with the place of its own pixels, in its font's size; the baseline is y = 0.
-  template <class Each> void letters(Each each) const {
+  template <class Each> void each_letter(Each each) const {
     const lv_font_t *face = ui::font(face_);
     int x = 0;
     bool first = true;
@@ -402,7 +429,10 @@ class BigWord : public Drawing {
   void measure() {
     x1_ = y1_ = 1e6f, x2_ = y2_ = -1e6f;
     bool first = true;
-    letters([&](const lv_font_glyph_dsc_t &g, int x, int y) {
+    if constexpr (OUTLINES) if (cut_) return strokes([&](float ax, float ay, float bx, float by) {
+        x1_ = std::min({x1_, ax, bx}), y1_ = std::min({y1_, ay, by}), x2_ = std::max({x2_, ax, bx}), y2_ = std::max({y2_, ay, by});
+      }, [](int) {}, 1);
+    each_letter([&](const lv_font_glyph_dsc_t &g, int x, int y) {
       if (first) lead_ = g.ofs_x;
       first = false;
       if (!g.box_w || !g.box_h) return;
@@ -410,6 +440,134 @@ class BigWord : public Drawing {
       x2_ = std::max<float>(x2_, x + g.box_w), y2_ = std::max<float>(y2_, y + g.box_h);
     });
     if (x2_ <= x1_ || y2_ <= y1_) x1_ = y1_ = 0, x2_ = y2_ = 1;
+  }
+  static const letters::Letter *find(const letters::Face &cut, uint32_t code) {
+    const letters::Letter *end = cut.letters + cut.count;
+    const letters::Letter *at = std::lower_bound(cut.letters, end, code, [](const letters::Letter &l, uint32_t c) { return l.code < c; });
+    return at != end && at->code == code ? at : nullptr;
+  }
+  bool drawn_in(const letters::Face &cut) const {
+    uint32_t at = 0;
+    while (uint32_t code = lv_text_encoded_next(line_.c_str(), &at))
+      if (!find(cut, code)) return false;
+    return true;
+  }
+  // How much closer a letter stands to the one before it, in the outline's units.
+  static int closer(uint32_t a, uint32_t b) {
+    const auto place = [](uint32_t c) { return c >= 'A' && c <= 'Z' ? int(c - 'A') : c >= 'a' && c <= 'z' ? int(c - 'a') + 26 : c >= '0' && c <= '9' ? int(c - '0') + 52 : -1; };
+    const int l = place(a), r = place(b);
+    return l < 0 || r < 0 ? 0 : 2 * letters::KERN[letters::KERN_LEFT[l] * letters::KERN_COLUMNS + letters::KERN_RIGHT[r]];
+  }
+  // Every letter's edge as straight strokes, in pixels of the font it takes over from, times `scale`; the baseline is y = 0.
+  // done(i) after each letter.
+  template <class Stroke, class Done> void strokes(Stroke stroke, Done done, float scale) const {
+    const float unit = scale * ui::cap_height(face_) / letters::CAP;
+    int x = 0, n = 0;
+    uint32_t at = 0, before = 0;
+    while (uint32_t code = lv_text_encoded_next(line_.c_str(), &at)) {
+      const letters::Letter *letter = find(*cut_, code);
+      if (!letter) continue;
+      if (cut_ == &letters::WORD) x += closer(before, code);
+      before = code;
+      for (int p = 0; p < letter->parts; ++p) {
+        const letters::Part &part = cut_->parts[letter->part + p];
+        const letters::Shape &shape = cut_->shapes[part.shape];
+        int from = shape.point;
+        for (int c = 0; c < shape.contours; ++c) {
+          const int end = cut_->ends[shape.contour + c];
+          contour(cut_->points + from, end - from, x + part.dx, part.dy, unit, stroke);
+          from = end;
+        }
+      }
+      x += letter->advance;
+      done(n++);
+    }
+  }
+  // One closed line of points on the curve and beside it; between two beside it lies one on it, halfway.
+  template <class Stroke> static void contour(const letters::Point *p, int n, int dx, int dy, float unit, Stroke &stroke) {
+    struct At { float x, y; };
+    const auto at = [&](int i) { return At{((p[i % n].x2 >> 1) + dx) * unit, -(p[i % n].y + dy) * unit}; };
+    const auto on = [&](int i) { return (p[i % n].x2 & 1) != 0; };
+    const auto half = [](At a, At b) { return At{(a.x + b.x) / 2, (a.y + b.y) / 2}; };
+    int first = 0;
+    while (first < n && !on(first)) ++first;
+    if (first == n) return;  // Roboto has none without a point on the curve
+    At now = at(first);
+    for (int i = first + 1; i <= first + n; ++i) {
+      if (on(i)) {
+        const At to = at(i);
+        stroke(now.x, now.y, to.x, to.y);
+        now = to;
+        continue;
+      }
+      const At bend = at(i), to = on(i + 1) ? at(i + 1) : half(bend, at(i + 1));
+      const float ax = now.x - 2 * bend.x + to.x, ay = now.y - 2 * bend.y + to.y;
+      const int steps = 1 + int(std::sqrt(std::sqrt(ax * ax + ay * ay) * 2.5f));  // never a twentieth of a pixel off the curve
+      At last = now;
+      for (int s = 1; s <= steps; ++s) {
+        const float t = float(s) / steps, u = 1 - t;
+        const At next = {u * u * now.x + 2 * u * t * bend.x + t * t * to.x, u * u * now.y + 2 * u * t * bend.y + t * t * to.y};
+        stroke(last.x, last.y, next.x, next.y);
+        last = next;
+      }
+      now = to;
+      if (on(i + 1)) ++i;
+    }
+  }
+  // The word from its outlines: of each pixel the part the letter covers, exactly. False when there is no memory for it.
+  bool outline(float scale) {
+    const int wide = w_ + 2 * PAST, high = h_ + 2 * PAST;
+    std::unique_ptr<float, void (*)(void *)> work(static_cast<float *>(roomy::allocate((wide + 3) * sizeof(float))), roomy::release);
+    uint8_t *out = work ? mask_.open(wide, high) : nullptr;
+    if (!out) return false;
+    std::fill_n(out, size_t(wide) * high, uint8_t(0));
+    struct Line { float x, y, to_x, to_y; int turn; };  // from its top to its foot; turn: which way it went
+    tessera::List<Line> lines;
+    const float left = PAST - x1_ * scale, over = PAST - y1_ * scale;
+    strokes([&](float ax, float ay, float bx, float by) {
+      if (ay == by) return;
+      const Line l = {ax + left, ay + over, bx + left, by + over, 1};
+      lines.push_back(ay < by ? l : Line{l.to_x, l.to_y, l.x, l.y, -1});
+    }, [&](int) {
+      if (lines.empty()) return;
+      float x1 = wide, x2 = 0, y1 = high, y2 = 0;
+      for (const Line &l : lines) x1 = std::min({x1, l.x, l.to_x}), x2 = std::max({x2, l.x, l.to_x}), y1 = std::min(y1, l.y), y2 = std::max(y2, l.to_y);
+      const int from = std::max(0, int(x1)), to = std::min(wide - 1, int(x2) + 1);
+      for (int y = std::max(0, int(y1)); y <= std::min(high - 1, int(y2)); ++y) {
+        std::fill(work.get() + from, work.get() + to + 3, 0.0f);
+        for (const Line &l : lines) {
+          const float a = std::max(float(y), l.y), b = std::min(y + 1.0f, l.to_y);
+          if (b <= a) continue;
+          const float lean = (l.to_x - l.x) / (l.to_y - l.y), p = l.x + (a - l.y) * lean, q = l.x + (b - l.y) * lean;
+          cover(work.get(), std::clamp(std::min(p, q), 0.0f, float(wide)), std::clamp(std::max(p, q), 0.0f, float(wide)), (b - a) * l.turn);
+        }
+        float sum = 0;
+        for (int x = from; x <= to; ++x) {
+          sum += work.get()[x];
+          uint8_t &pixel = out[size_t(y) * wide + x];
+          pixel = std::max(pixel, uint8_t(std::min(std::fabs(sum), 1.0f) * 255 + 0.5f));
+        }
+      }
+      lines.clear();
+    }, scale);
+    return true;
+  }
+  // Adds to a row what a stroke from x = a to x = b changes in it, for a sum from the left: every pixel right of the stroke is
+  // `part` more covered, those under it by the share that lies to its right.
+  static void cover(float *row, float a, float b, float part) {
+    const int first = int(a), last = int(b);
+    if (first == last || b - a < 1e-6f) {
+      const float right = part * (first + 1 - (a + b) / 2);
+      row[first] += right, row[first + 1] += part - right;
+      return;
+    }
+    float before = 0;
+    for (int x = first; x <= last; ++x) {
+      const float l = std::max(a, float(x)), r = std::min(b, x + 1.0f);
+      const float now = part * ((r - l) * (x + 1 - (l + r) / 2) / (b - a) + (l - a) / (b - a));
+      row[x] += now - before, before = now;
+    }
+    row[last + 1] += part - before;
   }
   // False when there is no memory for it. The room it works in is one piece, asked for once and given back at the end.
   bool enlarge(float scale) {
@@ -422,7 +580,7 @@ class BigWord : public Drawing {
     uint8_t *small = work.get() + taken, *far = small + cells;
     std::fill_n(small, cells, 0);
     bool whole = true;
-    letters([&](lv_font_glyph_dsc_t &g, int x, int y) {
+    each_letter([&](lv_font_glyph_dsc_t &g, int x, int y) {
       if (!whole || !g.box_w || !g.box_h) return;
       lv_draw_buf_t *buf = lv_draw_buf_create(g.box_w, g.box_h, LV_COLOR_FORMAT_A8, LV_STRIDE_AUTO);
       if (!buf) return void(whole = false);
@@ -504,6 +662,7 @@ class BigWord : public Drawing {
   bool tinted_ = false, is_label_ = false, whole_ = true;
   Hue top_ = Hue::INK, foot_ = Hue::INK;
   tessera::Text line_;
+  const letters::Face *cut_ = nullptr;  // the outlines it is drawn from, when it is
   Font face_ = Font::VALUE;
   int w_ = 0, h_ = 0, tail_ = 0, lead_ = 0;
   float x1_ = 0, y1_ = 0, x2_ = 0, y2_ = 0;

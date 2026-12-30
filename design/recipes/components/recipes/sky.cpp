@@ -40,6 +40,8 @@ class Night : public Drawing {
     static const float PIT[][3] = {{.12f, .42f, .07f}, {.05f, .55f, .055f}, {.2f, .62f, .06f}, {.1f, .2f, .05f}, {.22f, .8f, .05f}, {-.3f, .62f, .05f}, {.02f, .30f, .05f},
                                    {-.02f, .82f, .06f}, {.18f, .33f, .045f}, {-.45f, .66f, .05f}, {.3f, .5f, .05f}, {.08f, -.62f, .05f}};
     const float angle = std::acos(2 * LIT - 1), sx = -std::sin(angle), sz = std::cos(angle), ct = std::cos(-0.32f), st = std::sin(-0.32f);
+    // A larger moon is seen from nearer: finer ground, and craters too small for a cell.
+    const float fine = std::clamp((r - 60) / 120, 0.0f, 1.0f), finest = std::clamp((r - 140) / 140, 0.0f, 1.0f);
     mask_.soft(moon.w, moon.w, [&](float px, float py) {
       const float x = (px - r) / r, y = (py - r) / r, d = std::sqrt(x * x + y * y);
       const float edge = std::clamp((1 - d) * r + 0.5f, 0.0f, 1.0f);
@@ -48,7 +50,9 @@ class Night : public Drawing {
       // Its own axes: the moon leans a little, and the light with it. `t` is how high the sun stands there.
       const float mx = x * ct - y * st, my = x * st + y * ct, z = std::sqrt(std::max(0.0f, 1 - d * d)), t = mx * sx + z * sz;
       if (t < -0.06f) return edge * SHADE;
-      const float rough = noise(mx * 14 + 5, my * 14 + 8), wx = mx + .16f * noise(mx * 5 + 9, my * 5 + 3) + .05f * rough,
+      const float rough = noise(mx * 14 + 5, my * 14 + 8) + (fine > 0 ? fine * .7f * noise(mx * 33 + 2, my * 33 + 6) : 0) +
+                          (finest > 0 ? finest * .5f * noise(mx * 71 + 4, my * 71 + 1) : 0),
+                  wx = mx + .16f * noise(mx * 5 + 9, my * 5 + 3) + .05f * rough,
                   wy = my + .16f * noise(mx * 5 + 31, my * 5 + 17) + .05f * noise(mx * 14 + 50, my * 14 + 40);
       float land = 1;
       for (const auto &s : SEA) {
@@ -65,6 +69,7 @@ class Night : public Drawing {
         const float a = (mx - c[0]) / c[2], b = (my - c[1]) / c[2], q = a * a + b * b;
         if (q < 2.4f) pits += a * sx * std::exp(-q * 1.5f);
       }
+      if (fine > 0 && grazed > 0) pits += fine * (craters(mx * 6, my * 6, sx) + .8f * craters(mx * 11 + 3, my * 11 + 9, sx) + .6f * finest * craters(mx * 21 + 7, my * 21 + 3, sx)) * (.2f + .8f * land);
       const float light = std::clamp((t + .05f * rough) / .26f, 0.0f, 1.0f), soft = light * light * (3 - 2 * light);
       const float own = .90f - .27f * (1 - land) + glow + .10f * rough * (.5f + .5f * land) + .7f * grazed * pits;
       return edge * (SHADE + (own * (.84f + .16f * z) - SHADE) * soft);
@@ -104,21 +109,32 @@ class Night : public Drawing {
       pen.rect(past > 0 ? cx + whole : cx - whole - 1, cy + y, 1, 1, 0, lv_color_mix(c, under, int(255 * (reach - whole))));
     }
   }
+  // A field of craters, one somewhere in most squares of 1 by 1: a bowl, dark on the sun's side and bright on the other, and
+  // the rim round it the other way about.
+  static float craters(float x, float y, float sun) {
+    const int i = int(std::floor(x)), j = int(std::floor(y));
+    const uint32_t n = hash(i, j);
+    if ((n >> 24) > 150) return 0;
+    const float pick = (n & 0xff) / 255.0f, size = .13f + .19f * pick * pick * pick;  // many small ones, a few large
+    const float a = (x - i - .35f - .3f * (n >> 8 & 0xff) / 255) / size, b = (y - j - .35f - .3f * (n >> 16 & 0xff) / 255) / size, q = a * a + b * b;
+    return q > 4 ? 0 : a * sun * (std::exp(-q * q) - .35f * std::exp(-(q - 1.7f) * (q - 1.7f) * 2));
+  }
+  static uint32_t hash(int i, int j) {
+    uint32_t n = uint32_t(i) * 374761393u + uint32_t(j) * 668265263u;
+    n = (n ^ (n >> 13)) * 1274126177u;
+    return n ^ (n >> 16);
+  }
   // Smooth noise around 0, half up and half down: the ground's roughness.
   static float noise(float x, float y) {
     const int a = int(std::floor(x)), b = int(std::floor(y));
     float u = x - a, v = y - b;
     u *= u * (3 - 2 * u), v *= v * (3 - 2 * v);
-    const auto at = [](int i, int j) {
-      uint32_t n = uint32_t(i) * 374761393u + uint32_t(j) * 668265263u;
-      n = (n ^ (n >> 13)) * 1274126177u;
-      return float((n ^ (n >> 16)) & 0xffff) / 65535.0f;
-    };
+    const auto at = [](int i, int j) { return float(hash(i, j) & 0xffff) / 65535.0f; };
     return (at(a, b) * (1 - u) + at(a + 1, b) * u) * (1 - v) + (at(a, b + 1) * (1 - u) + at(a + 1, b + 1) * u) * v - 0.5f;
   }
   // The same stars every night, so a repaint moves none of them.
   void field(const Pen &pen, lv_color_t ink) const {
-    const int step = ui::mm(7), left = -card.left, right = card.w - card.left, top = -card.top;
+    const int step = ui::mm(7), off = ui::mm(2), left = -card.left, right = card.w - card.left, top = -card.top;
     uint32_t seed = 7;
     const auto next = [&seed](int n) { return int((seed = seed * 1103515245u + 12345u) >> 16) % std::max(1, n); };
     const auto corner = [&](int x, int y) {  // outside the card's round corners?
@@ -128,11 +144,11 @@ class Night : public Drawing {
     for (int y = top; y < stars_below; y += step)
       for (int x = left; x < right; x += step) {
         const int sx = x + next(step), sy = y + next(step), size = 1 + (next(5) == 0) + (ui::px(4) > 4), pale = 60 + next(130);
-        if (sx >= right - size || sy >= stars_below - size || corner(sx, sy) || corner(sx + size, sy)) continue;
+        if (sx < left + 2 || sx > right - size - 2 || sy < top + 2 || sy >= stars_below - size || corner(sx, sy) || corner(sx + size, sy)) continue;
         const float dx = sx - moon.x - moon.w / 2.0f, dy = sy - moon.y - moon.w / 2.0f;
         if (dx * dx + dy * dy < moon.w * moon.w * 0.31f) continue;
         bool free = true;
-        for (const Box &b : words) free &= sx < b.x - 4 || sx > b.x + b.w + 4 || sy < b.y - 4 || sy > b.y + b.h + 4;
+        for (const Box &b : words) free &= sx < b.x - off || sx > b.x + b.w + off || sy < b.y - off || sy > b.y + b.h + off;
         if (free) pen.disc(sx, sy, size, ink, pale);
       }
   }
@@ -271,13 +287,13 @@ class Sky : public tessera::Tile {
       night_.rise(d);
       night_.moon = {w_ - d, (below - d) / 2, d, d};
       // On a small page there is no room for the moon's own two lines: the word takes it.
-      const int head = ui::cap_height(Font::TITLE) + ui::mm(3), under = ui::mm(2) + ui::px(3) + line;
+      const int head = ui::cap_height(Font::TITLE) + ui::mm(3), gap = ui::mm(w_ >= ui::mm(120) ? 4 : 2) + ui::px(3), under = gap + line;
       const bool few = head + below * 24 / 100 + under + ui::mm(4) + note > below;
       hero_.fit(text("clear"), few ? left : std::min(left, w_ * 40 / 100), few ? named - ui::mm(3) - head - under : below * 24 / 100);
       int y = hero_.put(0, head);
       const bool whole = wide("until", small) <= left;
       auto *said = say(whole ? "until" : "from", small);
-      y = ui::put(said, 0, y + ui::mm(2) + ui::px(3));
+      y = ui::put(said, 0, y + gap);
       const int top = below - note;
       const int high = below - y - ui::mm(6);
       if (high >= ui::mm(16) && left >= ui::mm(50)) {

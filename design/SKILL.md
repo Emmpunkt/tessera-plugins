@@ -20,9 +20,10 @@ Read this file whole before you write C++. Then, when you get there:
 - [windows.md](windows.md): the window a tap opens, a popup, a whole page, a screensaver.
 - [lvgl.md](lvgl.md): what makes LVGL look home-made and what to do instead, the margin, pixels, changing without a flicker.
 - [critique.md](critique.md): what to look for in your pictures. You use it after **every** bench, not once at the end.
-- [recipes/](recipes): six tiles that build and are worth copying: the thing itself (tonight's sky, `sky.cpp`), a value over
-  time, amounts per hour, a reading on a scale, what comes next, a week of ranges; and the window and the popup a tap opens.
-  Start from the one nearest your data, not from an empty file. `pen.h` there is what you draw a thing with: copy it along.
+- [recipes/](recipes): seven tiles that build and are worth copying: the thing itself (tonight's sky, `sky.cpp`), one large
+  word in its sentence for everything where the letters are the picture (`words.cpp`), a value over time, amounts per hour, a
+  reading on a scale, what comes next, a week of ranges; and the window and the popup a tap opens.
+  Start from the one nearest your data, not from an empty file. `pen.h` there is what you draw a thing with: copy it and `letters.h` along.
 
 ## Before the code: four sentences
 
@@ -75,7 +76,7 @@ anything yourself: they are smooth, they know both looks, and they take any card
 |---|---|
 | `ui::value(parent, font)`, `ui::set_value(v, "21.4", "\u00b0C")` | The hero when it is a number: the unit small and quiet on its foot, a currency before it. Its box is exactly the digits |
 | `ui::fit(text, width, height, unit)` | The largest font the hero fits in |
-| `BigWord` in `recipes/components/recipes/pen.h` (copy the file) | A hero larger than the screen's largest font: on a page and on a 10-inch tile it nearly always is, and a word has no font over `Font::VALUE` at all |
+| `BigWord` in `recipes/components/recipes/pen.h` (copy it and `letters.h`) | A hero larger than the screen's largest font: on a page and on a 10-inch tile it nearly always is, and a word has no font over `Font::VALUE` at all |
 | `ui::put(part, x, y, width)` | Places a part by what is seen of it and returns where it ends, so a tile is one column of calls |
 | `ui::graph` | A course over time, with a dot at this moment |
 | `ui::bars` | Amounts per hour, day or month, one of them now; or ranges |
