@@ -13,6 +13,17 @@ Before any world: who asks for this plugin, and what do they check on it? A char
 table about a cat. We drew a 3D printer as a toy boat that grew layer by layer. It was lovely, and it was childish: whoever owns a
 printer wants its temperatures, its layers and the time it is done.
 
+**Apple first.** Before you draw, ask: how would Apple make this, as a widget and as an app? Its alarm clock has no moon and no pillow. It has
+the time, large and thin, a switch, the days, and wheels that feel right. That is beauty *in* the function: one thing large, exact
+spacing, letters in few sizes, one colour that means "on", nothing to explain. This is where every plugin begins. Name the app nearest to yours
+(Clock, Weather, Fitness, Home, Stocks, Batteries, Calendar, Maps) and what it puts first, what it leaves out, and where its control is. Take its
+order and its calm, never its picture: the letters, icons and colours are Tessera's.
+
+**The illustration takes over only when the subject is meant to be fun**, when all three are true: nobody has to work it in a hurry or half
+asleep; a wrong reading costs nothing; and people would smile at the subject itself (a plant, a beer, the cat, coffee, a break from
+your desk). Then go all the way ([scene.md](scene.md)): a scene that fills the tile, not a small joke beside a form. Between the two lies
+nothing good: a serious tile with a funny drawing in its corner is neither.
+
 | Whoever wants it | Tone | What it is made of | For instance |
 |---|---|---|---|
 | **smiles at it** | a character, a scene, a joke in the right moment | the thing itself, full colour, few figures | a plant, a pet, coffee, beer, a habit |

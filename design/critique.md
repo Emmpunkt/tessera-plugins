@@ -22,6 +22,9 @@ which object it is, and which two compositions you turned down ([character.md](c
 of 1960)? Do its letters look like another typeface (squeezed, shouting capitals, dots without a reason)? Is there a colour no
 other tile could have? Is there less than a third of air? Keep the idea, and draw it again in Tessera's hand.
 
+**Would Apple ship this tile?** Name what they would take off first, and take it off. If a drawing has the upper hand: is the subject meant to be
+fun, can nobody be hurried or misled by it, and does it fill the tile? One "no" and it is figures and controls.
+
 **Is the tone right for who hangs it there?** ([character.md](character.md), "The tone"). Would the owner of this machine show it to another
 owner, or explain it away? Name the five figures they look up in the maker's own app: which are on the 2x2, which on the page? Is
 anything drawn that is not so?

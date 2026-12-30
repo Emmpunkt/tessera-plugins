@@ -34,7 +34,8 @@ Read this file whole before you write C++. Then, when you get there:
 Write these down (in your notes, not in the plugin). If you cannot, the tile is not designed yet.
 
 0. **Who hangs it there, and what for?** ([character.md](character.md), "The tone".) To smile at it, to work a device like any other, to set
-   something, or to follow a machine. Only the first is a picture; the others are figures and controls, set beautifully. This decides everything below.
+   something, or to follow a machine. Begin with how Apple would make it: figures and controls, beautiful in their
+   function. Only what is meant to be fun is a picture, and then wholly. This decides everything below.
 1. **The question.** What does the person want to know when they look at it? One question, in their words: "Can I hang the
    washing outside?", not "weather data".
 2. **The answer.** The one thing that is the largest on the tile and answers it: a number, a word, a time, a picture. Say
