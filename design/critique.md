@@ -16,6 +16,9 @@ else was right:
   row there is a name and its key.
 - **A list in two sizes.** "Lawn" large, "Kitchen garden" small or cut, because each word was fitted by itself. Fit the longest name and
   give all of them its size.
+- **A key full to its ends.** "Feed 2 portions" from edge to edge. A shorter word, a wider key, or two lines; `Key` in `key.h` keeps the air.
+- **Words that sink into their ground.** White on a pale key, white on yellow, grey on a photo. Look at every key in both looks and in both
+  its states, on and off: the ink changes with the ground.
 - **More keys than value.** See `layout.md`, "Keys on a tile".
 
 **Then the one we failed ourselves, thirty times:** is it the house form again (name top left, large word, thing at the right, grey line)? Say

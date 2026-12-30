@@ -98,7 +98,11 @@ A tile that works something (a desk, a timer, a thermostat) is still about its v
   the right, each at least `ui::mm(9)` high.
 - The tap on the tile itself is the one thing somebody does with it. For what is read that is the window; for a timer, a counter or a
   switch it is start, one more, on. Then keep what breaks something off (stop, back to zero) in the window, never behind a second tap.
-- A key in a hue has `ui::pigment(hue)` as its ground and `theme::ON_ACCENT` on it: `ui::hue` is lifted on the dark look, and white is weak on it.
+- A key in a hue has `ui::pigment(hue)` as its ground: `ui::hue` is lifted on the dark look, and white is weak on it.
+- **Its words never touch its ends.** At least a third of the key's height, up to `ui::mm(3)`, stays free on both sides, in every language.
+  What does not fit loses its icon first, then goes on two lines, then becomes the icon alone, or a shorter word. Never a smaller font than BODY.
+- **Its ink follows its ground**: white on the accent and most hues, dark on orange, yellow and a pale ground. White on `theme::TRACK` is
+  not there at all in the light look. `Key` in [key.h](recipes/components/recipes/key.h) does both, the air and the ink: copy it and make every key with it.
 - As few as that size can carry: none on a cell (a tap opens the window), one or two on a tall tile, three or four on a page.
   All the others live in the window.
 - One is the main one (`windows.md`, "Keys"). A grid of equal keys is a remote control: nobody sees what it is set to.

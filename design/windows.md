@@ -42,6 +42,7 @@ Low          High          Opened        at most four facts, on equal columns, o
 ### Keys
 
 - A key is at least `ui::mm(9)` high, better 11, with `ui::takes_taps`, and `ui::mm(2)` from the next.
+- Make it with `Key` from [key.h](recipes/components/recipes/key.h): air to its ends and an ink that reads, whatever the word and the ground.
 - **One key is the main one**: a filled block in the hue or `theme::ACCENT`, its words on it. The others are quiet:
   `theme::TRACK` with words in `theme::INK`. Two loud keys are none.
 - Its words are what it does: "Start", "Skip this one". Not "OK", not "Submit".

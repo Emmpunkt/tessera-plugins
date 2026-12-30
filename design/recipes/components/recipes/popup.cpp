@@ -1,5 +1,6 @@
 // A popup: something happened, and this is what you can do about it. One badge on the close key's line, one sentence in
 // large words, one quieter one, and at most two keys, the main one filled. The card is as high as what stands in it.
+#include "key.h"
 #include "recipes.h"
 
 namespace esphome::recipes {
@@ -27,8 +28,12 @@ class Done : public tessera::Popup {
     y = ui::put(why, 0, y + ui::mm(2) + ui::px(2), c.width) + ui::mm(5);
     // Two keys on one row, the main one at the right, where the thumb is.
     const int high = std::max(ui::mm(9), ui::line_height(Font::BODY_LARGE) + ui::mm(2)), gap = ui::mm(2), wide = (c.width - gap) / 2;
-    key(c.parent, "In 15 min", 0, y, wide, high, theme::TRACK, theme::INK);
-    key(c.parent, "Thanks", wide + gap, y, c.width - wide - gap, high, theme::ACCENT, theme::ON_ACCENT);
+    later_.make(c.parent);
+    later_.fill(theme::TRACK);
+    later_.place(0, y, wide, high, "In 15 min");
+    thanks_.make(c.parent);
+    thanks_.fill(theme::ACCENT);
+    thanks_.place(wide + gap, y, c.width - wide - gap, high, "Thanks");
     keys_ = y;
   }
 
@@ -44,18 +49,8 @@ class Done : public tessera::Popup {
     return Font::BODY;
   }
 
-  static void key(lv_obj_t *parent, const char *text, int x, int y, int w, int h, theme::Role fill, theme::Role ink) {
-    auto *block = ui::block(parent, fill);
-    lv_obj_set_style_radius(block, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_pos(block, x, y);
-    lv_obj_set_size(block, w, h);
-    ui::takes_taps(block);
-    auto *word = ui::label(block, Font::BODY_LARGE, ink);
-    ui::set_text(word, text);
-    ui::put(word, (w - ui::text_width(text, Font::BODY_LARGE)) / 2, (h - ui::cap_height(Font::BODY_LARGE)) / 2);
-  }
-
   const tessera::Plugin *plugin_;
+  Key later_, thanks_;
   int keys_ = 0;
 };
 

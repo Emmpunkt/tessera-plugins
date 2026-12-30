@@ -109,7 +109,7 @@ BENCH_ACTIONS = '''    - action: render_settings
             // A part that shows: a label with words, or a block with a ground of its own (a bar, a badge, a dot); `own`
             // when the plugin drew it, not the core around it (a card's top bar).
             struct Part {{ lv_obj_t *o; lv_area_t a; bool label; std::string text; bool own; }};
-            struct Count {{ int objects = 0, outside = 0, cut = 0, glyph = 0, faint = 0, clipped = 0, overlap = 0, margin = 0; std::string notes;
+            struct Count {{ int objects = 0, outside = 0, cut = 0, glyph = 0, faint = 0, clipped = 0, overlap = 0, margin = 0, tight = 0; std::string notes;
                            std::vector<Part> parts; }};
             // A label's ink against the ground it stands on (the nearest opaque background up its parents), as the WCAG
             // contrast ratio; below 2.5 a person cannot read it, a colour left behind by a change of look most often.
@@ -196,7 +196,7 @@ BENCH_ACTIONS = '''    - action: render_settings
                 const bool ellipsis = text.size() >= 3 && text.compare(text.size() - 3, 3, "\\u2026") == 0;
                 if (shortened || ellipsis) {{ ++n.cut; note("cut"); }}
                 else if (face && !runtime_tiles::face_covers(face, text)) {{ ++n.glyph; note("glyph"); }}
-                if (lv_obj_get_style_text_opa(o, LV_PART_MAIN) >= LV_OPA_50) {{
+                if (saver && lv_obj_get_style_text_opa(o, LV_PART_MAIN) >= LV_OPA_50) {{
                   const float a = luminance(lv_obj_get_style_text_color(o, LV_PART_MAIN)), b = luminance(ground(o));
                   if ((std::max(a, b) + 0.05f) / (std::min(a, b) + 0.05f) < 2.5f) {{ ++n.faint; note("faint"); }}
                 }}
@@ -260,6 +260,95 @@ BENCH_ACTIONS = '''    - action: render_settings
                 }}
               }}
             }};
+            // Where a label's words themselves stand, not its box: one as wide as its key hides that its words run out of it.
+            auto words_at = [](lv_obj_t *o) {{
+              lv_area_t a; lv_obj_get_coords(o, &a);
+              const auto mode = lv_label_get_long_mode(o);
+              const int box = lv_obj_get_content_width(o);
+              lv_point_t size;
+              lv_text_get_size(&size, lv_label_get_text(o), lv_obj_get_style_text_font(o, LV_PART_MAIN), lv_obj_get_style_text_letter_space(o, LV_PART_MAIN), 0,
+                               mode == LV_LABEL_LONG_MODE_WRAP ? box : LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+              const auto align = lv_obj_get_style_text_align(o, LV_PART_MAIN);
+              a.x1 += lv_obj_get_style_space_left(o, LV_PART_MAIN);
+              if (align == LV_TEXT_ALIGN_CENTER) a.x1 += (box - size.x) / 2;
+              else if (align == LV_TEXT_ALIGN_RIGHT) a.x1 += box - size.x;
+              a.x2 = a.x1 + size.x - 1;
+              return a;
+            }};
+            // Words and icons against what is really painted behind them, whatever painted it (a key, a drawing, a photo), as
+            // Tessera chooses the ink of the bars on a page a tile took over (smart_display/bar_ink.h): the glass once more without its
+            // words, and the difference in tone (L*, 0 black to 100 white) between the ink and all but the worst twentieth of the
+            // points behind it. Under 33 tones (WCAG's 2.5) nobody reads it.
+            auto reads = [&](Count &n) {{
+              const lv_style_selector_t whole = static_cast<lv_style_selector_t>(LV_PART_MAIN);
+              std::vector<std::pair<bool, lv_style_value_t>> was;
+              for (const Part &p : n.parts) {{
+                lv_style_value_t v{{}};
+                const bool had = lv_obj_get_local_style_prop(p.o, LV_STYLE_TEXT_OPA, &v, whole) == LV_STYLE_RES_FOUND;
+                was.push_back({{had, v}});
+              }}
+              std::vector<int> opa;
+              for (const Part &p : n.parts) opa.push_back(p.label ? lv_obj_get_style_text_opa(p.o, LV_PART_MAIN) : 0);
+              for (const Part &p : n.parts) if (p.label) lv_obj_set_style_text_opa(p.o, LV_OPA_TRANSP, whole);
+              lv_draw_buf_t *bare = lv_snapshot_take(lv_screen_active(), LV_COLOR_FORMAT_RGB565);
+              for (size_t i = 0; i < n.parts.size(); ++i) {{
+                if (!n.parts[i].label) continue;
+                if (was[i].first) lv_obj_set_local_style_prop(n.parts[i].o, LV_STYLE_TEXT_OPA, was[i].second, whole);
+                else lv_obj_remove_local_style_prop(n.parts[i].o, LV_STYLE_TEXT_OPA, whole);
+              }}
+              if (!bare) return;
+              auto tone = [&](lv_color_t c) {{ const float y = luminance(c); return y <= 0.008856f ? 903.3f * y : 116.0f * std::cbrt(y) - 16.0f; }};
+              const int width = bare->header.w, height = bare->header.h;
+              for (size_t i = 0; i < n.parts.size(); ++i) {{
+                const Part &p = n.parts[i];
+                if (!p.label || !p.own) continue;
+                const lv_area_t at = words_at(p.o);
+                const float ink = tone(lv_obj_get_style_text_color(p.o, LV_PART_MAIN));
+                std::vector<float> apart;
+                for (int y = std::max<int>(p.a.y1, 0); y <= std::min<int>(p.a.y2, height - 1); y += 2)
+                  for (int x = std::max<int>({{p.a.x1, at.x1, 0}}); x <= std::min<int>({{p.a.x2, at.x2, width - 1}}); x += 2) {{
+                    const uint16_t c = *static_cast<const uint16_t *>(lv_draw_buf_goto_xy(bare, x, y));
+                    apart.push_back(std::fabs(ink - tone(lv_color_make((c >> 11) * 255 / 31, (c >> 5 & 63) * 255 / 63, (c & 31) * 255 / 31))));
+                  }}
+                if (apart.size() < 4) continue;
+                std::nth_element(apart.begin(), apart.begin() + apart.size() / 20, apart.end());
+                const float stands = apart[apart.size() / 20] * opa[i] / 255;
+                if (stands < 33) {{
+                  ++n.faint;
+                  const bool word = std::any_of(p.text.begin(), p.text.end(), [](char c) {{ return c > ' ' && (unsigned char) c < 128; }});
+                  if (n.notes.size() < 160) n.notes += "faint[" + (word ? p.text.substr(0, 24) : std::string("an icon")) + "] " + std::to_string(int(stands)) + " of 33 tones;";
+                }}
+              }}
+              lv_draw_buf_destroy(bare);
+            }};
+            // A key's words keep air to its ends: a quarter of its height, at most a millimetre and a half.
+            auto tight = [&](Count &n, const lv_area_t &room) {{
+              for (size_t i = 0; i < n.parts.size(); ++i) {{
+                const Part &p = n.parts[i];
+                if (!p.label || !p.own || std::count_if(p.text.begin(), p.text.end(), [](char c) {{ return std::isalnum((unsigned char) c); }}) < 2) continue;
+                const lv_label_long_mode_t mode = lv_label_get_long_mode(p.o);
+                if (mode == LV_LABEL_LONG_MODE_SCROLL || mode == LV_LABEL_LONG_MODE_SCROLL_CIRCULAR) continue;
+                // The block it stands on: one that holds it, or one drawn before it under its middle; never the whole card.
+                lv_area_t a; lv_obj_get_coords(p.o, &a);
+                const int mx = (a.x1 + a.x2) / 2, my = (a.y1 + a.y2) / 2;
+                lv_obj_t *key = nullptr;
+                for (const Part &b : n.parts) {{
+                  if (&b == &p) break;
+                  lv_area_t k; lv_obj_get_coords(b.o, &k);
+                  if (!b.label && b.own && k.x1 <= mx && k.x2 >= mx && k.y1 <= my && k.y2 >= my &&
+                      (k.x2 - k.x1 < room.x2 - room.x1 - 8 || k.y2 - k.y1 < room.y2 - room.y1 - 8)) key = b.o;
+                }}
+                if (!key || !lv_obj_has_flag(key, LV_OBJ_FLAG_CLICKABLE)) continue;
+                lv_area_t k; lv_obj_get_coords(key, &k);
+                const lv_area_t at = words_at(p.o);
+                const int least = std::min<int>((k.y2 - k.y1 + 1) / 4, tessera::ui::mm(3) / 2);
+                const int air = std::min<int>(at.x1 - k.x1, k.x2 - at.x2);
+                if (air + 1 < least) {{
+                  ++n.tight;
+                  if (n.notes.size() < 160) n.notes += "tight[" + p.text.substr(0, 24) + "] " + std::to_string(air) + " px of " + std::to_string(least) + ";";
+                }}
+              }}
+            }};
             if (saver) {{
               // A plugin's screensaver (plugin API 0.14): its parts in the stage the host gave it (a child of the black
               // glass runtime_tiles laid on the top layer), whose area is the saver's, wherever the drift has moved it.
@@ -286,8 +375,10 @@ BENCH_ACTIONS = '''    - action: render_settings
               const uint32_t parts = root ? lv_obj_get_child_count(root) : 0;
               for (uint32_t i = 0; i < parts; ++i) walk(lv_obj_get_child(root, i), glass, n, i + 1 == parts);
               overlaps(n);
-              ESP_LOGI("render", "audit card objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d notes=%s", n.objects,
-                       n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.notes.c_str());
+              tight(n, glass);
+              reads(n);
+              ESP_LOGI("render", "audit card objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d tight=%d notes=%s", n.objects,
+                       n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.tight, n.notes.c_str());
               return;
             }}
             for (auto &w : runtime_tiles::widgets) {{
@@ -325,6 +416,8 @@ BENCH_ACTIONS = '''    - action: render_settings
                 inside.y1 = std::min(inside.y1, given.y1); inside.y2 = std::max(inside.y2, given.y2);
               }}
               if (w.spot != spot_view::WIDGET) margins(n, inside);
+              tight(n, room);
+              reads(n);
               // A page of a large screen is read from across the room: no words in the smallest font, the hours under a drawing neither.
               if (room.x2 - room.x1 >= tessera::ui::mm(110) && room.y2 - room.y1 >= tessera::ui::mm(60)) {{
                 const lv_font_t *least = tessera::ui::font(tessera::Font::BODY);
@@ -337,8 +430,8 @@ BENCH_ACTIONS = '''    - action: render_settings
                 }}
                 if (count) ESP_LOGI("render", "small words tile=%u count=%d %s", (unsigned) w.index, count, small.c_str());
               }}
-              ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d margin=%d notes=%s",
-                       (unsigned) w.index, n.objects, n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.margin, n.notes.c_str());
+              ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d margin=%d tight=%d notes=%s",
+                       (unsigned) w.index, n.objects, n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.margin, n.tight, n.notes.c_str());
             }}
             ESP_LOGI("render", "audit end");
 '''
@@ -475,7 +568,7 @@ CUSTOM_BASE = 'guition'
 PORT_OFFSET = 200   # beside run.py's plugin builds (+100), so the two never meet on one port
 REGION = dict(keepalive=120, clock_24h=True, numbers='point', group_min=1, percent_space=False)
 SETTINGS = re.compile(r'settings pages=(\d+)')
-AUDIT = re.compile(r'audit (?:tile=(\d+)|card|saver) objects=(\d+) outside=(\d+) cut=(\d+) glyph=(\d+) faint=(\d+) clipped=(\d+) overlap=(\d+)(?: margin=(\d+))? notes=(.*)$')
+AUDIT = re.compile(r'audit (?:tile=(\d+)|card|saver) objects=(\d+) outside=(\d+) cut=(\d+) glyph=(\d+) faint=(\d+) clipped=(\d+) overlap=(\d+)(?: margin=(\d+))?(?: tight=(\d+))? notes=(.*)$')
 SMALL = re.compile(r'small words tile=(\d+) count=(\d+) (.*?)(?:\x1b.*)?$')
 BOX = re.compile(r'box=(-?\d+),(-?\d+),(-?\d+),(-?\d+)')
 ZONE = 'Europe/Amsterdam'
@@ -1211,14 +1304,15 @@ class Bench(run.Run):
         return [AUDIT.search(l).groups() for l in self.lines[start:] if 'audit tile=' in l]
 
     def faults(self, groups, where, names=None):
-        for tile, _, outside, cut, glyph, faint, clipped, overlap, margin, notes in groups:
+        for tile, _, outside, cut, glyph, faint, clipped, overlap, margin, tight, notes in groups:
             place = f'{names[int(tile)]}, {where}' if names and tile is not None and int(tile) in names else where
             found = [f'{n} {what}' for n, what in ((int(outside), 'outside its area'), (int(cut), 'cut with dots'),
                                                    (int(glyph), 'with a character its font lacks'),
                                                    (int(faint), 'too faint to read on its ground'),
                                                    (int(clipped), 'lower than its letters'),
                                                    (int(overlap), 'over another part'),
-                                                   (int(margin or 0), "in the card's margin")) if int(n)]
+                                                   (int(margin or 0), "in the card's margin"),
+                                                   (int(tight or 0), "against the edge of its key")) if int(n)]
             if found:
                 self.find('warning', place, f'{", ".join(found)}: {notes.strip(";")}')
 
