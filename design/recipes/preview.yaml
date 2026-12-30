@@ -12,3 +12,4 @@ tiles:
     name: Dinner
     sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full]
     data: { before: Tonight we eat, word: lasagne, who: "Ready at 18:30", where: Eva cooks }
+  - { tile: route, name: Route, sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full] }

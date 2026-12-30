@@ -18,7 +18,15 @@
     "until": "From 21:00 until sunrise",
     "where": "On the fridge",
     "who": "Rule of the house",
-    "word": "hungry"
+    "word": "hungry",
+    "accident": "6 km, after an accident",
+    "accident_short": "6 km",
+    "longer": "12 min longer",
+    "longer_short": "+12 min",
+    "min": "min",
+    "min_longer": "min, 12 longer",
+    "min_longer_usual": "min, 12 longer than usual",
+    "to_work": "To work"
   },
   "app": {
     "name": "Design recipes",
@@ -30,6 +38,7 @@
     "next": "What comes next",
     "week": "A week of ranges",
     "sky": "The thing itself",
-    "words": "One large word"
+    "words": "One large word",
+    "route": "A way with something on it"
   }
 }

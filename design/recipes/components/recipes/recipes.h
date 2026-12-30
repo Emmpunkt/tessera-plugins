@@ -19,6 +19,7 @@ tessera::Tile *next(const tessera::Plugin *plugin);    // next.cpp: what comes f
 tessera::Tile *week(const tessera::Plugin *plugin);    // week.cpp: a row for each day, a range on one scale
 tessera::Tile *sky(const tessera::Plugin *plugin);     // sky.cpp: the thing itself, drawn with pen.h
 tessera::Tile *words(const tessera::Plugin *plugin);   // words.cpp: the letters are the picture, one word of them large
+tessera::Tile *route(const tessera::Plugin *plugin);   // route.cpp: a way with something on it, a stretch of it standing out
 tessera::Popup *done(const tessera::Plugin *plugin);   // popup.cpp: something happened, shown by a tap on `next`
 
 }  // namespace esphome::recipes

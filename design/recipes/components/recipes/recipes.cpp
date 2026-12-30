@@ -11,6 +11,7 @@ void Recipes::setup() {
   add_tile("week", [this]() { return week(this); });
   add_tile("sky", [this]() { return sky(this); });
   add_tile("words", [this]() { return words(this); });
+  add_tile("route", [this]() { return route(this); });
 }
 
 }  // namespace esphome::recipes

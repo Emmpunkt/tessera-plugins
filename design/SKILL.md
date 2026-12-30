@@ -22,8 +22,9 @@ Read this file whole before you write C++. Then, when you get there:
 - [windows.md](windows.md): the window a tap opens, a popup, a whole page, a screensaver.
 - [lvgl.md](lvgl.md): what makes LVGL look home-made and what to do instead, the margin, pixels, changing without a flicker.
 - [critique.md](critique.md): what to look for in your pictures. You use it after **every** bench, not once at the end.
-- [recipes/](recipes): seven tiles that build and are worth copying: the thing itself (tonight's sky, `sky.cpp`), one large
-  word in its sentence for everything where the letters are the picture (`words.cpp`), a value over time, amounts per hour, a
+- [recipes/](recipes): eight tiles that build and are worth copying: the thing itself (tonight's sky, `sky.cpp`), a way with
+  something on it and one stretch standing out (a commute, a parcel, a train: `route.cpp`), one large word in its sentence
+  for everything where the letters are the picture (`words.cpp`), a value over time, amounts per hour, a
   reading on a scale, what comes next, a week of ranges; and the window and the popup a tap opens.
   Start from the one nearest your data, not from an empty file. `pen.h` there is what you draw a thing with: copy it and `letters.h` along.
 

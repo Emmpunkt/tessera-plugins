@@ -49,6 +49,11 @@ tiles:
     icon: format-quote-close
     sizes: { min: 1x1, max: 4x4, full: true }
     memory: 900
+  - id: route
+    name: route
+    icon: road-variant
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1200
 
 cards:
   - { id: window, name: window }
