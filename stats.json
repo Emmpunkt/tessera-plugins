@@ -134,7 +134,7 @@
    "homes": 1
   },
   "ma_controller": {
-   "likes": 1,
+   "likes": 2,
    "rating": null,
    "ratings": 0,
    "homes": 4
@@ -146,7 +146,7 @@
    "homes": 37
   },
   "nos_news": {
-   "likes": 0,
+   "likes": 1,
    "rating": null,
    "ratings": 0,
    "homes": 3
@@ -191,7 +191,7 @@
    "likes": 16,
    "rating": 4.3,
    "ratings": 72,
-   "homes": 52
+   "homes": 53
   },
   "pollen": {
    "likes": 4,
