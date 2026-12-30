@@ -1373,13 +1373,15 @@ class Bench(run.Run):
                 'pages': [], 'taps': [], 'cards': [], 'bar': None, 'settings': []}
         self.views.append(view)
         record, compiled, origins, bars, left = layout_of(self.entry, examples, grid)
-        for example, span, full in left:
-            if full:
-                self.find('advice', f'{example["name"]} {span}', 'not drawn: the pages are full. Put what matters first in '
-                          'preview.yaml, or see this one with --tile')
-            else:
-                self.find('info', f'{example["name"]} {span}', f'not on a {grid.columns} x {grid.rows} grid: it does not take '
-                          'that size there')
+        for full in (True, False):
+            spans_left = {}
+            for example, span, only_full in left:
+                if only_full == full:
+                    spans_left.setdefault(example['name'], []).append(span)
+            for name_left, missing in spans_left.items():
+                self.find('advice' if full else 'info', f'{name_left} {", ".join(missing)}',
+                          'not drawn: the pages are full. Put what matters first in preview.yaml, or see this one with --tile'
+                          if full else f'not on a {grid.columns} x {grid.rows} grid: it does not take that size there')
         if not compiled:
             if self.entry.manifest['tiles']:
                 self.find('warning', 'tiles', f'no tile of the plugin fits a {grid.columns} x {grid.rows} grid')
