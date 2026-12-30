@@ -57,7 +57,8 @@ struct Pen {
     const float x = std::round(cx - size / 2.0f), y = std::round(cy - size / 2.0f);
     rect(x, y, size, size, size > 2 ? LV_RADIUS_CIRCLE : 0, c, opa);
   }
-  // From `from` clockwise to `to`, in degrees from the right; `r` is its outer edge.
+  // From `from` clockwise to `to`, in degrees from the right; `r` is its outer edge. Past 360 count on (270 to 450): a `to` that is
+  // not larger than `from` is an empty arc, as a value of nothing should be.
   void arc(int cx, int cy, int r, int width, float from, float to, lv_color_t c) const {
     if (to - from < 0.4f) return;
     lv_draw_arc_dsc_t d;
@@ -350,7 +351,7 @@ class BigWord : public Drawing {
   }
   // Colours from the top of the word to its foot, instead of the role.
   void tint(Hue top, Hue foot) { tinted_ = true, top_ = top, foot_ = foot; }
-  // Another cut of the same letters, before fit(): narrow ones, as on a poster (0.6 is the least that reads), or wide ones, and
+  // Another cut of the same letters, before fit(): narrower ones (under 0.75 they are a poster's and no longer the screen's) or wide ones, and
   // a word that stands on its side and reads upwards, along an edge. From the outlines, so a board without PSRAM and a letter
   // they do not have keep the plain word: look at the CYD too.
   void cut(float narrow, bool upwards = false) { narrow_ = narrow, upwards_ = upwards; }

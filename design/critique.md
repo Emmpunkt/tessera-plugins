@@ -17,6 +17,11 @@ else was right:
 **Then the one we failed ourselves, thirty times:** is it the house form again (name top left, large word, thing at the right, grey line)? Say
 which object it is, and which two compositions you turned down ([character.md](character.md)).
 
+**And the other way round: does it still belong?** Lay your 2x2 between a weather tile, a light and a clock of the screen itself. One
+"yes" here means it fell out of the house, however beautiful it is: could it have a year on it (old print, sepia, a score, a ticket
+of 1960)? Do its letters look like another typeface (squeezed, shouting capitals, dots without a reason)? Is there a colour no
+other tile could have? Is there less than a third of air? Keep the idea, and draw it again in Tessera's hand.
+
 **In one second**
 1. Cover the name. Do you still know what it is about and what it says?
 2. Blur it. Is there one hero, and is it the answer to the question?

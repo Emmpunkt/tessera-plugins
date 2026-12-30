@@ -10,26 +10,40 @@ else, choose a world first. It takes three decisions, and you write them down be
 ## 1. The world: where have you seen this before?
 
 Do not ask what the data looks like. Ask: **which object in the world already says this, and how is that made?** A departure is
-said by a board of flaps, a concert by a ticket, a day's costs by a till's receipt, a line of appointments by the map of a metro.
-Such an object brings everything with it: its shape, its colours, its letters, its order. You only fill it in.
+said by a board, a free room by the light under its door, a night's sleep by Zs, a line of appointments by the map of a metro.
+Such an object brings its order and its shape with it. You draw it in Tessera's own hand.
 
 | World | What makes it that world | How it is drawn here | Good for |
 |---|---|---|---|
 | A board of flaps | dark plates in a grid, a seam through the middle, one letter each | rectangles, a line of the ground's colour, `BigWord` or labels per plate | departures, countdowns, who is next |
-| A ticket, a boarding pass | paper, a row of holes, a stub with its own words, large and tiny type | a card's shape with bites taken out of it (`Mask::change`), narrow letters, a stub on its side | an event, a trip, a booking |
-| A till's receipt | a narrow strip, letters of dots, sums to the right, a total | `Dots` with `Lamp::SQUARE` and `off` 0, a torn edge | costs, a day's list, energy |
+| A ticket, a boarding pass | a stub with its own words behind a row of holes, one large fact | a card's shape with bites taken out of it (`Mask::change`), the stub in a second colour | an event, a trip, a booking |
+| A till's receipt | a strip that grows with every line, sums to the right, a total | a white strip on a colour, the screen's own letters | costs, a day's list, energy |
 | A board of lamps | black, one colour of light, the lamps that are off just seen | `Dots` | scores, departures, a price, a message |
 | A pocket game | a small grey-green glass, thick pixels, a creature | `Dots::draw`, two or three pictures of it | habits, steps, a mood |
-| An instrument | a cream or black face, a scale on an arc, a needle, one red part | `Pen::arc`, `Pen::line`, small numbers along the arc | speed, power, noise, pressure |
+| An instrument | a quiet face, a scale on an arc, a needle, one part in colour | `Pen::arc`, `Pen::line`, small numbers along the arc | speed, power, noise, pressure |
 | A poster | one full colour, two or three plain shapes, type cut off by the edge | the whole card in a hue, `BigWord`, `cut()` | wind, a season, a film, a mood |
 | A metro map | thick lines with round bends, white stops with a ring, names at an angle or beside | `Pen::line`, `Pen::disc` | a day's appointments, steps of a process, a route |
 | A drawing by hand | uneven lines, a flower or a figure per person or day | strokes with a seeded wobble | sleep, moods, a family's week |
 | A window | the whole card is glass with something living behind it | the scene from edge to edge, no card to be seen | an aquarium, a garden, a sky, a street |
-| A printed page | columns, a rule, a large initial, a caption | narrow and wide cuts, lines of `theme::LINE` | news, a recipe, a fact of the day |
+| A page of a magazine | columns, a rule, one large word, a caption | sizes far apart, lines of `theme::LINE` | news, a recipe, a fact of the day |
 | A board game, a toy | tokens, squares, a path, beads | discs and squares in full colours | whose turn, chores, saving for something |
-| A sign | enamel, a street name, a warning triangle, a road sign | one shape, two colours, wide letters | an alarm, a rule, a place |
+| A sign | a warning triangle, a road sign, an arrow | one shape, two colours, wide letters | an alarm, a rule, a place |
 
 Not in the table? Better. The table is what we thought of first, and so did everybody else.
+
+**Take the idea of the object, not its period.** This is where a tile falls out of the house. We made the dishes as a boxing poster
+(black and yellow, squeezed capitals from edge to edge) and a concert as a score on dark red. Both were beautiful, and both had to go:
+on a page they looked like a poster somebody had hung between the tiles. A bathroom that says "Free" in the light through its door is
+just as different, and it belongs, because it is drawn as Tessera draws. What stays Tessera's, whatever the world:
+
+- **The letters as they are.** One word large, in its own proportions, in sentence case, the rest quiet. Capitals only where the word is
+  part of the scene ("FREE" on the floor), never a headline that shouts, and squeezed letters only a little.
+- **Flat, fresh colours of `Hue`**, or a soft ground. No sepia, no cream paper, no wine red, no black with yellow: nothing that says a year.
+- **Air.** At least a third of the card is empty, and nothing but a ground or a scene touches the edge.
+- **Drawn today**: simple shapes, round ends, no ornament, frame, stamp, dotted border or old print.
+
+The test: lay your 2x2 on a page between a weather tile, a light and a clock. It may be the one you look at first. It may not look
+as if it came from another app.
 
 **Three moves that made the best ones.** After choosing the world, try all three on it:
 
@@ -63,8 +77,8 @@ can say why this tile needs it.
 
 There is one typeface on a screen, and it can still speak in very different voices:
 
-- `BigWord::cut(0.62)`: narrow, tall letters, as on a poster or a ticket, their stems as heavy as they should be. `cut(1.3)`: wide and
-  calm, as on a sign. A word that is as wide as the tile and still leaves height goes narrow and fills it (`words.cpp`).
+- `BigWord::cut(0.8)`: a little narrower and taller, for a word that is as wide as the tile and still leaves height (`words.cpp`); under 0.75
+  it is a poster's letter and no longer the screen's. `cut(1.3)`: wide and calm, as on a sign.
 - `BigWord::cut(1, true)`: a word on its side.
 - `Dots` ([dots.h](recipes/components/recipes/dots.h)): letters of lamps or of pixels.
 - One letter per plate, or letters far apart in capitals: a board, a sign.
@@ -75,9 +89,8 @@ And colour is more than one hue on white:
 - **The whole card in one full hue**, or a field of it: `Field` in [pen.h](recipes/components/recipes/pen.h). The strongest thing there is, and the
   easiest. It is `ui::pigment`, the same in both looks; `ui::hue` gets lighter at night, and white words drown in it. Every word on it lives in
   `field.room()` and takes `Field::ink(hue)`: white on red, blue, indigo, purple and pink, black on yellow, orange, green and teal. No quiet grey there: rank by size.
-- **Two inks**, as a print has: one hue and black, on paper.
+- **Two inks**: one hue and black, on the card's own ground.
 - **Black with one light.**
-- **Paper**: a sheet with its own edge, lying on the card.
 - **Several full colours**, each with one meaning a child would get (a person, a line, a bin). Then nothing else has colour.
 
 Peach, soft blue and white cards are the colours of the first thirty. Have a reason to be the thirty-first.
@@ -101,10 +114,10 @@ A home is no fairground. Ten tiles with ten characters hang on one page, and it 
 - **The words' sizes and inks** of [layout.md](layout.md), the least sizes too. Small print that says something is never smaller than `Font::BODY`.
 - **Still.** Nothing moves, blinks or flips by itself.
 - **Every size.** On a CYD's cell the world is one part of it: one flap, the stub, the needle. It must still be that world.
-- **Light and dark.** Paper is a little darker at night; a board of lamps is black in both.
+- **Light and dark.** A full colour stays itself; a board of lamps is black in both.
 
 ## Is it one of a kind?
 
-Put your 2x2 beside these three: a white card with a line graph, a peach card with a word and a thing, a night sky. If somebody could
+First the other side: **does it belong?** (the test under the table). Then put your 2x2 beside these three: a white card with a line graph, a peach card with a word and a thing, a night sky. If somebody could
 take it for one of them from three metres, go back to the first decision. Then ask a harder thing: **could this drawing be about
 another subject?** When the answer is yes, it is decoration, and it has no character yet.

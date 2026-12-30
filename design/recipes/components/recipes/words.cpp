@@ -93,7 +93,7 @@ class Words : public tessera::Tile {
     hero_.fit(s.word, w_, free);
     // As wide as the tile and still height left: the same width in taller letters, as a poster does it.
     if (const int high = hero_.rise() + hero_.tail(); (free - high) * 100 > h_ * 18) {
-      hero_.cut(std::max(0.6f, high / float(free)));
+      hero_.cut(std::max(0.75f, high / float(free)));
       hero_.fit(s.word, w_, free);
     }
     // Where even that leaves height, the sentence stands on the foot, as on a poster: a hole over
