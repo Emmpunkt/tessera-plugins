@@ -1,7 +1,7 @@
 {
  "abi": "ad295c78fb9edc1c",
  "builder": "9609656fc3dde882",
- "built": "2026-12-30T07:33:43Z",
+ "built": "2026-12-30T09:32:56Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
@@ -51,6 +51,12 @@
    "0.1.0": {
     "bytes": 50649,
     "sha256": "33244173b18cb23b6a4a5b9e38d3e0fb4a42be7a6fdd5517e0042e7418533802"
+   }
+  },
+  "cronotermostato": {
+   "0.2.5": {
+    "bytes": 214801,
+    "sha256": "8dda8482f2b4bc0e817dc628cb3b6162df14b1f0b60689d455f50b73f1b5eaa1"
    }
   },
   "custom_card": {
@@ -344,5 +350,5 @@
    "0.1.1": "wifi_qr: plugin.yaml: lvgl has no stand-in in the preview."
   }
  },
- "tessera": "2d48434954cf4f1094f9f8d4c41a53ada2e6b000"
+ "tessera": "8b93c116e7f03ddeea52068ab9f083cc777edc0e"
 }
