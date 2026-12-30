@@ -1,0 +1,26 @@
+# Stand up: counts how long you sit and says when to get up. Everything happens on the screen itself; no permissions.
+id: stand_up
+version: 0.1.0
+api: "0.39"
+icon: desk
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [time]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 48
+
+tiles:
+  - id: desk
+    name: tile_name
+    icon: desk
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1600
+    example: tile_example
+
+settings:
+  - { key: stand_up_after, label: setting_sit, hint: setting_sit_hint }
+  - { key: stand_up_for, label: setting_stand, hint: setting_stand_hint }
+  - { key: stand_up_popup, label: setting_popup, hint: setting_popup_hint }

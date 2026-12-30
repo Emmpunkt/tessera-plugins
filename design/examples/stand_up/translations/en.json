@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "name": "Stand up",
+    "tap_when": "Tap when you",
+    "sit_down": "sit down",
+    "stand_in": "Stand up in",
+    "time_to": "Time to",
+    "stand_up": "stand up",
+    "sit_in": "Sit again in",
+    "sit_in_short": "Sit in",
+    "min": "min",
+    "unit": " min",
+    "at": "At {time}",
+    "min_at": "min, at {time}",
+    "sitting_for": "Sitting for {n} min",
+    "ups": "Up {n} time today | Up {n} times today",
+    "after": "Reminds you after {n} min",
+    "every": "Every {n} min",
+    "tap_up": "Tap when you are up",
+    "tap_up_short": "Tap when up",
+    "reach_up": "Reach up",
+    "lean_left": "Lean left",
+    "lean_right": "Lean right",
+    "open_arms": "Open your arms",
+    "sitting": "Sitting for",
+    "times": "time | times",
+    "up_today": "Up today",
+    "popup_title": "Time to stand up",
+    "popup_text": "You sat for {n} min",
+    "later": "In 5 min",
+    "up": "I'm up",
+    "set_sit": "Stand up after",
+    "set_stand": "Stay up for",
+    "set_popup": "Popup on other pages",
+    "set_try": "Try the reminder"
+  },
+  "app": {
+    "name": "Stand up",
+    "summary": "Counts how long you sit at your desk and tells you when to get up.",
+    "tile_name": "Stand up",
+    "tile_example": "Stand up in 18 min",
+    "setting_sit": "Stand up after",
+    "setting_sit_hint": "How many minutes you sit before the screen tells you to get up.",
+    "setting_stand": "Stay up for",
+    "setting_stand_hint": "How many minutes later it starts counting again.",
+    "setting_popup": "Popup",
+    "setting_popup_hint": "Lights the screen and shows the reminder over it when the tile is not in sight."
+  }
+}

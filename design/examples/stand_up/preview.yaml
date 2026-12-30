@@ -1,0 +1,36 @@
+# The tile keeps the desk's time by itself. `data` gives an example a day that has been: minutes of sitting and standing in turn,
+# the last of them going on now. `state`: 0 nobody there, 1 sitting, 2 time to stand up, 3 standing.
+# In this order all four states come on the eight pages of a small screen.
+tiles:
+  - tile: desk
+    name: Sitting
+    data: { state: 1, day: [45, 6, 38, 5, 52, 34, 45, 5, 41, 7, 27] }
+    sizes: [1x1, 2x1, 1x2, 2x2, full]
+  - tile: desk
+    name: Time to stand up
+    data: { state: 2, day: [45, 6, 38, 5, 52, 34, 45, 5, 45] }
+    sizes: [2x2, 1x1]
+  - tile: desk
+    name: Nobody there
+    sizes: [1x1, 2x2]
+  - tile: desk
+    name: Standing
+    data: { state: 3, day: [45, 6, 38, 5, 45, 1] }
+    sizes: [1x1]
+  - tile: desk
+    name: Time to stand up, more sizes
+    data: { state: 2, day: [45, 6, 38, 5, 52, 34, 45, 5, 45] }
+    sizes: [1x2, 2x1, full]
+  - tile: desk
+    name: Standing, more sizes
+    data: { state: 3, day: [45, 6, 38, 5, 45, 1] }
+    sizes: [2x2, full]
+  # The same person earlier and later, to see them sink.
+  - tile: desk
+    name: Just sat down
+    data: { state: 1, day: [45, 6, 1] }
+    sizes: [2x2]
+  - tile: desk
+    name: Nearly time
+    data: { state: 1, day: [45, 6, 43] }
+    sizes: [2x2]

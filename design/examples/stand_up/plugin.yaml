@@ -1,0 +1,41 @@
+# How long you sit, how long you stand, and whether the reminder lights the screen: kept on the screen, and shown in Home
+# Assistant, in the Tessera app and on the screen's own settings page.
+number:
+  - platform: template
+    id: stand_up_after
+    name: "Stand up after"
+    icon: mdi:chair-rolling
+    optimistic: true
+    min_value: 15
+    max_value: 120
+    step: 5
+    initial_value: 45
+    restore_value: true
+    unit_of_measurement: min
+    entity_category: config
+  - platform: template
+    id: stand_up_for
+    name: "Stand up for"
+    icon: mdi:human-handsup
+    optimistic: true
+    min_value: 1
+    max_value: 30
+    step: 1
+    initial_value: 5
+    restore_value: true
+    unit_of_measurement: min
+    entity_category: config
+
+switch:
+  - platform: template
+    id: stand_up_popup
+    name: "Stand up popup"
+    icon: mdi:message-alert-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
+stand_up:
+  sit: stand_up_after
+  stand: stand_up_for
+  popup: stand_up_popup
