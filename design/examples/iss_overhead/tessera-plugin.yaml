@@ -1,0 +1,22 @@
+# How far the space station is from the house, on the globe at night. Its flight is made up in the code (flight.h): this
+# version is about the picture and asks nothing from the internet.
+id: iss_overhead
+version: 0.1.0
+api: "0.39"
+icon: space-station
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [fun]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 24
+
+tiles:
+  - id: station
+    name: tile_name
+    icon: space-station
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1900
+    example: tile_example

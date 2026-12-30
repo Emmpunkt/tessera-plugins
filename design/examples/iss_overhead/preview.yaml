@@ -1,0 +1,5 @@
+# What the bench shows (docs/PREVIEW.md): the station over the Bay of Bengal, a third of the way round the world, where the
+# plugin starts it by itself, and the station over the house.
+tiles:
+  - { tile: station, name: ISS, sizes: [1x1, 2x1, 1x2, 2x2, full] }
+  - { tile: station, name: ISS overhead, sizes: [2x2], data: { lat: 51.0, lon: 2.6, north: true } }
