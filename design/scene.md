@@ -97,6 +97,9 @@ which counts what LVGL's objects cost. Look at the CYD's pictures for a part tha
 `rotation`): one of this kind comes out as noise. A soft glow round a disc is a few rings of `Pen`'s arcs, each a little fainter. Never keep or make a buffer of your own there without a check for `nullptr`: a
 `tessera::List` that finds no memory restarts the screen.
 
+A word or a shape in the hue of its own soft card (blue on `CardColor` blue) is weak. Mix a quarter of ink in it, which reads in both looks:
+`lv_color_mix(ui::color(theme::INK), ui::hue(hue), 56)`.
+
 On the dark look the thing keeps its own colours: a tomato is as red at night. Take them from `ui::pigment`, which is the same in both
 looks, and mix its light and its shadow from there. `ui::hue` is lifted on the dark look, which is right for a line, a ring or a word and
 makes a thing look as if it stood behind glass.
