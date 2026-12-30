@@ -1329,7 +1329,7 @@ class Bench(run.Run):
         # A tile's options may hold moments too (a date to count down to).
         examples = examples_of(self.entry, moments(self.spec, self.spec.get('time_zone') or ZONE, self.now))
         if self.args.tile:
-            examples = [example for example in examples if example['tile'] in self.args.tile]
+            examples = [example for example in examples if example['tile'] in self.args.tile or example['name'] in self.args.tile]
         own = send_layout.Grid(self.screen.columns, self.screen.rows)
         grids, first = [own], True
         for grid in await self.grids_asked():
@@ -2103,7 +2103,7 @@ def main():
                         'inches) or 800x480:133 (pixels and dpi), /compact or /standard to choose the look')
     parser.add_argument('--grid', action='append', default=[], help='another grid on every screen that takes it, as 4x3, '
                         'or max for the finest it takes; more than once for several')
-    parser.add_argument('--tile', action='append', default=[], help='only the examples of this tile (its id in the manifest); '
+    parser.add_argument('--tile', action='append', default=[], help='only the examples of this tile (its id in the manifest), or the one of this name; '
                         'a plugin with many tiles and sizes fills the eight pages a layout has, and this shows the rest')
     parser.add_argument('--out', type=Path, help='where the pictures go (default: <plugin>/.preview)')
     parser.add_argument('--work', type=Path, help='where the builds go (default: tools/.cache/bench-build)')

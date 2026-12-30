@@ -224,7 +224,7 @@ time_zone: Europe/Amsterdam    # the zone of the moments below (default Europe/A
 - A tile's `data:` gives what the screen gets as it is, past the map: `data: { wait: failed }` shows its failed state.
   It works for a tile without a fetch too: name the same tile twice, each with its own `data:`, to see its other moment.
 - A screen has eight pages. Three tiles at five sizes do not fit; the summary says which were left out ("the pages are
-  full"), and `--tile <id>` shows those by themselves.
+  full"), and `--tile <id>`, or `--tile "<name of an example>"`, shows those by themselves.
 - **A fetch that reads an entity's attribute** (plugin API 0.27, `{place.latitude}` in its URL, [FETCH.md](FETCH.md),
   "An attribute of an entity a person chooses"): the bench fills it in from `states`, for the entity the tile example's
   `options` choose for that option, or the option's `default` when they choose none (`zone.home`). An entity or an
