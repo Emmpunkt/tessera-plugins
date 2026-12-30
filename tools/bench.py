@@ -1242,6 +1242,10 @@ class Bench(run.Run):
             body = json.loads(data.get('body') or '{}')
         except ValueError:
             return
+        if 'event' in body:  # tessera::emit: news for Home Assistant's automations, which nobody answers
+            if body['event'] not in {event['id'] for event in self.entry.manifest.get('events') or ()}:
+                self.find('warning', 'events', f'sent the event {body["event"]!r}, which the manifest does not name under events: the app refuses it')
+            return
         ask, reply = body.get('ask'), {'re': body.get('re') if isinstance(body.get('re'), int) else 0}
         commands = self.spec.get('commands') or {}
         self.asked.append(ask)

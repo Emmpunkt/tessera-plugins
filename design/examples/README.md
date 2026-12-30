@@ -1,0 +1,47 @@
+# Examples
+
+Whole plugins that build, to look at, to learn from and to start yours from. Each shows made-up numbers, says in its README what to
+copy from it, and names where a real plugin takes its data.
+
+```sh
+python3 tools/new_plugin.py --list                  # what there is
+python3 tools/new_plugin.py tulip --from plant_mood # plugins/tulip/, yours to change
+```
+
+Choose by **how the tile works**, not by its subject: a tile for your fish tank starts from the beer glass. Then change the thing, its
+colours and its words until nobody sees where it came from ([character.md](../character.md)).
+
+## To read or to set
+
+Figures and controls, calm, in the look of the screen itself.
+
+### [coin_watch](coin_watch)
+
+Start here for a value and how it went: a price, a temperature, a sensor over a day, one or several beside each other.
+
+![Coin watch on four screens, light and dark](pictures/coin_watch.png)
+
+### [kitchen_timer](kitchen_timer)
+
+Start here for something set with a finger that runs on the screen itself, one or more at once, with a popup at the end.
+
+![Kitchen timer on four screens, light and dark](pictures/kitchen_timer.png)
+
+## To smile at
+
+The tile is the thing it is about. One thing with depth, the rest flat.
+
+### [plant_mood](plant_mood)
+
+Start here for something that lives and feels: one number bends it, colours the card and gives the word.
+
+![Plant mood on four screens, light and dark](pictures/plant_mood.png)
+
+### [pomodoro](pomodoro)
+
+Start here for a timer whose thing changes with it, with a break and a popup.
+
+![Pomodoro on four screens, light and dark](pictures/pomodoro.png)
+
+Not here on purpose: what looked like another time or another house (a boxing poster, an old concert programme), however well it was
+drawn. A tile hangs between a light and a clock of the screen itself, and belongs there.

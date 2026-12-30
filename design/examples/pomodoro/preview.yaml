@@ -1,0 +1,19 @@
+# The timer is the screen's own and has no data. `data` shows it at one moment, as the tile's on_state reads it: the
+# phase, the seconds left, and the sessions done in this round.
+tiles:
+  - tile: timer
+    name: Focus
+    data: { phase: focus, left: 660, done: 2 }
+    sizes: [1x1, 2x1, 1x2, 2x2, 3x2, full]
+  - tile: timer
+    name: Break
+    data: { phase: break, left: 172, done: 3 }
+    sizes: [2x1, 2x2]
+  - tile: timer
+    name: Paused
+    data: { phase: focus, paused: true, left: 1130, done: 1 }
+    sizes: [2x2]
+  - tile: timer
+    name: Pomodoro
+    data: { phase: ready }
+    sizes: [1x1, 2x2]

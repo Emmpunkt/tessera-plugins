@@ -1,0 +1,22 @@
+# How a plant feels: a peace lily that stands while it is well and hangs its leaves when it is dry, in a pot as full as its
+# soil is wet. Its data is made up in the code: no entity, no fetch, no options. Every field: docs/MANIFEST.md.
+id: plant_mood
+version: 0.1.0
+api: "0.39"
+icon: flower
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [home, fun]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 16
+
+tiles:
+  - id: mood
+    name: tile_name
+    icon: flower
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1200
+    example: tile_example

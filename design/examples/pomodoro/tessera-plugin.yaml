@@ -1,0 +1,45 @@
+# A Pomodoro timer that runs on the screen alone: no entity, no fetch, no permission.
+id: pomodoro
+version: 0.1.0
+api: "0.39"
+icon: timer-outline
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [time]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 20
+
+tiles:
+  - id: timer
+    name: tile_name
+    icon: timer-outline
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1200
+    example: tile_example
+    options:
+      - { id: focus, kind: number, min: 5, max: 90, step: 5, unit: min, default: 25, label: focus }
+      - { id: rest, kind: number, min: 1, max: 30, step: 1, unit: min, default: 5, label: rest }
+      - { id: long_rest, kind: number, min: 5, max: 60, step: 5, unit: min, default: 15, label: long_rest, hint: long_rest_hint }
+
+cards:
+  - { id: session, name: card_name }
+
+bar_items:
+  - { id: left, label: bar_left, icon: timer-outline, example: bar_example }
+
+settings:
+  - { key: pomodoro_popup, label: setting_popup, hint: setting_popup_hint }
+
+# There is no sound in it: an automation can play one, or dim a lamp, when the time is up.
+events:
+  - id: over
+    label: event_over
+    hint: event_over_hint
+    fields:
+      - id: what
+        kind: choice
+        label: field_what
+        options: [{ value: focus, label: what_focus }, { value: break, label: what_break }]

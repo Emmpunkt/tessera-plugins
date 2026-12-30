@@ -10,6 +10,8 @@ Give this to your AI assistant (Claude Code, Codex, Cursor or any other that can
 
 > Clone https://github.com/MaxGramser/tessera-plugins, read its AGENTS.md and make me a Tessera plugin that shows how my plants are doing.
 
+[![A tomato that ripens while you work: the example pomodoro](design/examples/pictures/pomodoro.png)](design/examples/README.md)
+
 Change the last words into your idea. The repository gives it everything else: the rules, a design guide, examples that already look
 good to start from, and a bench that draws your plugin on every kind of screen on your own computer, with no screen at hand.
 [See the examples](design/examples/README.md). Doing it by hand works just as well: [Making a plugin](#making-a-plugin).

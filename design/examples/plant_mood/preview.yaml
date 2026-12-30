@@ -1,0 +1,5 @@
+# What the bench shows (docs/PREVIEW.md): the plant that is well, with the made-up numbers of plant_mood.cpp, and one that is
+# dry. Data for a tile goes under `data`, as a sensor or a fetch would send it.
+tiles:
+  - { tile: mood, name: Peace lily, sizes: [1x1, 2x1, 1x2, 2x2, full] }
+  - { tile: mood, name: Office lily, data: { water: 8, light: 5, room: 22 }, sizes: [2x2] }

@@ -1,0 +1,83 @@
+# Coin watch: what a coin costs now and how its last 24 hours went, as a graph. Prices from CoinGecko's free API.
+# No code and no words: every name, label and hint is a key into translations/<language>.json, part "app".
+id: coin_watch
+version: 0.1.0
+api: "0.39"
+icon: finance
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [money]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 28
+
+permissions:
+  network: [api.coingecko.com]
+attributes: [cloud]
+privacy: https://github.com/MaxGramser/tessera-plugins/tree/main/design/examples/coin_watch#privacy
+
+tiles:
+  - id: coins
+    name: tile_name
+    icon: finance
+    sizes: { min: 1x1, max: 4x4, full: true }
+    # The labels of up to eight coins. Their lines live in PSRAM, or are drawn as they go on a board without.
+    memory: 3200
+    data: market
+    example: tile_example
+    preview: { title: "{name}", value: "{price}" }
+    options:
+      - { id: coins, kind: choice, multiple: 8, options_from: coin_search, search: true, label: coins, hint: coins_hint }
+      - id: currency
+        kind: choice
+        label: currency
+        default: eur
+        choices:
+          - { value: eur, label: currency_eur }
+          - { value: usd, label: currency_usd }
+          - { value: gbp, label: currency_gbp }
+          - { value: chf, label: currency_chf }
+          - { value: pln, label: currency_pln }
+          - { value: sek, label: currency_sek }
+
+cards:
+  - { id: coin, name: card_name, wide: true }
+
+fetch:
+  # The coins whose name or symbol holds what the person types.
+  - id: coin_search
+    url: https://api.coingecko.com/api/v3/search?query={search}
+    every: 1d
+    map:
+      items: "$.coins[*]"
+      value: id
+      label: [name, symbol]
+  # Every chosen coin in one question, whatever their number: the free API allows only a few a minute.
+  - id: market
+    url: https://api.coingecko.com/api/v3/coins/markets?vs_currency={currency}&ids={coins|,}
+    every: 2m
+    map:
+      items: "$[*]"
+      fields:
+        id: id
+        symbol: symbol
+        name: name
+        price: { path: current_price, as: number }
+        change: { path: price_change_percentage_24h, as: number }
+        high: { path: high_24h, as: number }
+        low: { path: low_24h, as: number }
+        cap: { path: market_cap, as: number }
+        volume: { path: total_volume, as: number }
+        ath: { path: ath, as: number }
+      limit: 8
+  # The last 24 hours of one coin, a price every half hour. The screen asks it for each coin it shows, one at a time.
+  - id: day
+    asked: [coin, currency]
+    url: https://api.coingecko.com/api/v3/coins/{coin}/ohlc?vs_currency={currency}&days=1
+    every: 15m
+    map:
+      fields:
+        first: { path: "[0][0]", as: epoch }
+        close: { path: "[*][4]", as: numbers }
