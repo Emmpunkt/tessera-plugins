@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-12-30T09:28:54Z",
+ "generated": "2026-12-30T09:49:34Z",
  "plugin_api": "0.39",
  "blocked": [],
  "featured": [
@@ -8,6 +8,11 @@
   "waste_collection"
  ],
  "claims": {
+  "action_pane": {
+   "repo": "https://github.com/ukuederli/tessera-plugin-action-pane",
+   "repo_id": 1510208482,
+   "path": "."
+  },
   "air_quality": {
    "repo": "https://github.com/maxgramser/tessera-plugins",
    "repo_id": 1408945265,
@@ -5018,6 +5023,2068 @@
    "changelog": {
     "en": "# Changelog\n\n## 1.0.7 - 2026-10-11\n- In Dark mode the tile's \"Tomorrow\" or \"In 3 days\" is readable again, also after switching between light and dark. On most screens it stayed dark on a dark tile.\n\n## 1.0.6 - 2026-10-09\n- Listed under the topics Home and Calendar & tasks on the Plugins page.\n- Needs a Tessera with plugin API 0.7: update the app and the screen first.\n\n## 1.0.5 - 2026-10-09\n- Its two settings are in the plugin's details on the screen's Plugins tab; the README says so.\n\n## 1.0.4 - 2026-10-08\n- Shows as an Example in the app.\n\n## 1.0.3 - 2026-10-08\n- The README says from when the top bar item shows.\n\n## 1.0.2 - 2026-10-08\n- The tile offers calendars only when you choose its entity.\n\n## 1.0.1 - 2026-10-07\n- Its two settings show in the editor under Screen settings.\n\n## 1.0.0 - 2026-10-07\n- First version: the next collection from a calendar in Home Assistant, on a tile, in the top bar the day before, and\n  on a card with the coming four weeks.\n- A sensor tile of your waste integration can open the card with a tap.\n- Two settings on the screen: whether the top bar says it, and how many days ahead.\n",
     "nl": "# Wijzigingen\n\n## 1.0.7 - 2026-10-11\n- In de donkere modus is \"Morgen\" of \"Over 3 dagen\" op de tegel weer leesbaar, ook na wisselen tussen licht en donker. Op de meeste schermen bleef het donker op een donkere tegel.\n\n## 1.0.6 - 2026-10-09\n- Staat onder de onderwerpen Thuis en Agenda & taken op de pagina Plugins.\n- Vraagt een Tessera met plugin-API 0.7: werk eerst de app en het scherm bij.\n\n## 1.0.5 - 2026-10-09\n- De twee instellingen staan in de details van de plugin op het tabblad Plugins van het scherm; de README zegt het.\n\n## 1.0.4 - 2026-10-08\n- Staat in de app als Voorbeeld.\n\n## 1.0.3 - 2026-10-08\n- De README zegt vanaf wanneer het item in de bovenbalk verschijnt.\n\n## 1.0.2 - 2026-10-08\n- De tegel biedt alleen agenda's aan als je zijn entiteit kiest.\n\n## 1.0.1 - 2026-10-07\n- De twee instellingen staan in de editor onder Scherminstellingen.\n\n## 1.0.0 - 2026-10-07\n- Eerste versie: de volgende ophaaldag uit een agenda in Home Assistant, op een tegel, de dag ervoor in de bovenbalk,\n  en op een kaart met de komende vier weken.\n- Een sensortegel van je afvalintegratie kan de kaart met een tik openen.\n- Twee instellingen op het scherm: of de bovenbalk het zegt, en hoeveel dagen vooruit.\n"
+   },
+   "image": "store.png"
+  },
+  {
+   "id": "action_pane",
+   "repo": "https://github.com/ukuederli/tessera-plugin-action-pane",
+   "repo_id": 1510208482,
+   "path": ".",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.3.0",
+    "sha": "54f67ce5e251153bb96113fb9afd7162ded7528d",
+    "date": "2026-12-24",
+    "tag": "v0.3.0"
+   },
+   "manifest": {
+    "id": "action_pane",
+    "version": "0.3.0",
+    "api": "0.31",
+    "icon": "gesture-tap-button",
+    "maintainer": "ukuederli",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "home"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 64,
+    "permissions": {
+     "home_assistant_actions": [
+      "script.turn_on",
+      "scene.turn_on",
+      "automation.trigger"
+     ]
+    },
+    "tiles": [
+     {
+      "id": "pane",
+      "name": "tile_name",
+      "icon": "gesture-tap-button",
+      "sizes": {
+       "min": "1x1",
+       "max": "9x2"
+      },
+      "memory": 4000,
+      "example": "tile_example",
+      "options": [
+       {
+        "id": "show_labels",
+        "kind": "toggle",
+        "default": true,
+        "label": "show_labels",
+        "hint": "show_labels_hint"
+       },
+       {
+        "id": "color",
+        "kind": "choice",
+        "default": "standard",
+        "label": "color",
+        "hint": "color_hint",
+        "choices": [
+         {
+          "value": "standard",
+          "label": "color_standard"
+         },
+         {
+          "value": "none",
+          "label": "color_none"
+         },
+         {
+          "value": "blue",
+          "label": "color_blue"
+         },
+         {
+          "value": "green",
+          "label": "color_green"
+         },
+         {
+          "value": "mint",
+          "label": "color_mint"
+         },
+         {
+          "value": "yellow",
+          "label": "color_yellow"
+         },
+         {
+          "value": "orange",
+          "label": "color_orange"
+         },
+         {
+          "value": "red",
+          "label": "color_red"
+         },
+         {
+          "value": "pink",
+          "label": "color_pink"
+         },
+         {
+          "value": "purple",
+          "label": "color_purple"
+         },
+         {
+          "value": "gray",
+          "label": "color_gray"
+         }
+        ]
+       },
+       {
+        "id": "labels_1",
+        "kind": "text",
+        "label": "labels_1",
+        "hint": "labels_hint"
+       },
+       {
+        "id": "labels_2",
+        "kind": "text",
+        "label": "labels_2",
+        "hint": "labels_hint"
+       },
+       {
+        "id": "action_1",
+        "kind": "entity",
+        "domains": [
+         "script",
+         "scene",
+         "automation"
+        ],
+        "attributes": [
+         "icon",
+         "current"
+        ],
+        "group": "button_1",
+        "label": "action",
+        "hint": "action_hint"
+       },
+       {
+        "id": "icon_1",
+        "kind": "choice",
+        "default": "auto",
+        "group": "button_1",
+        "label": "icon",
+        "hint": "icon_hint",
+        "choices": [
+         {
+          "value": "auto",
+          "label": "icon_auto"
+         },
+         {
+          "value": "play",
+          "label": "icon_play"
+         },
+         {
+          "value": "power",
+          "label": "icon_power"
+         },
+         {
+          "value": "flash",
+          "label": "icon_flash"
+         },
+         {
+          "value": "script-text",
+          "label": "icon_script_text"
+         },
+         {
+          "value": "palette",
+          "label": "icon_palette"
+         },
+         {
+          "value": "robot",
+          "label": "icon_robot"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "alarm",
+          "label": "icon_alarm"
+         },
+         {
+          "value": "timer-outline",
+          "label": "icon_timer_outline"
+         },
+         {
+          "value": "bell",
+          "label": "icon_bell"
+         },
+         {
+          "value": "lightbulb",
+          "label": "icon_lightbulb"
+         },
+         {
+          "value": "lightbulb-group",
+          "label": "icon_lightbulb_group"
+         },
+         {
+          "value": "ceiling-light",
+          "label": "icon_ceiling_light"
+         },
+         {
+          "value": "floor-lamp",
+          "label": "icon_floor_lamp"
+         },
+         {
+          "value": "led-strip-variant",
+          "label": "icon_led_strip_variant"
+         },
+         {
+          "value": "outdoor-lamp",
+          "label": "icon_outdoor_lamp"
+         },
+         {
+          "value": "home",
+          "label": "icon_home"
+         },
+         {
+          "value": "home-account",
+          "label": "icon_home_account"
+         },
+         {
+          "value": "sofa",
+          "label": "icon_sofa"
+         },
+         {
+          "value": "bed",
+          "label": "icon_bed"
+         },
+         {
+          "value": "sleep",
+          "label": "icon_sleep"
+         },
+         {
+          "value": "silverware-fork-knife",
+          "label": "icon_silverware_fork_knife"
+         },
+         {
+          "value": "chef-hat",
+          "label": "icon_chef_hat"
+         },
+         {
+          "value": "shower",
+          "label": "icon_shower"
+         },
+         {
+          "value": "desk",
+          "label": "icon_desk"
+         },
+         {
+          "value": "garage",
+          "label": "icon_garage"
+         },
+         {
+          "value": "car",
+          "label": "icon_car"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         },
+         {
+          "value": "airplane",
+          "label": "icon_airplane"
+         },
+         {
+          "value": "weather-sunny",
+          "label": "icon_weather_sunny"
+         },
+         {
+          "value": "weather-night",
+          "label": "icon_weather_night"
+         },
+         {
+          "value": "weather-sunset-up",
+          "label": "icon_weather_sunset_up"
+         },
+         {
+          "value": "window-shutter",
+          "label": "icon_window_shutter"
+         },
+         {
+          "value": "window-shutter-open",
+          "label": "icon_window_shutter_open"
+         },
+         {
+          "value": "blinds",
+          "label": "icon_blinds"
+         },
+         {
+          "value": "curtains",
+          "label": "icon_curtains"
+         },
+         {
+          "value": "awning-outline",
+          "label": "icon_awning_outline"
+         },
+         {
+          "value": "fire",
+          "label": "icon_fire"
+         },
+         {
+          "value": "snowflake",
+          "label": "icon_snowflake"
+         },
+         {
+          "value": "fan",
+          "label": "icon_fan"
+         },
+         {
+          "value": "television",
+          "label": "icon_television"
+         },
+         {
+          "value": "movie-open",
+          "label": "icon_movie_open"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "lock",
+          "label": "icon_lock"
+         },
+         {
+          "value": "door-open",
+          "label": "icon_door_open"
+         },
+         {
+          "value": "shield-home",
+          "label": "icon_shield_home"
+         },
+         {
+          "value": "pool",
+          "label": "icon_pool"
+         }
+        ]
+       },
+       {
+        "id": "action_2",
+        "kind": "entity",
+        "domains": [
+         "script",
+         "scene",
+         "automation"
+        ],
+        "attributes": [
+         "icon",
+         "current"
+        ],
+        "group": "button_2",
+        "label": "action",
+        "hint": "action_hint"
+       },
+       {
+        "id": "icon_2",
+        "kind": "choice",
+        "default": "auto",
+        "group": "button_2",
+        "label": "icon",
+        "hint": "icon_hint",
+        "choices": [
+         {
+          "value": "auto",
+          "label": "icon_auto"
+         },
+         {
+          "value": "play",
+          "label": "icon_play"
+         },
+         {
+          "value": "power",
+          "label": "icon_power"
+         },
+         {
+          "value": "flash",
+          "label": "icon_flash"
+         },
+         {
+          "value": "script-text",
+          "label": "icon_script_text"
+         },
+         {
+          "value": "palette",
+          "label": "icon_palette"
+         },
+         {
+          "value": "robot",
+          "label": "icon_robot"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "alarm",
+          "label": "icon_alarm"
+         },
+         {
+          "value": "timer-outline",
+          "label": "icon_timer_outline"
+         },
+         {
+          "value": "bell",
+          "label": "icon_bell"
+         },
+         {
+          "value": "lightbulb",
+          "label": "icon_lightbulb"
+         },
+         {
+          "value": "lightbulb-group",
+          "label": "icon_lightbulb_group"
+         },
+         {
+          "value": "ceiling-light",
+          "label": "icon_ceiling_light"
+         },
+         {
+          "value": "floor-lamp",
+          "label": "icon_floor_lamp"
+         },
+         {
+          "value": "led-strip-variant",
+          "label": "icon_led_strip_variant"
+         },
+         {
+          "value": "outdoor-lamp",
+          "label": "icon_outdoor_lamp"
+         },
+         {
+          "value": "home",
+          "label": "icon_home"
+         },
+         {
+          "value": "home-account",
+          "label": "icon_home_account"
+         },
+         {
+          "value": "sofa",
+          "label": "icon_sofa"
+         },
+         {
+          "value": "bed",
+          "label": "icon_bed"
+         },
+         {
+          "value": "sleep",
+          "label": "icon_sleep"
+         },
+         {
+          "value": "silverware-fork-knife",
+          "label": "icon_silverware_fork_knife"
+         },
+         {
+          "value": "chef-hat",
+          "label": "icon_chef_hat"
+         },
+         {
+          "value": "shower",
+          "label": "icon_shower"
+         },
+         {
+          "value": "desk",
+          "label": "icon_desk"
+         },
+         {
+          "value": "garage",
+          "label": "icon_garage"
+         },
+         {
+          "value": "car",
+          "label": "icon_car"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         },
+         {
+          "value": "airplane",
+          "label": "icon_airplane"
+         },
+         {
+          "value": "weather-sunny",
+          "label": "icon_weather_sunny"
+         },
+         {
+          "value": "weather-night",
+          "label": "icon_weather_night"
+         },
+         {
+          "value": "weather-sunset-up",
+          "label": "icon_weather_sunset_up"
+         },
+         {
+          "value": "window-shutter",
+          "label": "icon_window_shutter"
+         },
+         {
+          "value": "window-shutter-open",
+          "label": "icon_window_shutter_open"
+         },
+         {
+          "value": "blinds",
+          "label": "icon_blinds"
+         },
+         {
+          "value": "curtains",
+          "label": "icon_curtains"
+         },
+         {
+          "value": "awning-outline",
+          "label": "icon_awning_outline"
+         },
+         {
+          "value": "fire",
+          "label": "icon_fire"
+         },
+         {
+          "value": "snowflake",
+          "label": "icon_snowflake"
+         },
+         {
+          "value": "fan",
+          "label": "icon_fan"
+         },
+         {
+          "value": "television",
+          "label": "icon_television"
+         },
+         {
+          "value": "movie-open",
+          "label": "icon_movie_open"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "lock",
+          "label": "icon_lock"
+         },
+         {
+          "value": "door-open",
+          "label": "icon_door_open"
+         },
+         {
+          "value": "shield-home",
+          "label": "icon_shield_home"
+         },
+         {
+          "value": "pool",
+          "label": "icon_pool"
+         }
+        ]
+       },
+       {
+        "id": "action_3",
+        "kind": "entity",
+        "domains": [
+         "script",
+         "scene",
+         "automation"
+        ],
+        "attributes": [
+         "icon",
+         "current"
+        ],
+        "group": "button_3",
+        "label": "action",
+        "hint": "action_hint"
+       },
+       {
+        "id": "icon_3",
+        "kind": "choice",
+        "default": "auto",
+        "group": "button_3",
+        "label": "icon",
+        "hint": "icon_hint",
+        "choices": [
+         {
+          "value": "auto",
+          "label": "icon_auto"
+         },
+         {
+          "value": "play",
+          "label": "icon_play"
+         },
+         {
+          "value": "power",
+          "label": "icon_power"
+         },
+         {
+          "value": "flash",
+          "label": "icon_flash"
+         },
+         {
+          "value": "script-text",
+          "label": "icon_script_text"
+         },
+         {
+          "value": "palette",
+          "label": "icon_palette"
+         },
+         {
+          "value": "robot",
+          "label": "icon_robot"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "alarm",
+          "label": "icon_alarm"
+         },
+         {
+          "value": "timer-outline",
+          "label": "icon_timer_outline"
+         },
+         {
+          "value": "bell",
+          "label": "icon_bell"
+         },
+         {
+          "value": "lightbulb",
+          "label": "icon_lightbulb"
+         },
+         {
+          "value": "lightbulb-group",
+          "label": "icon_lightbulb_group"
+         },
+         {
+          "value": "ceiling-light",
+          "label": "icon_ceiling_light"
+         },
+         {
+          "value": "floor-lamp",
+          "label": "icon_floor_lamp"
+         },
+         {
+          "value": "led-strip-variant",
+          "label": "icon_led_strip_variant"
+         },
+         {
+          "value": "outdoor-lamp",
+          "label": "icon_outdoor_lamp"
+         },
+         {
+          "value": "home",
+          "label": "icon_home"
+         },
+         {
+          "value": "home-account",
+          "label": "icon_home_account"
+         },
+         {
+          "value": "sofa",
+          "label": "icon_sofa"
+         },
+         {
+          "value": "bed",
+          "label": "icon_bed"
+         },
+         {
+          "value": "sleep",
+          "label": "icon_sleep"
+         },
+         {
+          "value": "silverware-fork-knife",
+          "label": "icon_silverware_fork_knife"
+         },
+         {
+          "value": "chef-hat",
+          "label": "icon_chef_hat"
+         },
+         {
+          "value": "shower",
+          "label": "icon_shower"
+         },
+         {
+          "value": "desk",
+          "label": "icon_desk"
+         },
+         {
+          "value": "garage",
+          "label": "icon_garage"
+         },
+         {
+          "value": "car",
+          "label": "icon_car"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         },
+         {
+          "value": "airplane",
+          "label": "icon_airplane"
+         },
+         {
+          "value": "weather-sunny",
+          "label": "icon_weather_sunny"
+         },
+         {
+          "value": "weather-night",
+          "label": "icon_weather_night"
+         },
+         {
+          "value": "weather-sunset-up",
+          "label": "icon_weather_sunset_up"
+         },
+         {
+          "value": "window-shutter",
+          "label": "icon_window_shutter"
+         },
+         {
+          "value": "window-shutter-open",
+          "label": "icon_window_shutter_open"
+         },
+         {
+          "value": "blinds",
+          "label": "icon_blinds"
+         },
+         {
+          "value": "curtains",
+          "label": "icon_curtains"
+         },
+         {
+          "value": "awning-outline",
+          "label": "icon_awning_outline"
+         },
+         {
+          "value": "fire",
+          "label": "icon_fire"
+         },
+         {
+          "value": "snowflake",
+          "label": "icon_snowflake"
+         },
+         {
+          "value": "fan",
+          "label": "icon_fan"
+         },
+         {
+          "value": "television",
+          "label": "icon_television"
+         },
+         {
+          "value": "movie-open",
+          "label": "icon_movie_open"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "lock",
+          "label": "icon_lock"
+         },
+         {
+          "value": "door-open",
+          "label": "icon_door_open"
+         },
+         {
+          "value": "shield-home",
+          "label": "icon_shield_home"
+         },
+         {
+          "value": "pool",
+          "label": "icon_pool"
+         }
+        ]
+       },
+       {
+        "id": "action_4",
+        "kind": "entity",
+        "domains": [
+         "script",
+         "scene",
+         "automation"
+        ],
+        "attributes": [
+         "icon",
+         "current"
+        ],
+        "group": "button_4",
+        "label": "action",
+        "hint": "action_hint"
+       },
+       {
+        "id": "icon_4",
+        "kind": "choice",
+        "default": "auto",
+        "group": "button_4",
+        "label": "icon",
+        "hint": "icon_hint",
+        "choices": [
+         {
+          "value": "auto",
+          "label": "icon_auto"
+         },
+         {
+          "value": "play",
+          "label": "icon_play"
+         },
+         {
+          "value": "power",
+          "label": "icon_power"
+         },
+         {
+          "value": "flash",
+          "label": "icon_flash"
+         },
+         {
+          "value": "script-text",
+          "label": "icon_script_text"
+         },
+         {
+          "value": "palette",
+          "label": "icon_palette"
+         },
+         {
+          "value": "robot",
+          "label": "icon_robot"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "alarm",
+          "label": "icon_alarm"
+         },
+         {
+          "value": "timer-outline",
+          "label": "icon_timer_outline"
+         },
+         {
+          "value": "bell",
+          "label": "icon_bell"
+         },
+         {
+          "value": "lightbulb",
+          "label": "icon_lightbulb"
+         },
+         {
+          "value": "lightbulb-group",
+          "label": "icon_lightbulb_group"
+         },
+         {
+          "value": "ceiling-light",
+          "label": "icon_ceiling_light"
+         },
+         {
+          "value": "floor-lamp",
+          "label": "icon_floor_lamp"
+         },
+         {
+          "value": "led-strip-variant",
+          "label": "icon_led_strip_variant"
+         },
+         {
+          "value": "outdoor-lamp",
+          "label": "icon_outdoor_lamp"
+         },
+         {
+          "value": "home",
+          "label": "icon_home"
+         },
+         {
+          "value": "home-account",
+          "label": "icon_home_account"
+         },
+         {
+          "value": "sofa",
+          "label": "icon_sofa"
+         },
+         {
+          "value": "bed",
+          "label": "icon_bed"
+         },
+         {
+          "value": "sleep",
+          "label": "icon_sleep"
+         },
+         {
+          "value": "silverware-fork-knife",
+          "label": "icon_silverware_fork_knife"
+         },
+         {
+          "value": "chef-hat",
+          "label": "icon_chef_hat"
+         },
+         {
+          "value": "shower",
+          "label": "icon_shower"
+         },
+         {
+          "value": "desk",
+          "label": "icon_desk"
+         },
+         {
+          "value": "garage",
+          "label": "icon_garage"
+         },
+         {
+          "value": "car",
+          "label": "icon_car"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         },
+         {
+          "value": "airplane",
+          "label": "icon_airplane"
+         },
+         {
+          "value": "weather-sunny",
+          "label": "icon_weather_sunny"
+         },
+         {
+          "value": "weather-night",
+          "label": "icon_weather_night"
+         },
+         {
+          "value": "weather-sunset-up",
+          "label": "icon_weather_sunset_up"
+         },
+         {
+          "value": "window-shutter",
+          "label": "icon_window_shutter"
+         },
+         {
+          "value": "window-shutter-open",
+          "label": "icon_window_shutter_open"
+         },
+         {
+          "value": "blinds",
+          "label": "icon_blinds"
+         },
+         {
+          "value": "curtains",
+          "label": "icon_curtains"
+         },
+         {
+          "value": "awning-outline",
+          "label": "icon_awning_outline"
+         },
+         {
+          "value": "fire",
+          "label": "icon_fire"
+         },
+         {
+          "value": "snowflake",
+          "label": "icon_snowflake"
+         },
+         {
+          "value": "fan",
+          "label": "icon_fan"
+         },
+         {
+          "value": "television",
+          "label": "icon_television"
+         },
+         {
+          "value": "movie-open",
+          "label": "icon_movie_open"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "lock",
+          "label": "icon_lock"
+         },
+         {
+          "value": "door-open",
+          "label": "icon_door_open"
+         },
+         {
+          "value": "shield-home",
+          "label": "icon_shield_home"
+         },
+         {
+          "value": "pool",
+          "label": "icon_pool"
+         }
+        ]
+       },
+       {
+        "id": "action_5",
+        "kind": "entity",
+        "domains": [
+         "script",
+         "scene",
+         "automation"
+        ],
+        "attributes": [
+         "icon",
+         "current"
+        ],
+        "group": "button_5",
+        "label": "action",
+        "hint": "action_hint"
+       },
+       {
+        "id": "icon_5",
+        "kind": "choice",
+        "default": "auto",
+        "group": "button_5",
+        "label": "icon",
+        "hint": "icon_hint",
+        "choices": [
+         {
+          "value": "auto",
+          "label": "icon_auto"
+         },
+         {
+          "value": "play",
+          "label": "icon_play"
+         },
+         {
+          "value": "power",
+          "label": "icon_power"
+         },
+         {
+          "value": "flash",
+          "label": "icon_flash"
+         },
+         {
+          "value": "script-text",
+          "label": "icon_script_text"
+         },
+         {
+          "value": "palette",
+          "label": "icon_palette"
+         },
+         {
+          "value": "robot",
+          "label": "icon_robot"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "alarm",
+          "label": "icon_alarm"
+         },
+         {
+          "value": "timer-outline",
+          "label": "icon_timer_outline"
+         },
+         {
+          "value": "bell",
+          "label": "icon_bell"
+         },
+         {
+          "value": "lightbulb",
+          "label": "icon_lightbulb"
+         },
+         {
+          "value": "lightbulb-group",
+          "label": "icon_lightbulb_group"
+         },
+         {
+          "value": "ceiling-light",
+          "label": "icon_ceiling_light"
+         },
+         {
+          "value": "floor-lamp",
+          "label": "icon_floor_lamp"
+         },
+         {
+          "value": "led-strip-variant",
+          "label": "icon_led_strip_variant"
+         },
+         {
+          "value": "outdoor-lamp",
+          "label": "icon_outdoor_lamp"
+         },
+         {
+          "value": "home",
+          "label": "icon_home"
+         },
+         {
+          "value": "home-account",
+          "label": "icon_home_account"
+         },
+         {
+          "value": "sofa",
+          "label": "icon_sofa"
+         },
+         {
+          "value": "bed",
+          "label": "icon_bed"
+         },
+         {
+          "value": "sleep",
+          "label": "icon_sleep"
+         },
+         {
+          "value": "silverware-fork-knife",
+          "label": "icon_silverware_fork_knife"
+         },
+         {
+          "value": "chef-hat",
+          "label": "icon_chef_hat"
+         },
+         {
+          "value": "shower",
+          "label": "icon_shower"
+         },
+         {
+          "value": "desk",
+          "label": "icon_desk"
+         },
+         {
+          "value": "garage",
+          "label": "icon_garage"
+         },
+         {
+          "value": "car",
+          "label": "icon_car"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         },
+         {
+          "value": "airplane",
+          "label": "icon_airplane"
+         },
+         {
+          "value": "weather-sunny",
+          "label": "icon_weather_sunny"
+         },
+         {
+          "value": "weather-night",
+          "label": "icon_weather_night"
+         },
+         {
+          "value": "weather-sunset-up",
+          "label": "icon_weather_sunset_up"
+         },
+         {
+          "value": "window-shutter",
+          "label": "icon_window_shutter"
+         },
+         {
+          "value": "window-shutter-open",
+          "label": "icon_window_shutter_open"
+         },
+         {
+          "value": "blinds",
+          "label": "icon_blinds"
+         },
+         {
+          "value": "curtains",
+          "label": "icon_curtains"
+         },
+         {
+          "value": "awning-outline",
+          "label": "icon_awning_outline"
+         },
+         {
+          "value": "fire",
+          "label": "icon_fire"
+         },
+         {
+          "value": "snowflake",
+          "label": "icon_snowflake"
+         },
+         {
+          "value": "fan",
+          "label": "icon_fan"
+         },
+         {
+          "value": "television",
+          "label": "icon_television"
+         },
+         {
+          "value": "movie-open",
+          "label": "icon_movie_open"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "lock",
+          "label": "icon_lock"
+         },
+         {
+          "value": "door-open",
+          "label": "icon_door_open"
+         },
+         {
+          "value": "shield-home",
+          "label": "icon_shield_home"
+         },
+         {
+          "value": "pool",
+          "label": "icon_pool"
+         }
+        ]
+       },
+       {
+        "id": "action_6",
+        "kind": "entity",
+        "domains": [
+         "script",
+         "scene",
+         "automation"
+        ],
+        "attributes": [
+         "icon",
+         "current"
+        ],
+        "group": "button_6",
+        "label": "action",
+        "hint": "action_hint"
+       },
+       {
+        "id": "icon_6",
+        "kind": "choice",
+        "default": "auto",
+        "group": "button_6",
+        "label": "icon",
+        "hint": "icon_hint",
+        "choices": [
+         {
+          "value": "auto",
+          "label": "icon_auto"
+         },
+         {
+          "value": "play",
+          "label": "icon_play"
+         },
+         {
+          "value": "power",
+          "label": "icon_power"
+         },
+         {
+          "value": "flash",
+          "label": "icon_flash"
+         },
+         {
+          "value": "script-text",
+          "label": "icon_script_text"
+         },
+         {
+          "value": "palette",
+          "label": "icon_palette"
+         },
+         {
+          "value": "robot",
+          "label": "icon_robot"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "alarm",
+          "label": "icon_alarm"
+         },
+         {
+          "value": "timer-outline",
+          "label": "icon_timer_outline"
+         },
+         {
+          "value": "bell",
+          "label": "icon_bell"
+         },
+         {
+          "value": "lightbulb",
+          "label": "icon_lightbulb"
+         },
+         {
+          "value": "lightbulb-group",
+          "label": "icon_lightbulb_group"
+         },
+         {
+          "value": "ceiling-light",
+          "label": "icon_ceiling_light"
+         },
+         {
+          "value": "floor-lamp",
+          "label": "icon_floor_lamp"
+         },
+         {
+          "value": "led-strip-variant",
+          "label": "icon_led_strip_variant"
+         },
+         {
+          "value": "outdoor-lamp",
+          "label": "icon_outdoor_lamp"
+         },
+         {
+          "value": "home",
+          "label": "icon_home"
+         },
+         {
+          "value": "home-account",
+          "label": "icon_home_account"
+         },
+         {
+          "value": "sofa",
+          "label": "icon_sofa"
+         },
+         {
+          "value": "bed",
+          "label": "icon_bed"
+         },
+         {
+          "value": "sleep",
+          "label": "icon_sleep"
+         },
+         {
+          "value": "silverware-fork-knife",
+          "label": "icon_silverware_fork_knife"
+         },
+         {
+          "value": "chef-hat",
+          "label": "icon_chef_hat"
+         },
+         {
+          "value": "shower",
+          "label": "icon_shower"
+         },
+         {
+          "value": "desk",
+          "label": "icon_desk"
+         },
+         {
+          "value": "garage",
+          "label": "icon_garage"
+         },
+         {
+          "value": "car",
+          "label": "icon_car"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         },
+         {
+          "value": "airplane",
+          "label": "icon_airplane"
+         },
+         {
+          "value": "weather-sunny",
+          "label": "icon_weather_sunny"
+         },
+         {
+          "value": "weather-night",
+          "label": "icon_weather_night"
+         },
+         {
+          "value": "weather-sunset-up",
+          "label": "icon_weather_sunset_up"
+         },
+         {
+          "value": "window-shutter",
+          "label": "icon_window_shutter"
+         },
+         {
+          "value": "window-shutter-open",
+          "label": "icon_window_shutter_open"
+         },
+         {
+          "value": "blinds",
+          "label": "icon_blinds"
+         },
+         {
+          "value": "curtains",
+          "label": "icon_curtains"
+         },
+         {
+          "value": "awning-outline",
+          "label": "icon_awning_outline"
+         },
+         {
+          "value": "fire",
+          "label": "icon_fire"
+         },
+         {
+          "value": "snowflake",
+          "label": "icon_snowflake"
+         },
+         {
+          "value": "fan",
+          "label": "icon_fan"
+         },
+         {
+          "value": "television",
+          "label": "icon_television"
+         },
+         {
+          "value": "movie-open",
+          "label": "icon_movie_open"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "lock",
+          "label": "icon_lock"
+         },
+         {
+          "value": "door-open",
+          "label": "icon_door_open"
+         },
+         {
+          "value": "shield-home",
+          "label": "icon_shield_home"
+         },
+         {
+          "value": "pool",
+          "label": "icon_pool"
+         }
+        ]
+       },
+       {
+        "id": "action_7",
+        "kind": "entity",
+        "domains": [
+         "script",
+         "scene",
+         "automation"
+        ],
+        "attributes": [
+         "icon",
+         "current"
+        ],
+        "group": "button_7",
+        "label": "action",
+        "hint": "action_hint"
+       },
+       {
+        "id": "icon_7",
+        "kind": "choice",
+        "default": "auto",
+        "group": "button_7",
+        "label": "icon",
+        "hint": "icon_hint",
+        "choices": [
+         {
+          "value": "auto",
+          "label": "icon_auto"
+         },
+         {
+          "value": "play",
+          "label": "icon_play"
+         },
+         {
+          "value": "power",
+          "label": "icon_power"
+         },
+         {
+          "value": "flash",
+          "label": "icon_flash"
+         },
+         {
+          "value": "script-text",
+          "label": "icon_script_text"
+         },
+         {
+          "value": "palette",
+          "label": "icon_palette"
+         },
+         {
+          "value": "robot",
+          "label": "icon_robot"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "alarm",
+          "label": "icon_alarm"
+         },
+         {
+          "value": "timer-outline",
+          "label": "icon_timer_outline"
+         },
+         {
+          "value": "bell",
+          "label": "icon_bell"
+         },
+         {
+          "value": "lightbulb",
+          "label": "icon_lightbulb"
+         },
+         {
+          "value": "lightbulb-group",
+          "label": "icon_lightbulb_group"
+         },
+         {
+          "value": "ceiling-light",
+          "label": "icon_ceiling_light"
+         },
+         {
+          "value": "floor-lamp",
+          "label": "icon_floor_lamp"
+         },
+         {
+          "value": "led-strip-variant",
+          "label": "icon_led_strip_variant"
+         },
+         {
+          "value": "outdoor-lamp",
+          "label": "icon_outdoor_lamp"
+         },
+         {
+          "value": "home",
+          "label": "icon_home"
+         },
+         {
+          "value": "home-account",
+          "label": "icon_home_account"
+         },
+         {
+          "value": "sofa",
+          "label": "icon_sofa"
+         },
+         {
+          "value": "bed",
+          "label": "icon_bed"
+         },
+         {
+          "value": "sleep",
+          "label": "icon_sleep"
+         },
+         {
+          "value": "silverware-fork-knife",
+          "label": "icon_silverware_fork_knife"
+         },
+         {
+          "value": "chef-hat",
+          "label": "icon_chef_hat"
+         },
+         {
+          "value": "shower",
+          "label": "icon_shower"
+         },
+         {
+          "value": "desk",
+          "label": "icon_desk"
+         },
+         {
+          "value": "garage",
+          "label": "icon_garage"
+         },
+         {
+          "value": "car",
+          "label": "icon_car"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         },
+         {
+          "value": "airplane",
+          "label": "icon_airplane"
+         },
+         {
+          "value": "weather-sunny",
+          "label": "icon_weather_sunny"
+         },
+         {
+          "value": "weather-night",
+          "label": "icon_weather_night"
+         },
+         {
+          "value": "weather-sunset-up",
+          "label": "icon_weather_sunset_up"
+         },
+         {
+          "value": "window-shutter",
+          "label": "icon_window_shutter"
+         },
+         {
+          "value": "window-shutter-open",
+          "label": "icon_window_shutter_open"
+         },
+         {
+          "value": "blinds",
+          "label": "icon_blinds"
+         },
+         {
+          "value": "curtains",
+          "label": "icon_curtains"
+         },
+         {
+          "value": "awning-outline",
+          "label": "icon_awning_outline"
+         },
+         {
+          "value": "fire",
+          "label": "icon_fire"
+         },
+         {
+          "value": "snowflake",
+          "label": "icon_snowflake"
+         },
+         {
+          "value": "fan",
+          "label": "icon_fan"
+         },
+         {
+          "value": "television",
+          "label": "icon_television"
+         },
+         {
+          "value": "movie-open",
+          "label": "icon_movie_open"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "lock",
+          "label": "icon_lock"
+         },
+         {
+          "value": "door-open",
+          "label": "icon_door_open"
+         },
+         {
+          "value": "shield-home",
+          "label": "icon_shield_home"
+         },
+         {
+          "value": "pool",
+          "label": "icon_pool"
+         }
+        ]
+       },
+       {
+        "id": "action_8",
+        "kind": "entity",
+        "domains": [
+         "script",
+         "scene",
+         "automation"
+        ],
+        "attributes": [
+         "icon",
+         "current"
+        ],
+        "group": "button_8",
+        "label": "action",
+        "hint": "action_hint"
+       },
+       {
+        "id": "icon_8",
+        "kind": "choice",
+        "default": "auto",
+        "group": "button_8",
+        "label": "icon",
+        "hint": "icon_hint",
+        "choices": [
+         {
+          "value": "auto",
+          "label": "icon_auto"
+         },
+         {
+          "value": "play",
+          "label": "icon_play"
+         },
+         {
+          "value": "power",
+          "label": "icon_power"
+         },
+         {
+          "value": "flash",
+          "label": "icon_flash"
+         },
+         {
+          "value": "script-text",
+          "label": "icon_script_text"
+         },
+         {
+          "value": "palette",
+          "label": "icon_palette"
+         },
+         {
+          "value": "robot",
+          "label": "icon_robot"
+         },
+         {
+          "value": "heart",
+          "label": "icon_heart"
+         },
+         {
+          "value": "alarm",
+          "label": "icon_alarm"
+         },
+         {
+          "value": "timer-outline",
+          "label": "icon_timer_outline"
+         },
+         {
+          "value": "bell",
+          "label": "icon_bell"
+         },
+         {
+          "value": "lightbulb",
+          "label": "icon_lightbulb"
+         },
+         {
+          "value": "lightbulb-group",
+          "label": "icon_lightbulb_group"
+         },
+         {
+          "value": "ceiling-light",
+          "label": "icon_ceiling_light"
+         },
+         {
+          "value": "floor-lamp",
+          "label": "icon_floor_lamp"
+         },
+         {
+          "value": "led-strip-variant",
+          "label": "icon_led_strip_variant"
+         },
+         {
+          "value": "outdoor-lamp",
+          "label": "icon_outdoor_lamp"
+         },
+         {
+          "value": "home",
+          "label": "icon_home"
+         },
+         {
+          "value": "home-account",
+          "label": "icon_home_account"
+         },
+         {
+          "value": "sofa",
+          "label": "icon_sofa"
+         },
+         {
+          "value": "bed",
+          "label": "icon_bed"
+         },
+         {
+          "value": "sleep",
+          "label": "icon_sleep"
+         },
+         {
+          "value": "silverware-fork-knife",
+          "label": "icon_silverware_fork_knife"
+         },
+         {
+          "value": "chef-hat",
+          "label": "icon_chef_hat"
+         },
+         {
+          "value": "shower",
+          "label": "icon_shower"
+         },
+         {
+          "value": "desk",
+          "label": "icon_desk"
+         },
+         {
+          "value": "garage",
+          "label": "icon_garage"
+         },
+         {
+          "value": "car",
+          "label": "icon_car"
+         },
+         {
+          "value": "run",
+          "label": "icon_run"
+         },
+         {
+          "value": "airplane",
+          "label": "icon_airplane"
+         },
+         {
+          "value": "weather-sunny",
+          "label": "icon_weather_sunny"
+         },
+         {
+          "value": "weather-night",
+          "label": "icon_weather_night"
+         },
+         {
+          "value": "weather-sunset-up",
+          "label": "icon_weather_sunset_up"
+         },
+         {
+          "value": "window-shutter",
+          "label": "icon_window_shutter"
+         },
+         {
+          "value": "window-shutter-open",
+          "label": "icon_window_shutter_open"
+         },
+         {
+          "value": "blinds",
+          "label": "icon_blinds"
+         },
+         {
+          "value": "curtains",
+          "label": "icon_curtains"
+         },
+         {
+          "value": "awning-outline",
+          "label": "icon_awning_outline"
+         },
+         {
+          "value": "fire",
+          "label": "icon_fire"
+         },
+         {
+          "value": "snowflake",
+          "label": "icon_snowflake"
+         },
+         {
+          "value": "fan",
+          "label": "icon_fan"
+         },
+         {
+          "value": "television",
+          "label": "icon_television"
+         },
+         {
+          "value": "movie-open",
+          "label": "icon_movie_open"
+         },
+         {
+          "value": "music",
+          "label": "icon_music"
+         },
+         {
+          "value": "lock",
+          "label": "icon_lock"
+         },
+         {
+          "value": "door-open",
+          "label": "icon_door_open"
+         },
+         {
+          "value": "shield-home",
+          "label": "icon_shield_home"
+         },
+         {
+          "value": "pool",
+          "label": "icon_pool"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "translations": {
+    "de": {
+     "_meta": {
+      "name": "Deutsch"
+     },
+     "screen": {
+      "empty": "Aktion für eine Taste wählen"
+     },
+     "app": {
+      "name": "Aktionsleiste",
+      "summary": "Eine Kachel mit bis zu acht Tasten für Skripte, Szenen und Automationen.",
+      "tile_name": "Aktionsleiste",
+      "tile_example": "Tasten für Skripte, Szenen und Automationen",
+      "action": "Aktion",
+      "action_hint": "Das Skript, die Szene oder die Automation dieser Taste. Leer: keine Taste.",
+      "icon": "Symbol",
+      "icon_hint": "Automatisch zeigt das Symbol der Entität aus Home Assistant: dort gibt es die Auswahl mit Bildern.",
+      "show_labels": "Beschriftung zeigen",
+      "show_labels_hint": "Aus: grosse Symbole ohne Text.",
+      "labels_1": "Eigene Texte, Tasten 1 bis 4",
+      "labels_2": "Eigene Texte, Tasten 5 bis 8",
+      "labels_hint": "Mit | trennen, etwa Film | Essen | | Weg. Leer: der Name aus Home Assistant. Nur ein - : nur das Symbol.",
+      "icon_auto": "Automatisch",
+      "button_1": "Taste 1",
+      "button_2": "Taste 2",
+      "button_3": "Taste 3",
+      "button_4": "Taste 4",
+      "button_5": "Taste 5",
+      "button_6": "Taste 6",
+      "button_7": "Taste 7",
+      "button_8": "Taste 8",
+      "color": "Tastenfarbe",
+      "color_hint": "Die Farben des Bildschirms, für alle Tasten dieser Kachel. Ein laufendes Skript bleibt hellblau.",
+      "color_standard": "Standard",
+      "color_none": "Ohne Hintergrund",
+      "color_blue": "Blau",
+      "color_green": "Grün",
+      "color_mint": "Mint",
+      "color_yellow": "Gelb",
+      "color_orange": "Orange",
+      "color_red": "Rot",
+      "color_pink": "Rosa",
+      "color_purple": "Violett",
+      "color_gray": "Grau",
+      "icon_play": "▶️ Start",
+      "icon_power": "🔌 Ein/Aus",
+      "icon_flash": "⚡ Blitz",
+      "icon_script_text": "📜 Skript",
+      "icon_palette": "🎨 Palette (Szene)",
+      "icon_robot": "🤖 Roboter (Automation)",
+      "icon_heart": "❤️ Herz",
+      "icon_alarm": "⏰ Wecker",
+      "icon_timer_outline": "⏱️ Timer",
+      "icon_bell": "🔔 Glocke",
+      "icon_lightbulb": "💡 Licht",
+      "icon_lightbulb_group": "💡 Lichter",
+      "icon_ceiling_light": "🔆 Deckenlampe",
+      "icon_floor_lamp": "🛋️ Stehlampe",
+      "icon_led_strip_variant": "🎗️ LED-Streifen",
+      "icon_outdoor_lamp": "🏮 Aussenlampe",
+      "icon_home": "🏠 Haus",
+      "icon_home_account": "🏡 Zuhause",
+      "icon_sofa": "🛋️ Sofa",
+      "icon_bed": "🛏️ Bett",
+      "icon_sleep": "😴 Schlafen",
+      "icon_silverware_fork_knife": "🍽️ Essen",
+      "icon_chef_hat": "👨‍🍳 Kochen",
+      "icon_shower": "🚿 Dusche",
+      "icon_desk": "🖥️ Schreibtisch",
+      "icon_garage": "🚪 Garage",
+      "icon_car": "🚗 Auto",
+      "icon_run": "🏃 Weggehen",
+      "icon_airplane": "✈️ Ferien",
+      "icon_weather_sunny": "☀️ Sonne",
+      "icon_weather_night": "🌙 Nacht",
+      "icon_weather_sunset_up": "🌅 Sonnenaufgang",
+      "icon_window_shutter": "⬇️ Storen zu",
+      "icon_window_shutter_open": "⬆️ Storen offen",
+      "icon_blinds": "🪟 Jalousie",
+      "icon_curtains": "🎭 Vorhang",
+      "icon_awning_outline": "⛱️ Markise",
+      "icon_fire": "🔥 Feuer",
+      "icon_snowflake": "❄️ Kühlen",
+      "icon_fan": "🌀 Lüfter",
+      "icon_television": "📺 Fernseher",
+      "icon_movie_open": "🎬 Film",
+      "icon_music": "🎵 Musik",
+      "icon_lock": "🔒 Schloss",
+      "icon_door_open": "🚪 Tür offen",
+      "icon_shield_home": "🛡️ Alarmanlage",
+      "icon_pool": "🏊 Pool"
+     }
+    },
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "empty": "Choose an action for a button"
+     },
+     "app": {
+      "name": "Action pane",
+      "summary": "A tile with up to eight buttons that run your scripts, scenes and automations.",
+      "tile_name": "Action pane",
+      "tile_example": "Buttons for scripts, scenes and automations",
+      "action": "Action",
+      "action_hint": "The script, scene or automation this button runs. Empty: no button.",
+      "icon": "Icon",
+      "icon_hint": "Automatic shows the icon the entity has in Home Assistant: set it there with its picture list for more choice.",
+      "show_labels": "Show labels",
+      "show_labels_hint": "Off: large icons without text.",
+      "labels_1": "Own labels, buttons 1 to 4",
+      "labels_2": "Own labels, buttons 5 to 8",
+      "labels_hint": "Separate with | such as Film | Dinner | | Leave. Empty: the name from Home Assistant. A single - : icon only.",
+      "icon_auto": "Automatic",
+      "button_1": "Button 1",
+      "button_2": "Button 2",
+      "button_3": "Button 3",
+      "button_4": "Button 4",
+      "button_5": "Button 5",
+      "button_6": "Button 6",
+      "button_7": "Button 7",
+      "button_8": "Button 8",
+      "color": "Button color",
+      "color_hint": "The colors of the screen itself, for all buttons of this tile. A running script stays bright blue.",
+      "color_standard": "Standard",
+      "color_none": "No background",
+      "color_blue": "Blue",
+      "color_green": "Green",
+      "color_mint": "Mint",
+      "color_yellow": "Yellow",
+      "color_orange": "Orange",
+      "color_red": "Red",
+      "color_pink": "Pink",
+      "color_purple": "Purple",
+      "color_gray": "Gray",
+      "icon_play": "▶️ Play",
+      "icon_power": "🔌 Power",
+      "icon_flash": "⚡ Flash",
+      "icon_script_text": "📜 Script",
+      "icon_palette": "🎨 Palette (scene)",
+      "icon_robot": "🤖 Robot (automation)",
+      "icon_heart": "❤️ Heart",
+      "icon_alarm": "⏰ Alarm clock",
+      "icon_timer_outline": "⏱️ Timer",
+      "icon_bell": "🔔 Bell",
+      "icon_lightbulb": "💡 Light",
+      "icon_lightbulb_group": "💡 Lights",
+      "icon_ceiling_light": "🔆 Ceiling light",
+      "icon_floor_lamp": "🛋️ Floor lamp",
+      "icon_led_strip_variant": "🎗️ LED strip",
+      "icon_outdoor_lamp": "🏮 Outdoor lamp",
+      "icon_home": "🏠 Home",
+      "icon_home_account": "🏡 Someone home",
+      "icon_sofa": "🛋️ Sofa",
+      "icon_bed": "🛏️ Bed",
+      "icon_sleep": "😴 Sleep",
+      "icon_silverware_fork_knife": "🍽️ Dinner",
+      "icon_chef_hat": "👨‍🍳 Cooking",
+      "icon_shower": "🚿 Shower",
+      "icon_desk": "🖥️ Desk",
+      "icon_garage": "🚪 Garage",
+      "icon_car": "🚗 Car",
+      "icon_run": "🏃 Leaving",
+      "icon_airplane": "✈️ Holiday",
+      "icon_weather_sunny": "☀️ Sun",
+      "icon_weather_night": "🌙 Night",
+      "icon_weather_sunset_up": "🌅 Sunrise",
+      "icon_window_shutter": "⬇️ Shutter closed",
+      "icon_window_shutter_open": "⬆️ Shutter open",
+      "icon_blinds": "🪟 Blinds",
+      "icon_curtains": "🎭 Curtains",
+      "icon_awning_outline": "⛱️ Awning",
+      "icon_fire": "🔥 Fire",
+      "icon_snowflake": "❄️ Cool",
+      "icon_fan": "🌀 Fan",
+      "icon_television": "📺 Television",
+      "icon_movie_open": "🎬 Film",
+      "icon_music": "🎵 Music",
+      "icon_lock": "🔒 Lock",
+      "icon_door_open": "🚪 Door open",
+      "icon_shield_home": "🛡️ Alarm system",
+      "icon_pool": "🏊 Pool"
+     }
+    }
+   },
+   "readme": {
+    "en": "# Action pane\n\nA tile with up to eight buttons. Each one runs a script, a scene or an automation of Home Assistant.\n\n## Set up\n\n1. Add the plugin to a screen in Tessera. The screen builds once.\n2. In Layout, place the **Action pane** tile from the library's Plugins group, one or two rows high.\n3. In the inspector, open **Button 1** and choose its action. Do the same for as many buttons as you want.\n\n| Setting | What it does |\n|---|---|\n| Show labels | On: text under the icons. Off: large icons alone. |\n| Button color | One of the screen's own colors for all buttons of the tile, or no background. |\n| Own labels | One field for buttons 1 to 4, one for 5 to 8, separated by `\\|`: `Film \\| Dinner \\| \\| Leave`. An empty place shows the name from Home Assistant, a single `-` the icon alone. |\n| Action | The script, scene or automation of a button. Empty: no button, and the others close the gap. |\n| Icon | **Automatic** shows the icon the entity has in Home Assistant. Or choose one of 47 from the list. |\n\n**Any other icon:** leave Icon on Automatic and set the icon in Home Assistant (the entity's settings, **Icon**), which\nshows them all as pictures. The screen carries more than 360 icons. For one it lacks, add it in Tessera under the\nscreen's settings, **Icons**, and build. Until then the button shows the usual icon of a script, scene or automation.\n\n## Good to know\n\n- The buttons stand together in the middle, at most four in a row where there is height for a second row.\n- Every button keeps 7 mm of touch room. On a 4-inch screen with two columns, eight buttons fit even half a row, as icons.\n  When a tile is too small for all of them, the last ones are left out and the screen's log says so.\n- Small buttons show the icon alone, and a long name ends in dots: give it a short label of your own.\n- A tap runs the action at once and lights the button for a moment. It stays lit while a script or automation runs. Red\n  means the screen could not send it; a grey one is unavailable in Home Assistant.\n- An automation is triggered, not switched on or off. As with **Run** in Home Assistant, its conditions are skipped.\n- The screen must be allowed to perform Home Assistant actions (the ESPHome integration, the screen's **Configure**).\n- The page editor in Tessera draws with the built-in icons only. An icon you added to a screen yourself is right on the\n  screen, and stands in the editor as the usual icon of a script, scene or automation.\n\n## Tested on\n\nUsed on a Guition 4-inch (480 x 480). On the CYD 2.8-inch and the Guition 10.1-inch it was checked in Tessera's preview\nbench, not on a real screen.\n\n## Problems\n\nOpen an issue in this repository, with your screen model and the plugin's version.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.3.0 - 2026-12-24\n- New: **Button color**, one of the screen's own colors, or no background.\n\n## 0.2.0 - 2026-12-24\n- New: **Show labels**. Off, the buttons show large icons without text.\n- Own labels moved to two fields, separated by `|`. Type the labels you gave the buttons in 0.1.0 again.\n- Automatic shows every icon the screen carries, also the ones you added to it yourself.\n- The icon list shows a small picture beside each name.\n\n## 0.1.0 - 2026-12-24\n- First version: a tile with up to eight buttons for scripts, scenes and automations.\n"
    },
    "image": "store.png"
   },
