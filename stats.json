@@ -4,7 +4,7 @@
   "air_quality": {
    "likes": 17,
    "rating": 4.6,
-   "ratings": 61,
+   "ratings": 62,
    "homes": 55
   },
   "av_wall_panel_controls": {
@@ -22,13 +22,13 @@
   "bt_proxy": {
    "likes": 5,
    "rating": 4.8,
-   "ratings": 35,
+   "ratings": 36,
    "homes": 40
   },
   "buienradar": {
    "likes": 14,
    "rating": 4.1,
-   "ratings": 72,
+   "ratings": 73,
    "homes": 60
   },
   "charades": {
@@ -45,8 +45,8 @@
   },
   "code_lock": {
    "likes": 5,
-   "rating": 4.4,
-   "ratings": 13,
+   "rating": 4.3,
+   "ratings": 14,
    "homes": 19
   },
   "countdown": {
@@ -61,16 +61,10 @@
    "ratings": 6,
    "homes": 6
   },
-  "cronotermostato": {
-   "likes": 1,
-   "rating": null,
-   "ratings": 0,
-   "homes": 2
-  },
   "custom_card": {
    "likes": 47,
    "rating": 4.6,
-   "ratings": 178,
+   "ratings": 179,
    "homes": 131
   },
   "dwd_rain": {
@@ -94,7 +88,7 @@
   "energy_flow_plus": {
    "likes": 5,
    "rating": null,
-   "ratings": 1,
+   "ratings": 2,
    "homes": 4
   },
   "film_stasera": {
@@ -134,7 +128,7 @@
    "homes": 1
   },
   "ma_controller": {
-   "likes": 0,
+   "likes": 1,
    "rating": null,
    "ratings": 0,
    "homes": 2
@@ -154,7 +148,7 @@
   "ora": {
    "likes": 28,
    "rating": 4.8,
-   "ratings": 106,
+   "ratings": 107,
    "homes": 110
   },
   "ov_departures": {
@@ -191,7 +185,7 @@
    "likes": 16,
    "rating": 4.3,
    "ratings": 72,
-   "homes": 52
+   "homes": 53
   },
   "pollen": {
    "likes": 4,
@@ -219,8 +213,8 @@
   },
   "pv_overview": {
    "likes": 9,
-   "rating": 4.6,
-   "ratings": 11,
+   "rating": 4.7,
+   "ratings": 12,
    "homes": 31
   },
   "radio": {
@@ -287,7 +281,7 @@
    "likes": 4,
    "rating": 4.2,
    "ratings": 29,
-   "homes": 32
+   "homes": 33
   },
   "textline": {
    "likes": 0,
@@ -328,14 +322,14 @@
   "voice_assist": {
    "likes": 27,
    "rating": 4.5,
-   "ratings": 90,
+   "ratings": 91,
    "homes": 80
   },
   "waste_collection": {
    "likes": 27,
    "rating": 4.6,
    "ratings": 117,
-   "homes": 85
+   "homes": 86
   },
   "waste_overview": {
    "likes": 15,
@@ -358,7 +352,7 @@
   "wifi_qr": {
    "likes": 18,
    "rating": 4.6,
-   "ratings": 50,
+   "ratings": 51,
    "homes": 37
   },
   "world_clock": {
