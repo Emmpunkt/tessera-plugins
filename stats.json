@@ -134,10 +134,10 @@
    "homes": 1
   },
   "ma_controller": {
-   "likes": 2,
+   "likes": 3,
    "rating": null,
    "ratings": 0,
-   "homes": 4
+   "homes": 5
   },
   "new_music": {
    "likes": 9,
@@ -149,7 +149,7 @@
    "likes": 1,
    "rating": null,
    "ratings": 0,
-   "homes": 3
+   "homes": 2
   },
   "ora": {
    "likes": 28,
@@ -257,7 +257,7 @@
    "likes": 6,
    "rating": 4.6,
    "ratings": 15,
-   "homes": 38
+   "homes": 39
   },
   "status_tile": {
    "likes": 19,
