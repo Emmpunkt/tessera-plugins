@@ -312,6 +312,18 @@ BENCH_ACTIONS = '''    - action: render_settings
                 inside.y1 = std::min(inside.y1, given.y1); inside.y2 = std::max(inside.y2, given.y2);
               }}
               if (w.spot != spot_view::WIDGET) margins(n, inside);
+              // A page of a large screen is read from across the room: words in the smallest font are for under a drawing.
+              if (room.x2 - room.x1 >= tessera::ui::mm(110) && room.y2 - room.y1 >= tessera::ui::mm(60)) {{
+                const lv_font_t *least = tessera::ui::font(tessera::Font::BODY);
+                std::string small;
+                int count = 0;
+                for (const Part &p : n.parts) {{
+                  if (!p.label || !p.own || lv_obj_get_style_text_font(p.o, LV_PART_MAIN) != least) continue;
+                  if (std::count_if(p.text.begin(), p.text.end(), [](char c) {{ return std::isalpha((unsigned char) c); }}) < 4) continue;
+                  if (++count <= 4) small += "[" + p.text.substr(0, 24) + "]";
+                }}
+                if (count) ESP_LOGI("render", "small words tile=%u count=%d %s", (unsigned) w.index, count, small.c_str());
+              }}
               ESP_LOGI("render", "audit tile=%u objects=%d outside=%d cut=%d glyph=%d faint=%d clipped=%d overlap=%d margin=%d notes=%s",
                        (unsigned) w.index, n.objects, n.outside, n.cut, n.glyph, n.faint, n.clipped, n.overlap, n.margin, n.notes.c_str());
             }}
@@ -442,6 +454,7 @@ PORT_OFFSET = 200   # beside run.py's plugin builds (+100), so the two never mee
 REGION = dict(keepalive=120, clock_24h=True, numbers='point', group_min=1, percent_space=False)
 SETTINGS = re.compile(r'settings pages=(\d+)')
 AUDIT = re.compile(r'audit (?:tile=(\d+)|card|saver) objects=(\d+) outside=(\d+) cut=(\d+) glyph=(\d+) faint=(\d+) clipped=(\d+) overlap=(\d+)(?: margin=(\d+))? notes=(.*)$')
+SMALL = re.compile(r'small words tile=(\d+) count=(\d+) (.*?)(?:\x1b.*)?$')
 BOX = re.compile(r'box=(-?\d+),(-?\d+),(-?\d+),(-?\d+)')
 ZONE = 'Europe/Amsterdam'
 SHOWN = re.compile(r'[^a-z0-9_.-]+')
@@ -834,6 +847,7 @@ class Bench(run.Run):
         self.states = {entity: {'state': str(value.get('state', '')), 'attributes': value.get('attributes') or {}}
                        for entity, value in moments(spec.get('states') or {}, spec.get('time_zone') or ZONE, self.now).items()}
         self.read = set()
+        self.small = {}           # tile index -> (how many labels in the smallest font on a large page, some of them)
         self.moves = False        # whether the glass was ever seen not to stand still (render)
         self.saver_shown = None   # the example of preview.yaml's savers on the glass, for its picture
         # What answers a fetch the screen asks for (plugin API 0.27): the app's own code (Plugins.fetch_reply) with its
@@ -1161,6 +1175,9 @@ class Bench(run.Run):
             line = await self.until(lambda l: f'audit {what} ' in l, 5, f'the {what} audit', start)
             return [AUDIT.search(line).groups()]
         await self.until(lambda l: 'audit end' in l, 5, 'the tile audit', start)
+        for line in self.lines[start:]:
+            if match := SMALL.search(line):
+                self.small[int(match[1])] = (int(match[2]), match[3])
         return [AUDIT.search(l).groups() for l in self.lines[start:] if 'audit tile=' in l]
 
     def faults(self, groups, where, names=None):
@@ -1293,7 +1310,12 @@ class Bench(run.Run):
                 names = {i: f'{o[0]["name"]} {o[1]}' for i, o in origins.items() if o}
                 on = '' if own else f'the {grid.columns} x {grid.rows} grid, '
                 start = len(self.lines)
+                self.small = {}
                 self.faults(await self.audit(), f'{on}page {page + 1}, {theme}', names)
+                for tile, (count, some) in self.small.items() if theme == 'light' else ():
+                    self.find('advice', f'{names.get(tile, tile)}, {on}page {page + 1}',
+                              f'{count} in BODY on a large page, which is read from across the room: BODY_LARGE, or HEADLINE '
+                              f'for a value, unless they stand under a drawing: {some}')
                 for i, file in over:
                     area = next((SAFE.search(l).groups()[1:] for l in self.lines[start:] if f'safe tile={i} ' in l), None)
                     if area:
@@ -1730,7 +1752,7 @@ def index_page(out, entry, screens, findings, started, parts_of):
     # What it found
     parts.append(f'<h2>Findings</h2>')
     if findings:
-        order = {'error': 0, 'warning': 1, 'info': 2}
+        order = {'error': 0, 'warning': 1, 'advice': 2, 'info': 3}
         parts.append('<div class="scroll"><table><tr><th></th><th>Screen</th><th>Where</th><th>What</th></tr>')
         for f in sorted(findings, key=lambda f: (order[f['level']], f['screen'])):
             parts.append(f'<tr><td class="{f["level"]}">{f["level"]}</td><td>{e(f["screen"])}</td><td>{e(f["where"])}</td>'
@@ -1904,7 +1926,7 @@ def once(args, folder, screens, esphome, watch=None):
     warnings = sum(f['level'] in ('warning', 'error') for f in findings)
     # The findings that need a change, on the output too: who runs the bench from a terminal (or an assistant) reads
     # them without opening a file.
-    for f in [f for f in findings if f['level'] in ('error', 'warning')][:30]:
+    for f in [f for f in findings if f['level'] in ('error', 'warning', 'advice')][:30]:
         print(f'  {f["level"]}: {f["screen"]}, {f["where"]}: {f["text"]}', flush=True)
     print(f'{len(screens) - failed} of {len(screens)} screens rendered, {warnings} warnings; open {args.out / "index.html"}', flush=True)
     return failed, warnings
