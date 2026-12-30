@@ -1,7 +1,7 @@
 {
  "abi": "ad295c78fb9edc1c",
  "builder": "9609656fc3dde882",
- "built": "2026-12-30T10:44:13Z",
+ "built": "2026-12-30T10:49:33Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
@@ -75,6 +75,12 @@
    "0.9.1": {
     "bytes": 83416,
     "sha256": "5ff3497bfa1121529bccd8b09dbd7e21f4a16dfd99887fa47c4cb3767096183e"
+   }
+  },
+  "datetime_input": {
+   "0.2.5": {
+    "bytes": 57683,
+    "sha256": "37fd9c8d1b96c93a898d40373cdbf04a15f15322754b37dd9b1b40c5bd097ad4"
    }
   },
   "dwd_rain": {
@@ -357,6 +363,9 @@
   },
   "guition_relays": {
    "0.1.0": "guition_relays draws nothing: no tile, card, top bar item or screensaver."
+  },
+  "recover_screensaver": {
+   "0.1.0": "recover_screensaver: __init__.py line 27: plugin.yaml has no entity 'gpio_backlight_pwm' the preview knows."
   },
   "screen_camera": {
    "0.9.0": "screen_camera needs or brings hardware (camera, camera_sensor): it shows on a screen only."
