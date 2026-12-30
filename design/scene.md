@@ -89,9 +89,11 @@ has one mask, its largest soft shape, and the rest of it is discs, strokes and c
 Such columns shade an upright round thing (a glass, a mug, a pot, a trunk): fill it in strips of a few pixels, each a little darker
 towards the sides, with one light strip where the light falls.
 There, three things keep a part from going missing:
-**the thing's mask is made first**, of at most three quarters of it, before `BigWord::fit`, which takes what is left; **its size never comes from what is left**
+**the thing's mask is made first**, of at most three quarters of it, before `BigWord::fit`, which takes what is left (beside a round thing of 96 pixels a word of three letters is 50 high there, beside one of 101 no more than a label); **its size never comes from what is left**
 (`Mask::left()` differs with every other tile on the page); and **it has a plain form** for when its mask was not made (`Mask::made()`):
-`sky.cpp` paints the same moon in rows, without its craters. `ui::card_color()` answers in the tile's own calls and not
+`sky.cpp` paints the same moon in rows, without its craters.
+A headline of two lines is one thing: when one line's mask is not made, both go plain in one font, or a large "stand" stands over a
+tiny "up". `ui::card_color()` answers in the tile's own calls and not
 while the glass is drawn: read it in `create()` and `on_theme()` and keep it. A mask is no part of the manifest's `memory`,
 which counts what LVGL's objects cost. Look at the CYD's pictures for a part that is missing. Do not let LVGL stretch or turn a mask to save memory (`scale_x`,
 `rotation`): one of this kind comes out as noise. A soft glow round a disc is a few rings of `Pen`'s arcs, each a little fainter. Never keep or make a buffer of your own there without a check for `nullptr`: a
@@ -102,7 +104,14 @@ more on the chip, and nothing else is drawn meanwhile. Fill a large soft thing (
 `Mask::fill`: it works out every fourth pixel and only the edges and the texture whole, three to four times as fast, and nobody sees it. A
 line or a dot under five pixels may break up in it: whiskers go over it with `Mask::change` or a `Pen`. Work a drawing out once, when what it
 shows changes, never on a tick. Share one mask between things
-of the same size. A tile, its window and its popup share the CYD's 16 KB: the window draws the plain form there.
+of the same size.
+
+When the thing itself moves (a station over the Earth, a boat, the hand of a clock), keep the large part still in its mask and let only a
+small one travel, painted by `Pen` or `Strips` at its new place: that costs nothing. When the large part has to turn too, work it out
+again only once its move can be seen, a millimetre, and never more often than once in a few minutes.
+
+A scene may run on to the card's edge: `Drawing::over_card()` lays it over the margin too, and gives the place of the words' room and
+the radius of the card's corners. Only the ground does (a night, water, a hill); every word, number and the thing's own face keep to the room. A tile, its window and its popup share the CYD's 16 KB: the window draws the plain form there.
 
 A word or a shape in the hue of its own soft card (blue on `CardColor` blue) is weak. Mix a quarter of ink in it, which reads in both looks:
 `lv_color_mix(ui::color(theme::INK), ui::hue(hue), 56)`.

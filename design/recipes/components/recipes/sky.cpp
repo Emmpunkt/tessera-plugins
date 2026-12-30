@@ -21,6 +21,7 @@ class Night : public Drawing {
  public:
   Box moon, orion, hours;
   tessera::List<Box> words;  // where no star shines through the letters
+  Card card;
   int stars_below = 0;       // stars from the top down to here
 
   // The near side of the moon: a sphere in the sun's light, with its seas where they are and its craters where the light
@@ -71,7 +72,9 @@ class Night : public Drawing {
   }
 
  protected:
-  void paint(const Pen &pen) override {
+  void paint(const Pen &whole) override {
+    // The drawing lies over the whole card, so the stars run on to its edge; all else is placed in the words' room.
+    const Pen pen{whole.layer, whole.ox + card.left, whole.oy + card.top};
     const lv_color_t ink = ui::color(theme::INSTRUMENT_INK), ground = ui::color(theme::INSTRUMENT);
     field(pen, ink);
     if (orion.h) constellation(pen, ink);
@@ -115,13 +118,17 @@ class Night : public Drawing {
   }
   // The same stars every night, so a repaint moves none of them.
   void field(const Pen &pen, lv_color_t ink) const {
-    const int w = lv_obj_get_width(obj_), step = ui::mm(7);
+    const int step = ui::mm(7), left = -card.left, right = card.w - card.left, top = -card.top;
     uint32_t seed = 7;
     const auto next = [&seed](int n) { return int((seed = seed * 1103515245u + 12345u) >> 16) % std::max(1, n); };
-    for (int y = 0; y < stars_below; y += step)
-      for (int x = 0; x < w; x += step) {
+    const auto corner = [&](int x, int y) {  // outside the card's round corners?
+      const int dx = card.corner - std::min(x - left, right - 1 - x), dy = card.corner - (y - top);
+      return dx > 0 && dy > 0 && dx * dx + dy * dy > card.corner * card.corner;
+    };
+    for (int y = top; y < stars_below; y += step)
+      for (int x = left; x < right; x += step) {
         const int sx = x + next(step), sy = y + next(step), size = 1 + (next(5) == 0) + (ui::px(4) > 4), pale = 60 + next(130);
-        if (sx >= w - size || sy >= stars_below - size) continue;
+        if (sx >= right - size || sy >= stars_below - size || corner(sx, sy) || corner(sx + size, sy)) continue;
         const float dx = sx - moon.x - moon.w / 2.0f, dy = sy - moon.y - moon.w / 2.0f;
         if (dx * dx + dy * dy < moon.w * moon.w * 0.31f) continue;
         bool free = true;
@@ -159,7 +166,7 @@ class Sky : public tessera::Tile {
     parent_ = c.parent;
     ui::set_card_color(tessera::CardColor::INSTRUMENT);
     night_.make(parent_);
-    night_.place(0, 0, w_, h_);
+    night_.card = night_.over_card();
     const bool flat = shape_ == Shape::CELL || shape_ == Shape::WIDE;
     name_ = say("tonight", flat ? Font::BODY : Font::TITLE, flat ? theme::MUTED : theme::INK);
     hero_.make(parent_, theme::INK, theme::INSTRUMENT_INK);

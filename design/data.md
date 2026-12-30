@@ -8,7 +8,7 @@ name without a legend is the wrong one.
 | A value that moves over time: a price, a temperature, a tide | `ui::graph` | bars, dots on every point, an axis |
 | An amount in each hour, day, month: rain, power, steps | `ui::bars`, `now` on this one | a line (an hour's rain is no point on a curve) |
 | A price per hour somebody acts on | `ui::bars` in grey with `hues` and `now`: the cheap hours green, this hour ink, the others rest pale; the words say until when. Or the day as a clock (`scene.md`) | red, yellow and green bars |
-| The least and the most of each day | `ui::level` with `from`, a row a day on one scale; or `ui::bars` with `floors` | two lines |
+| The least and the most of each day | `ui::level` with `from`, a row a day on one scale (temperatures: `range` with `Scale::COLD_TO_WARM`, so each degree has its own colour in every week, `week.cpp`); or `ui::bars` with `floors` | two lines |
 | A share of something whole: a goal, a tank, a battery | `ui::ring` with the reading in it; `ui::level` in a cell | a pie |
 | A reading on a scale everybody knows: UV, air quality, pollen | `ui::level` with `scale`; the word beside the number | a number alone |
 | Steps on the way: a parcel, a wash | `ui::level` with `steps`, and the step's name as the hero | five icons with five names |

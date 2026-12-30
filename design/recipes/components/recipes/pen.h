@@ -102,6 +102,23 @@ class Drawing {
     lv_obj_set_pos(obj_, x, y);
     lv_obj_set_size(obj_, w, h);
   }
+  // Over the whole card and not only the room inside its margin: a night, water, a hill that runs on to the edge. 0, 0 is
+  // then the card's own corner, and the room of the words starts at `left`, `top`. The card is round at its corners
+  // (`corner` is the radius) and cuts nothing off: leave what lies outside them empty.
+  struct Card { int left = 0, top = 0, w = 0, h = 0, corner = 0; };
+  Card over_card() {
+    lv_obj_t *room = lv_obj_get_parent(obj_), *card = lv_obj_get_parent(room);
+    lv_obj_update_layout(card);
+    lv_area_t in, out;
+    lv_obj_get_coords(room, &in);
+    lv_obj_get_coords(card, &out);
+    Card c{std::max<int>(0, in.x1 - out.x1), std::max<int>(0, in.y1 - out.y1)};
+    c.w = std::max(lv_area_get_width(&in), lv_area_get_width(&out));
+    c.h = std::max(lv_area_get_height(&in), lv_area_get_height(&out));
+    c.corner = std::min<int>(lv_obj_get_style_radius(card, LV_PART_MAIN), std::min(c.w, c.h) / 2);
+    place(-c.left, -c.top, c.w, c.h);
+    return c;
+  }
   void again() { if (obj_) lv_obj_invalidate(obj_); }
   void show(bool there) { ui::show(obj_, there); }
 
@@ -296,8 +313,9 @@ class BigWord : public Drawing {
     }
     mask_.drop();
     if (scale <= 0) return plain(line, w, h);
-    const float limit = std::sqrt(float(Mask::left()) / ((x2_ - x1_) * (y2_ - y1_)));
-    scale = std::min(scale, limit * 0.94f);
+    // As large as the memory that is left lets it be, its soft edge counted: (a * scale + rim) * (b * scale + rim) pixels.
+    const float a = x2_ - x1_, b = y2_ - y1_, rim = 2 * PAST + 1, half = rim * (a + b) / 2;
+    scale = std::min(scale, (std::sqrt(half * half + a * b * std::max(0.0f, float(Mask::left()) - rim * rim)) - half) / (a * b));
     // A font of the largest digits is drawn as it is: enlarging that costs more memory than it brings.
     if (scale < 1.12f || (scale < 1.4f && face_ != Font::VALUE && face_ != Font::DIGITS)) return plain(line, w, h);
     is_label_ = false;
