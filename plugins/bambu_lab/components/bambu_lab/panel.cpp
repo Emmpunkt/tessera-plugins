@@ -259,8 +259,8 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   if (keyed) corner_key(x + w - side, y, side);
   const int right = keyed ? w - side - ui::mm(2) : corner_ ? w - corner_ - ui::mm(2) : w;
   int top = y, bottom = y + h;
-  // The sign stands before the name, or where it would stand; a narrow tile has no line for it, and says what helps in its colour.
-  const bool low = h < tight + small + air + ui::mm(6), tinted = alarm() && !signed_ && low && printer_->state() != Printer::PRINTING;
+  // The sign stands before the name, or where it would stand; a low room has no line for that, and has it before the last line.
+  const bool low = h < tight + small + air + ui::mm(6);
   const int mark = alarm() && !signed_ && !low ? sign(x, y + small / 2) : 0;
   if (mark) top = y + small + air;
   // The name goes first when the answer would get small, or when the key leaves it no room.
@@ -268,10 +268,10 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
     text(name_, quiet, said_.name);
     top = ui::put(name_, x + mark, y, right - mark) + air;
   }
-  const auto stand = [&](lv_obj_t *label, Font f, const std::string &says, theme::Role role) {
+  const auto stand = [&](lv_obj_t *label, Font f, const std::string &says, theme::Role role, int in = 0) {
     text(label, f, says, role);
     bottom -= ui::cap_height(f);
-    ui::put(label, x, bottom, w);
+    ui::put(label, x + in, bottom, (corner_ && bottom - air < y + corner_ ? right : w) - in);  // a line beside the light ends before it
     bottom -= air;
   };
   // The layer has no column of its own, so it stands here.
@@ -286,9 +286,10 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
     if (more) ui::set_color(left_, alarm_hue());
   }
   if (!when.empty()) {
-    const Font f = ui::text_width(when, under) <= w ? under : ui::text_width(when, Font::BODY_LARGE) <= w ? Font::BODY_LARGE : Font::BODY;
-    stand(when_, f, when, theme::INK);
-    if (tinted || unsaid) ui::set_color(when_, alarm_hue());
+    const int in = alarm() && !signed_ && low ? sign(x, bottom - ui::cap_height(under) / 2) : 0;
+    const Font f = ui::text_width(when, under) <= w - in ? under : ui::text_width(when, Font::BODY_LARGE) <= w - in ? Font::BODY_LARGE : Font::BODY;
+    stand(when_, f, when, theme::INK, in);
+    if (unsaid) ui::set_color(when_, alarm_hue());
   }
   // Beside the key it may be as high as the room; under it as wide. The larger of the two.
   const int foot = bottom - ui::px(3), below = y + side + air;
