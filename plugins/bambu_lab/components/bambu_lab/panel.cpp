@@ -231,7 +231,13 @@ void Panel::model(int x, int y, int side) {
 }
 void Panel::ask_model() {
   const std::string address = printer_->model(roomy::plain(cover_));
-  if (address_ != address.c_str()) address_ = address.c_str(), ui::set_picture(place_, address, tessera::Fit::CONTAIN);
+  if (address_ == address.c_str()) return;
+  // The app draws each step beside Home Assistant, often on a small computer, and nobody sees a print grow by the second: once a
+  // minute at most, and at once when it starts, stops or is done.
+  const uint32_t now = tessera::epoch();
+  if (!address_.empty() && printer_->state() == drawn_ && now < drawn_at_ + 60) return;
+  drawn_ = printer_->state(), drawn_at_ = now;
+  address_ = address.c_str(), ui::set_picture(place_, address, tessera::Fit::CONTAIN);
 }
 
 // The name on top; on the foot when it is done and how long still; between them the answer, as large as it goes.

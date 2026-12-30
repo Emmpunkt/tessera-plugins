@@ -63,7 +63,8 @@ class Panel {
   tessera::Text cover_, address_;
   bool no_picture_ = false, layer_shown_ = false, large_ = false;
   int corner_ = 0;  // what the light's key takes of the first line
-  uint32_t sure_ = 0, painted_ = 0;
+  uint32_t sure_ = 0, painted_ = 0, drawn_at_ = 0;
+  Printer::State drawn_ = Printer::UNSET;  // of the model that was asked for last
   Said said_;
   Hue hue_ = Hue::GREY;
   lv_obj_t *place_{}, *name_{}, *number_{}, *when_{}, *left_{}, *line_{}, *graph_[2]{}, *track_{}, *knob_{}, *choice_[CHOICES]{};
