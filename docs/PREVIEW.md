@@ -155,7 +155,7 @@ python3 tools/preview.py plugins/<id> --strict    # or from the plugin's folder:
 | `plugin`, `version`, `rendered` | The plugin and when the bench ran. |
 | `adds` | What the plugin adds: `tiles` (id, name, sizes, data, memory: the manifest's), `cards`, `bar_items`, `tap_actions`, `savers` (id, name, step, pictures, taps, moves, memory), `settings_entities`, `settings_rows`, `questions`, `actions`, `api_0_9` (it uses a part of plugin API 0.9), and `mismatches` between manifest and code. |
 | `screens[]` | Each screen: `key`, `title`, `width`, `height`, `dpi`, `look`, `error` when it failed, and its `views`. |
-| `screens[].views[]` | Each grid of it: `grid`, `folder` (empty for its own grid), `tiles[]` (`name`, `span` as `2x1`, `size`, `px`, the `light` and `dark` file), `cards[]`, `taps[]` (with the `actions` a tap asked Home Assistant for), `bar`, `bar_icon`, `savers[]` (`key`, `name`, `id`, `step`, the `light` and `dark` file; on the screen's own grid), `settings[]`, `pages[]`. |
+| `screens[].views[]` | Each grid of it: `grid`, `folder` (empty for its own grid), `tiles[]` (`name`, `span` as `2x1`, `size`, `px`, its `page`, `place: column` in the side column, the `light` and `dark` file), `cards[]`, `taps[]` (with the `actions` a tap asked Home Assistant for), `bar`, `bar_icon`, `savers[]` (`key`, `name`, `id`, `step`, the `light` and `dark` file; on the screen's own grid), `settings[]`, `pages[]`. |
 | `findings[]` | `level` (`error`, `warning`, `advice` or `info`), `screen`, `where` and `text`. Fix every `error` and `warning`; an `advice` is printed too and stops nothing: words in the smallest font on a large page, which is read from across the room; an `info` says what was not shown and why. |
 
 ## preview.yaml: the data your plugin is shown with
@@ -251,6 +251,13 @@ time_zone: Europe/Amsterdam    # the zone of the moments below (default Europe/A
   `permissions.network` does not name, gets a warning and no picture. A print (`model:`, 0.40) is drawn by the app's own
   code from the file of its entity and of its `above`.
 - Never put a secret here: the file is shared with your plugin.
+
+### A tile for the side column
+
+A tile whose `places` name the column and not the grid (plugin API 0.36) is benched where it stands: in the side column,
+as wide as the column of that glass whatever width `sizes` names, each size on a page of its own, the first with a few
+tiles of Tessera's own beside it. Of the four default screens only the 10-inch has a column; the others say so in an
+`info`. `--board waveshare7` adds the smallest glass that has one.
 
 ### A tap further
 

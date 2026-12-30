@@ -17,7 +17,7 @@ critique you go through with your own pictures after every bench.
    - *A device to work like any other* (a mower, a valve, an oven), or a person who asks that it fits with the rest: Tessera's own look,
      one to one. Start from `device`, read [design/native.md](design/native.md).
    - *Something serious to read or set* (an alarm, a price, a charger, a printer): figures and controls, beautiful in their function,
-     as Apple would make it. Start from the nearest of `coin_watch`, `wake_up` and `kitchen_timer`, or a recipe of `design/recipes/`.
+     as Apple would make it. Start from the nearest of `coin_watch`, `wake_up`, `kitchen_timer` and `desk_height`, or a recipe of `design/recipes/`.
    - *Something to smile at* (a plant, a cat, coffee, the space station): the tile is the thing itself. Start from the nearest picture example.
 2. **Read** [design/SKILL.md](design/SKILL.md) and answer its six sentences. Then the page of the data you need (the table below).
 3. **Start from what is good already:** `python3 tools/new_plugin.py --list`, then `python3 tools/new_plugin.py <id> --from <example>`.
@@ -287,12 +287,14 @@ plugin that needs or brings audio or a camera does not build on the bench: say s
 assistant", has the exit codes, the files and the fields of `summary.json`.
 
 **The picture comes last.** When the bench ends without a warning, run `tools/store_image.py`: it writes `store.png`
-from the 10-inch, the 4-inch square and the CYD. `--from plugins/<id>/.preview` takes the pictures of the bench run you
-just made (its four default screens include those three), so it takes seconds; without it, it benches them again.
+from the 10-inch, the 4-inch square and the CYD (for the side column from the 10-inch alone). `--from
+plugins/<id>/.preview` takes the pictures of the bench run you just made (its four default screens include those three),
+so it takes seconds; without it, it benches them again.
 Then open `store.png` and look: the name on one line or two, the summary whole (it is cut with an ellipsis only when
 three lines of the smallest size do not hold it), and pages that show the plugin with data, not waiting. What it does
-with each kind of plugin: tiles fill the three screens; a card shows on the square screen; a plugin with only settings
-shows its settings page with its icon; items in the top bar get a loupe over the bar; a plugin of hardware the bench
+with each kind of plugin: tiles fill the three screens; a tile for the side column alone (`places: [column]`) shows in
+the column of the 10-inch, with what a tap on it opens in front; a card shows on the square screen; a plugin with only
+settings shows its settings page with its icon; items in the top bar get a loupe over the bar; a plugin of hardware the bench
 cannot build (audio, a camera, Bluetooth) gets its icon, large, which is right for it. `check.py` reminds you while
 `store.png` is missing, and checks it once it is there (a PNG of 16:9, at most 1 MB). Commit it with the plugin; a
 plugin in a repository of its own publishes it with its next release.

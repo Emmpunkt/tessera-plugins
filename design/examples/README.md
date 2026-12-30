@@ -33,6 +33,12 @@ Start here for something set with a finger that runs on the screen itself, one o
 
 ![Kitchen timer on four screens, light and dark](pictures/kitchen_timer.png)
 
+### [desk_height](desk_height)
+
+Start here for a machine that moves to a place: a desk, a blind, a valve, a heat pump; drag, presets, stop.
+
+![Desk height on four screens, light and dark](pictures/desk_height.png)
+
 ## To smile at
 
 The tile is the thing it is about. One thing with depth, the rest flat.
@@ -84,6 +90,12 @@ Start here for the sky, a globe, something that travels over it; needs the dark 
 Start here for a way from here to there with something on it: a road, a line, a delivery.
 
 ![Traffic on four screens, light and dark](pictures/traffic.png)
+
+### [slept_well](slept_well)
+
+Start here for several people or things compared, with their letters as the picture.
+
+![Slept well on four screens, light and dark](pictures/slept_well.png)
 
 ### [bathroom_free](bathroom_free)
 

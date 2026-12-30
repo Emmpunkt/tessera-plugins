@@ -5,13 +5,13 @@
    "likes": 17,
    "rating": 4.6,
    "ratings": 62,
-   "homes": 56
+   "homes": 57
   },
   "av_wall_panel_controls": {
-   "likes": 5,
+   "likes": 6,
    "rating": 4.8,
    "ratings": 12,
-   "homes": 31
+   "homes": 30
   },
   "birthdays": {
    "likes": 3,
@@ -26,10 +26,10 @@
    "homes": 41
   },
   "buienradar": {
-   "likes": 14,
+   "likes": 15,
    "rating": 4.1,
    "ratings": 74,
-   "homes": 60
+   "homes": 59
   },
   "charades": {
    "likes": 0,
@@ -61,6 +61,12 @@
    "ratings": 6,
    "homes": 6
   },
+  "cronotermostato": {
+   "likes": 1,
+   "rating": null,
+   "ratings": 0,
+   "homes": 2
+  },
   "custom_card": {
    "likes": 47,
    "rating": 4.6,
@@ -74,7 +80,7 @@
    "homes": 43
   },
   "electricity_price": {
-   "likes": 10,
+   "likes": 11,
    "rating": 4.6,
    "ratings": 33,
    "homes": 36
@@ -128,10 +134,10 @@
    "homes": 1
   },
   "ma_controller": {
-   "likes": 1,
+   "likes": 3,
    "rating": null,
    "ratings": 0,
-   "homes": 4
+   "homes": 5
   },
   "new_music": {
    "likes": 9,
@@ -140,7 +146,7 @@
    "homes": 37
   },
   "nos_news": {
-   "likes": 0,
+   "likes": 1,
    "rating": null,
    "ratings": 0,
    "homes": 3
@@ -206,7 +212,7 @@
    "homes": 19
   },
   "printer_monitor": {
-   "likes": 2,
+   "likes": 3,
    "rating": 4.8,
    "ratings": 4,
    "homes": 19
@@ -238,7 +244,7 @@
   "screen_camera": {
    "likes": 43,
    "rating": 4.7,
-   "ratings": 204,
+   "ratings": 205,
    "homes": 144
   },
   "sd_photos": {
@@ -251,7 +257,7 @@
    "likes": 6,
    "rating": 4.6,
    "ratings": 15,
-   "homes": 38
+   "homes": 39
   },
   "status_tile": {
    "likes": 19,
@@ -296,7 +302,7 @@
    "homes": 84
   },
   "timers": {
-   "likes": 18,
+   "likes": 19,
    "rating": 4.6,
    "ratings": 71,
    "homes": 70
@@ -304,8 +310,8 @@
   "toothbrush": {
    "likes": 6,
    "rating": 4.6,
-   "ratings": 16,
-   "homes": 10
+   "ratings": 17,
+   "homes": 11
   },
   "utility_stats": {
    "likes": 1,
@@ -317,7 +323,7 @@
    "likes": 6,
    "rating": 4.8,
    "ratings": 23,
-   "homes": 26
+   "homes": 27
   },
   "voice_assist": {
    "likes": 27,
@@ -326,7 +332,7 @@
    "homes": 80
   },
   "waste_collection": {
-   "likes": 27,
+   "likes": 28,
    "rating": 4.6,
    "ratings": 117,
    "homes": 86

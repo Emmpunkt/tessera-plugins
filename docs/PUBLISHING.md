@@ -219,7 +219,9 @@ the plugin's card and large above its details; without one the card shows the pl
 
   It lays each page out from the bench's pictures of the tiles, with the first examples of `preview.yaml` first, so put
   the example that shows the plugin best at the top. A plugin with a card shows the card a tap opens on the square
-  screen. A plugin without tiles (a function, hardware) has nothing for it to show: make a picture of your own.
+  screen. A plugin for the side column alone (`places: [column]`) shows on no small screen: it gets the 10-inch one with
+  its first example in the column, and in front of it what a tap on that opens. A plugin without tiles (a function,
+  hardware) has nothing for it to show: make a picture of your own.
 - A plugin in the list that has something on the glass uses the picture this tool makes, not one of its own. Only a
   plugin the tool has nothing to show for brings its own: show what the plugin does, keep words few and large, and leave
   out what is not true of the plugin: the name of a product it does not support, a feature it does not have.

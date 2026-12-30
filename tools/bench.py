@@ -863,10 +863,77 @@ def examples_of(entry, spec):
     return out
 
 
-def layout_of(entry, examples, grid):
-    """(record, compiled tiles, [(example, span)] by tile index, bars, left out with whether only the pages were full) of the bench's layout on this grid:
-    every example at every span this grid takes, packed in order."""
+# The side column of a page (the editor's sidebar): what a glass has room for, as Tessera's spot_rule.h has it.
+WIDE_MM, COLUMN_MM = 145, 52
+
+
+def column_of(screen, grid):
+    """How many of the grid's columns the side column takes on this glass, 0 for a glass too narrow for one."""
+    width = int(screen.width * 25.4 / screen.dpi)
+    if width < WIDE_MM:
+        return 0
+    return next((n for n in range(1, grid.columns) if n * width // grid.columns >= COLUMN_MM), 0)
+
+
+def only_column(kind):
+    """Whether a tile stands in the side column and never on the page's own grid (plugin API 0.36, `places`)."""
+    places = kind.get('places') or ['grid']
+    return 'column' in places and 'grid' not in places
+
+
+# Tessera's own tiles beside the column on its first page, so a tile of the column is seen where it will stand: entity,
+# name, state, attributes, options, columns. A home nobody lives in.
+_DIM = {'supported_color_modes': ['brightness'], 'color_mode': 'brightness'}
+BESIDE = [
+    ('climate.living_room', 'Heating', 'heat', {'current_temperature': 19.5, 'temperature': 21, 'hvac_action': 'heating', 'min_temp': 16,
+     'max_temp': 30, 'target_temp_step': 0.5, 'hvac_modes': ['off', 'heat'], 'supported_features': 385}, {'icon': 'radiator'}, 2),
+    ('light.dining_table', 'Dining table', 'on', {'brightness': 184, **_DIM}, {'icon': 'lamp'}, 1),
+    ('light.sofa', 'Sofa', 'off', _DIM, {'icon': 'floor-lamp'}, 1),
+    ('light.kitchen', 'Kitchen', 'on', {'brightness': 90, **_DIM}, {'icon': 'light-recessed'}, 1),
+    ('lock.front_door', 'Front door', 'locked', {}, {}, 1),
+    ('cover.curtains', 'Curtains', 'open', {'current_position': 80, 'device_class': 'curtain', 'supported_features': 15}, {'icon': 'curtains'}, 2),
+    ('switch.coffee', 'Coffee', 'off', {}, {'icon': 'coffee-maker'}, 1),
+    ('sensor.living_room', 'Living room', '21.5', {'unit_of_measurement': '\u00b0C', 'device_class': 'temperature', 'state_class': 'measurement'},
+     {'icon': 'thermometer'}, 1),
+    ('light.hall', 'Hall', 'on', {'brightness': 255, **_DIM}, {'icon': 'lightbulb'}, 1),
+    ('switch.desk', 'Desk', 'on', {}, {'icon': 'power-socket-eu'}, 1),
+    ('light.bedroom', 'Bedroom', 'off', _DIM, {'icon': 'lamp'}, 1),
+    ('lock.back_door', 'Back door', 'locked', {}, {}, 1),
+    ('light.garden', 'Garden', 'on', {'brightness': 120, **_DIM}, {'icon': 'lightbulb'}, 1),
+    ('switch.fan', 'Fan', 'off', {}, {'icon': 'fan'}, 1),
+]
+
+
+def beside_column(grid, column, start):
+    """BESIDE on the cells the column leaves free of the page that starts at slot `start`, filled in reading order."""
+    out, free = [], {(row, at) for row in range(grid.rows) for at in range(column, grid.columns)}
+    for entity, name, _, _, options, wide in BESIDE:
+        spot = next(((row, at) for row, at in sorted(free) if all((row, at + n) in free for n in range(wide))), None)
+        if spot:
+            free -= {(spot[0], spot[1] + n) for n in range(wide)}
+            out.append({'entity': entity, 'name': name, 'options': {**options, 'size': 'wide' if wide == 2 else 'single'},
+                        'slot': start + spot[0] * grid.columns + spot[1]})
+    return out
+
+
+def column_spans(example, column, grid):
+    """The sizes of a tile of the column: always as wide as the column, as high as each size asks and the column is."""
+    low, high = (int(example['kind'][key].split('x')[0]) for key in ('min', 'max'))
+    if not low <= column <= high:
+        return []
+    rows = [min(int(span.split('x')[1]), grid.rows) for span in example['spans'] if re.fullmatch(r'\d+x\d+', span)]
+    return [f'{column}x{high}' for high in dict.fromkeys(rows)]
+
+
+def layout_of(entry, examples, grid, column=0):
+    """(record, compiled tiles, [(example, span)] by tile index, bars, left out with whether only the pages were
+    full) of the bench's layout on this grid:
+    every example at every span this grid takes, packed in order. A tile made for the side column alone stands there,
+    `column` columns wide, on a page of its own for each size, the first with tiles of Tessera's beside it (they have no
+    example); a glass without a column (0) shows none."""
     wanted, left = [], []
+    sided = [example for example in examples if only_column(example['kind'])]
+    examples = [example for example in examples if not only_column(example['kind'])]
     for example in examples:
         for span in example['spans']:
             name = 'full' if span in ('full', 'takeover') else size_name(*(int(n) for n in span.split('x')), grid, example['kind'].get('full'))
@@ -885,8 +952,24 @@ def layout_of(entry, examples, grid):
             left.append((*origin, True))
             continue
         kept.append((dict(tile, slot=slot), origin))
+    first = page = max((grid.page_of(slot) + 1 for slot in (tile['slot'] for tile, _ in kept)), default=0)
+    beside = []
+    for example, span in ((e, s) for e in sided if column for s in column_spans(e, column, grid)):
+        if page >= grid.pages:
+            left.append((example, span, True))
+            continue
+        options = {'size': size_name(*(int(n) for n in span.split('x')), grid), 'plugin': dict(example.get('options') or {})}
+        if example.get('entity'):
+            options['plugin_entity'] = example['entity']
+        kept.append(({'entity': f'plugin:{entry.id}.{example["kind"]["id"]}', 'name': example['name'], 'options': options,
+                      'slot': page * grid.slots}, (example, span)))
+        beside = beside or beside_column(grid, column, page * grid.slots)
+        page += 1
     title = 'Home'
-    record = send_layout.migrate_legacy(dict(title=title, tiles=[tile for tile, _ in kept]), grid)
+    record = send_layout.migrate_legacy(dict(title=title, tiles=[tile for tile, _ in kept] + beside), grid)
+    for n in range(first, page):
+        record['layout']['pages'][n]['sections'] = [{'id': f'5ec7{n:012x}', 'place': 'widgets', 'placement': {
+            'column': 0, 'row': 0, 'columns': column, 'rows': grid.rows}}]
     compiled = send_layout.compile_tiles(record['layout'], grid)
     # compile_tiles keeps the order of the slots, which is the order they were packed in
     by_slot = {tile['slot']: origin for tile, origin in kept}
@@ -900,7 +983,11 @@ async def messages(app, compiled, origins, spec, now):
     """The state message of every tile, as the app shapes it, from preview.yaml's answers (or the services)."""
     zone = spec.get('time_zone') or ZONE
     out = []
+    home = {entity: {'state': state, 'attributes': attributes} for entity, _, state, attributes, *_ in BESIDE}
     for i, tile in enumerate(compiled):
+        if tile['entity'] in home:   # Tessera's own, beside the column
+            out.append(send_layout.state_message(i, tile, home))
+            continue
         example = (origins.get(i) or ({}, None))[0]
         if isinstance(app.fetcher, SampleFetcher):
             app.fetcher.answers = moments({**(spec.get('answers') or {}), **(example.get('answers') or {})}, zone, now)
@@ -1407,7 +1494,11 @@ class Bench(run.Run):
         view = {'screen': self.screen.key, 'grid': f'{grid.columns} x {grid.rows}', 'folder': name, 'tiles': [],
                 'pages': [], 'taps': [], 'cards': [], 'bar': None, 'settings': []}
         self.views.append(view)
-        record, compiled, origins, bars, left = layout_of(self.entry, examples, grid)
+        column = column_of(self.screen, grid)
+        if not column and any(only_column(example['kind']) for example in examples):
+            self.find('info', 'side column', 'this glass has no side column (a screen of 7 inches or more, lying down, has '
+                      'one), and the tile stands nowhere else')
+        record, compiled, origins, bars, left = layout_of(self.entry, examples, grid, column)
         for full in (True, False):
             spans_left = {}
             for example, span, only_full in left:
@@ -1419,7 +1510,8 @@ class Bench(run.Run):
                           if full else f'not on a {grid.columns} x {grid.rows} grid: it does not take that size there')
         if not compiled:
             if self.entry.manifest['tiles']:
-                self.find('warning', 'tiles', f'no tile of the plugin fits a {grid.columns} x {grid.rows} grid')
+                if column or not all(only_column(kind) for kind in self.entry.manifest['tiles']):
+                    self.find('warning', 'tiles', f'no tile of the plugin fits a {grid.columns} x {grid.rows} grid')
             elif self.entry.manifest['bar_items'] and own:
                 await self.bar_only(record, bars, out, view)
             return
@@ -1451,15 +1543,17 @@ class Bench(run.Run):
                 view['pages'].append({'file': f'{shot}.png', 'theme': theme, 'page': page + 1})
                 over = []   # the tiles on it that take the page over, and their pictures
                 for i, tile in enumerate(compiled):
-                    if grid.page_of(tile['slot']) != page:
+                    if grid.page_of(tile['slot']) != page or not origins.get(i):
                         continue
                     if theme == 'light':
                         boxes[i] = await self.box(i)
                     centre, area = boxes[i]
                     if not area:
                         continue
-                    top = area[1] if top is None else min(top, area[1])
                     example, span = origins[i]
+                    sided = only_column(example['kind'])
+                    if not sided:   # the column starts at the glass's top, beside the bar
+                        top = area[1] if top is None else min(top, area[1])
                     file = f'tile-{example["key"]}-{span}-{theme}.png'
                     pad = max(image.size) if span == 'takeover' else 3   # a tile that takes the page over is the page
                     image.crop((max(0, area[0] - pad), max(0, area[1] - pad), min(image.width, area[2] + pad + 1),
@@ -1467,7 +1561,8 @@ class Bench(run.Run):
                     entry = next((t for t in view['tiles'] if t['index'] == i), None)
                     if not entry:
                         entry = {'index': i, 'example': example['key'], 'name': example['name'], 'span': span,
-                                 'size': tile['options'].get('size'), 'px': [area[2] - area[0] + 1, area[3] - area[1] + 1]}
+                                 'size': tile['options'].get('size'), 'px': [area[2] - area[0] + 1, area[3] - area[1] + 1],
+                                 'page': page + 1, **({'place': 'column'} if sided else {})}
                         view['tiles'].append(entry)
                     entry[theme] = file
                     if span == 'takeover' and theme == 'light':
@@ -1594,7 +1689,7 @@ class Bench(run.Run):
                                          'actions': self.actions[heard:]})
                 else:
                     self.find('info', f'the tap on {example["name"]} {span}', f'tap {step} at {x}, {y} changed nothing on this glass')
-            if example.get('then'):
+            if example.get('then') or only_column(example['kind']):
                 # A popup goes on a tap beside its card: the glass's own corner.
                 await self.tap(2, self.screen.height - 3)
                 await asyncio.sleep(0.4)
@@ -1770,7 +1865,7 @@ class Bench(run.Run):
     async def stay(self, app, examples, grid):
         """The window stays: a person taps and swipes it with the mouse, the data goes again every 15 s as the app's loop
         sends it, until Ctrl-C or, with --watch, a change in the plugin's files."""
-        record, compiled, origins, bars, _ = layout_of(self.entry, examples, grid)
+        record, compiled, origins, bars, _ = layout_of(self.entry, examples, grid, column_of(self.screen, grid))
         await self.sender.synchronize(self.inbox.object_id, record, REGION, await messages(app, compiled, origins, self.spec, self.now), bars)
         await self.call('render_page', page=0)
         print(f'{self.screen.key}: the window is yours, tap and swipe it with the mouse; Ctrl-C to stop', flush=True)

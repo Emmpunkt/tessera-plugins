@@ -150,4 +150,5 @@ A unit stands **beside** its number ("48 min"). It goes **under** it in two case
 the number gets a step larger for it. Never both, and the same way in every size of one kind.
 
 The digit fonts hold digits and `- . , :` alone (`DIGITS` also `° %`): put a currency or a unit in `ui::set_value`'s `unit`,
-and `ui::fit` finds the largest that holds the number. On a 10-inch page nothing is smaller than `BODY_LARGE`, the hours under a drawing neither.
+and `ui::fit` finds the largest that holds the number. A long dash (–) is not among them: it draws an empty box. While there is no value,
+hide the number and let words say why, large, where the number stood. On a 10-inch page nothing is smaller than `BODY_LARGE`, the hours under a drawing neither.

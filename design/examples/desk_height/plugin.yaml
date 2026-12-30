@@ -1,0 +1,30 @@
+# The two heights somebody works at. They stay in the screen, and Home Assistant sees them too.
+number:
+  - platform: template
+    id: desk_height_sitting
+    name: "Desk sitting height"
+    icon: mdi:chair-rolling
+    optimistic: true
+    min_value: 55
+    max_value: 130
+    step: 1
+    initial_value: 72
+    restore_value: true
+    unit_of_measurement: cm
+    entity_category: config
+  - platform: template
+    id: desk_height_standing
+    name: "Desk standing height"
+    icon: mdi:human-handsup
+    optimistic: true
+    min_value: 55
+    max_value: 130
+    step: 1
+    initial_value: 112
+    restore_value: true
+    unit_of_measurement: cm
+    entity_category: config
+
+desk_height:
+  sitting: desk_height_sitting
+  standing: desk_height_standing

@@ -1,0 +1,22 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {
+    "all_but": "All but {a}",
+    "everybody": "All slept well",
+    "hours": "{a} h",
+    "hours_minutes": "{a} h {b}",
+    "log": "Like a log",
+    "nobody": "Nobody slept",
+    "none": "No night yet",
+    "not_many": "Not {n} of us",
+    "not_two": "Not {a} and {b}",
+    "slept_in": "Slept in",
+    "through": "Slept through",
+    "woke": "Up once | Up {n} times"
+  },
+  "app": {
+    "name": "Slept well",
+    "summary": "A letter Z for everybody's night: wide when it was long, crumpled when it was bad.",
+    "slept": "How we slept"
+  }
+}
