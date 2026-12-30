@@ -1,0 +1,13 @@
+# What a screen gets when it takes this plugin: the timer, and one setting that is kept on the screen and shown in Home
+# Assistant, on the screen's settings page and in the editor.
+switch:
+  - platform: template
+    id: pomodoro_popup
+    name: "Pomodoro popup"
+    icon: mdi:timer-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
+pomodoro:
+  popup: pomodoro_popup

@@ -1,0 +1,39 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {
+    "name": "Kitchen timer",
+    "tap": "Tap to start",
+    "tap_slide": "Tap or slide",
+    "tap_turn": "Tap or turn",
+    "start": "Start",
+    "timer": "{n} min timer",
+    "second": "Second timer",
+    "n_min": "{n} min",
+    "n_sec": "{n} sec",
+    "ready_at": "Ready at {time}",
+    "ready": "Ready",
+    "since": "Since {time}",
+    "ago": "{n} min ago",
+    "off": "Off",
+    "paused": "Paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "more": "1 more min",
+    "more_brief": "+1 min"
+  },
+  "app": {
+    "name": "Kitchen timer",
+    "summary": "The time left, large enough to read from the stove. Slide or turn to set it, or tap 1, 5 or 10 minutes.",
+    "tile_name": "Kitchen timer",
+    "tile_example": "23:10, ready at 18:42",
+    "card_name": "Timers",
+    "bar_left": "Time left",
+    "bar_example": "4 min",
+    "part_aloud": "Bell",
+    "part_aloud_hint": "Rings for three minutes, or until you tap. Without it the screen lights up.",
+    "event_ready": "It is ready",
+    "event_ready_hint": "A timer had its time.",
+    "field_minutes": "The minutes it was set to"
+  }
+}

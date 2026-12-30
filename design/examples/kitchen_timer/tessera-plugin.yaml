@@ -1,0 +1,37 @@
+# Two timers that run on the screen alone: no entity, no fetch, no permission.
+id: kitchen_timer
+version: 0.1.0
+api: "0.39"
+icon: timer-outline
+maintainer: maxgramser
+license: MIT
+stage: example
+topics: [time, home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 20
+
+parts:
+  - { id: aloud, file: parts/aloud.yaml, label: part_aloud, hint: part_aloud_hint, flash_kb: 45, features: [speaker], default: true }
+
+tiles:
+  - id: timer
+    name: tile_name
+    icon: timer-outline
+    sizes: { min: 1x1, max: 4x4, full: true }
+    memory: 1600
+    example: tile_example
+
+cards:
+  - { id: timers, name: card_name, wide: true }
+
+bar_items:
+  - { id: left, label: bar_left, icon: timer-outline, example: bar_example }
+
+events:
+  - id: ready
+    label: event_ready
+    hint: event_ready_hint
+    fields:
+      - { id: minutes, kind: number, label: field_minutes }

@@ -1,0 +1,25 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {
+    "name": "Peace lily",
+    "happy": "Happy",
+    "thirsty": "Thirsty",
+    "water_in": "Water in {days}",
+    "water_now": "Water it today",
+    "days": "{n} day | {n} days",
+    "today": "Today",
+    "next_drink": "Next drink",
+    "in": "In {days}",
+    "dry_in": "Dry in {days}",
+    "water": "Water",
+    "light": "Light",
+    "room": "Room",
+    "hours": "h"
+  },
+  "app": {
+    "name": "Plant mood",
+    "summary": "Your plant on the wall: it stands when it is happy and hangs when it is thirsty.",
+    "tile_name": "Plant mood",
+    "tile_example": "Happy, water in 4 days"
+  }
+}
