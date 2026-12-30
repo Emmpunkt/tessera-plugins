@@ -204,30 +204,36 @@ void Panel::large() {
   text(when_, Font::HEADLINE, said_.when, theme::INK);
   text(left_, Font::HEADLINE, said_.left);
   const int left_w = ui::text_width(said_.left, Font::HEADLINE), when_w = ui::text_width(said_.when, Font::HEADLINE);
-  if (when_w + left_w + ui::mm(6) <= room) {
+  if (when_w && when_w + left_w + ui::mm(6) <= room) {
     ui::put(when_, x, y, when_w + 2);
     y = ui::put(left_, w - left_w - 2, y, left_w + 2);
   } else {
-    y = ui::put(when_, x, y, room);
-    if (!said_.left.empty()) y = ui::put(left_, x, y + ui::mm(3), room);
+    if (when_w) y = ui::put(when_, x, y, room);
+    if (left_w) y = ui::put(left_, x, y + (when_w ? ui::mm(3) : 0), room);
   }
   y += gap;
   if (no_picture_) line(x, y, room, high), y += high + gap;
   if (const int used = note(x, y, room, foot - y, false)) y += used + gap;
   if (!on || std::isnan(p.nozzle.now)) return;
-  const int col = (room + ui::mm(8)) / 2, wide = col - ui::mm(8), facts = fact_height(Font::VALUE);
+  const int facts = fact_height(Font::VALUE);
   if (foot - y < facts) return;
-  // The course of the heat takes what the small figures leave.
-  const std::string layer = p.layer > 0 && work() ? std::to_string(p.layer) : "";
-  const int small = fact_height(Font::TITLE);
+  // Layer, nozzle and bed beside each other where all three fit; else the layer is a line of its own under the two.
+  const std::string layer = p.layer > 0 && work() ? std::to_string(p.layer) : "", layers = p.layers ? "/ " + std::to_string(p.layers) : "";
+  const auto fits = [&](const std::string &now, const std::string &rest, int own) { return ui::text_width(now, Font::VALUE) + ui::mm(2) + ui::text_width(rest, Font::HEADLINE) <= own; };
+  const auto of = [](const Heat &heat) { return (heat.to > 0 ? "/ " + whole(heat.to) + " " : "") + "\u00b0C"; };
+  const int apart = ui::mm(6), third = (room + apart) / 3 - apart;
+  const bool three = !layer.empty() && fits(layer, layers, third) && fits(whole(p.nozzle.now), of(p.nozzle), third) && fits(whole(p.bed.now), of(p.bed), third);
+  const int own = three ? third : (room + apart) / 2 - apart, first = three ? own + apart : 0, line = ui::cap_height(Font::HEADLINE);
   int graph = foot - y - facts;
-  if (!layer.empty() && graph >= small) {
-    fact(0, x, foot - small, room, Font::TITLE, t("layer_name"), layer, p.layers ? "/ " + std::to_string(p.layers) : "");
-    graph -= small + gap;
+  if (three) fact(0, x, y, own, Font::VALUE, t("layer_name"), layer, layers);
+  else if (!layer.empty() && graph >= line + gap) {
+    text(fact_[0].name, Font::HEADLINE, layer_text());
+    ui::put(fact_[0].name, x, foot - line, room);
+    graph -= line + gap;
   }
   graph = std::min(graph, int(ui::mm(30)));
-  heat(1, x, y, wide, Font::VALUE, p.nozzle, "nozzle", graph);
-  heat(2, x + col, y, wide, Font::VALUE, p.bed, "bed", graph);
+  heat(1, x + first, y, own, Font::VALUE, p.nozzle, "nozzle", graph);
+  heat(2, x + first + own + apart, y, own, Font::VALUE, p.bed, "bed", graph);
 }
 
 // ---- Its parts
@@ -310,7 +316,8 @@ int Panel::note(int x, int y, int w, int room, bool from_foot) {
   const Trouble &trouble = printer_->fault ? printer_->fault : printer_->notice;
   if (!note_ || !trouble || !(printer_->fault || printer_->pressing)) return 0;
   const std::string words = roomy::plain(trouble.words);
-  const int small = ui::cap_height(Font::BODY), air = ui::mm(2), in = ui::text_width(ui::icon(ICON_TROUBLE), Font::ICON_SMALL) + ui::mm(2);
+  const Font quiet = large_ ? Font::BODY_LARGE : Font::BODY;
+  const int small = ui::cap_height(quiet), air = ui::mm(2), in = ui::text_width(ui::icon(ICON_TROUBLE), Font::ICON_SMALL) + ui::mm(2);
   const int below = *trouble.code ? air + small : 0;
   for (const Font f : {large_ ? Font::HEADLINE : Font::BODY_LARGE, Font::BODY}) {
     const int line = ui::line_height(f), high = wrapped_height(words, f, w - in);
@@ -322,7 +329,7 @@ int Panel::note(int x, int y, int w, int room, bool from_foot) {
     lv_obj_set_size(note_, w - in, high);
     sign(x, top + line / 2);
     ui::show(note_, true);
-    text(code_, Font::BODY, trouble.code);
+    text(code_, quiet, trouble.code);
     if (below) ui::put(code_, x + in, top + high + air, w - in);
     noted_ = true;
     return high + below;
@@ -394,7 +401,7 @@ void Panel::heat(int i, int x, int y, int w, Font big, const Heat &heat, const c
 // A disc in the filament's own colour, what it is and what is left; the one in use in ink.
 void Panel::reels(int x, int y, int w, int h) {
   // The disc is small: it says which, the words say how much.
-  const int n = printer_->spools_n, col = (w + ui::mm(2)) / std::max(n, 3), disc = std::min(h, col * 30 / 100), gap = ui::mm(1) + ui::px(2);
+  const int n = printer_->spools_n, col = (w + ui::mm(1)) / std::max(n, 3), disc = std::min(h, col * 30 / 100), gap = ui::mm(1) + ui::px(2);
   Font f = h >= ui::mm(8) ? Font::BODY_LARGE : Font::BODY;
   for (int i = 0; i < n; ++i)
     if (std::max(ui::text_width(printer_->spools[i].kind, f), ui::text_width(printer_->spools[i].left, f)) > col - disc - gap - ui::mm(1)) f = Font::BODY;
@@ -437,7 +444,10 @@ bool Panel::any_key() const {
 // stop the row is a question, and its yes is not under the finger that asked.
 void Panel::keys(int y, int h, bool wide, int x) {
   const Printer &p = *printer_;
-  const int w = room_.w - x, gap = ui::mm(wide ? 3 : 2) - ui::px(1), icon = wide ? h * 14 / 10 : h;
+  const int w = room_.w - x, gap = ui::mm(wide ? 3 : 2) - ui::px(1);
+  // With all five of them the small ones are round, so that the speed has room for its word.
+  const bool speeds = !p.speed.empty() && p.speeds.size() > 1, full = p.main() && speeds && camera_here(), worded = wide && !full;
+  const int icon = worded ? h * 14 / 10 : h;
   const lv_color_t quiet = ui::color(raised());
   if (sure_ && p.busy()) {
     const int half = (w - gap) / 2;
@@ -446,15 +456,14 @@ void Panel::keys(int y, int h, bool wide, int x) {
   }
   int right = x + w, from = x;
   if (p.busy() && !p.stop.empty()) {
-    const int own = wide ? ui::text_width(t("stop"), Font::BODY_LARGE) + ui::mm(12) : icon;
-    key(STOP, right - own, y, own, h, wide ? t("stop") : "", wide ? 0 : ICON_STOP, quiet);
+    const int own = worded ? ui::text_width(t("stop"), Font::BODY_LARGE) + ui::mm(12) : icon;
+    key(STOP, right - own, y, own, h, worded ? t("stop") : "", worded ? 0 : ICON_STOP, quiet);
     right -= own + gap;
   }
   if (light_here()) {
     key(LIGHT, right - icon, y, icon, h, "", ICON_LIGHT, p.light_on ? ui::pigment(Hue::YELLOW) : quiet);
     right -= icon + gap;
   }
-  const bool speeds = !p.speed.empty() && p.speeds.size() > 1;
   if (camera_here()) {
     const bool alone = !p.main() && !speeds;
     const int own = alone ? right - x : icon;
