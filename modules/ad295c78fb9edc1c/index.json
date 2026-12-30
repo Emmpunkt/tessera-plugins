@@ -1,7 +1,7 @@
 {
  "abi": "ad295c78fb9edc1c",
  "builder": "9609656fc3dde882",
- "built": "2026-12-30T09:50:27Z",
+ "built": "2026-12-30T09:51:52Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
@@ -39,6 +39,12 @@
    "0.2.0": {
     "bytes": 42272,
     "sha256": "db5f49f0b1ec40b91215d982f4119639b00e0efa6eb6610b5a916966ea0ef8bb"
+   }
+  },
+  "claude_sessions": {
+   "0.1.17": {
+    "bytes": 222006,
+    "sha256": "cb131ea2d4e0b609aa1d73d50c39a125fbc9ffe9c8907021eeb088d125558c94"
    }
   },
   "code_lock": {
