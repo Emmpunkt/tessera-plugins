@@ -276,11 +276,16 @@ class BigWord : public Drawing {
     Drawing::show(true);
     w_ = std::max(1, int(std::ceil((x2_ - x1_) * scale)));
     h_ = std::max(1, int(std::ceil((y2_ - y1_) * scale)));
+    tail_ = std::max(0, int(std::lround(y2_ * scale)));
     if (!enlarge(scale)) return plain(line, w, h);  // no room for it now: the screen's own letters, never a restart
     again();
   }
   int width() const { return w_; }
   int height() const { return h_; }
+  // Its height over the line it stands on, and how far a tail (a y, a p) hangs under that. To stand it on a line where words of
+  // other letters stand too: put(x, line - rise()).
+  int rise() const { return is_label_ ? h_ : h_ - tail_; }
+  int tail() const { return tail_; }
   // Away and back, in whichever of its two forms it is now; fit() brings it back too.
   void show(bool there) {
     Drawing::show(there && !is_label_);
@@ -319,6 +324,9 @@ class BigWord : public Drawing {
     ui::set_text(label_, line);
     w_ = std::min(w, ui::text_width(line, face));
     h_ = ui::cap_height(face);
+    face_ = face;
+    measure();
+    tail_ = std::max(0, int(std::lround(y2_)));
   }
   // Every letter of the word with the place of its own pixels, in its font's size; the baseline is y = 0.
   template <class Each> void letters(Each each) const {
@@ -439,7 +447,7 @@ class BigWord : public Drawing {
   Hue top_ = Hue::INK, foot_ = Hue::INK;
   tessera::Text line_;
   Font face_ = Font::VALUE;
-  int w_ = 0, h_ = 0;
+  int w_ = 0, h_ = 0, tail_ = 0;
   float x1_ = 0, y1_ = 0, x2_ = 0, y2_ = 0;
   Mask mask_;
 };

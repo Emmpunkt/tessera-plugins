@@ -42,6 +42,8 @@ To start from, not to choose from. Each has been drawn, or can be, with the part
 ## Drawing a thing so it looks real
 
 - **One light, from one side.** A ball is a ball by its edge of shadow. One gradient over the whole thing does more than ten details.
+- **Many parts in one mask: tones and gaps.** Leaves, feathers, scales: each its own strength of one ink (the front ones full, the back ones
+  half), with a gap of a pixel or two between them. That reads as depth, costs one mask and follows both looks.
 - **A silhouette is cut out, not laid over.** A dark cat before the moon is the moon with the cat's shape taken away (`Mask::change`): one
   mask, one colour, and the ground shows through in both looks.
 - **A thing that lies on the tile has one soft shadow, in its own mask**, away from the light, which reaches 0 well before the mask ends:
@@ -79,7 +81,7 @@ has one mask, its largest soft shape, and the rest of it is discs, strokes and c
 Such columns shade an upright round thing (a glass, a mug, a pot, a trunk): fill it in strips of a few pixels, each a little darker
 towards the sides, with one light strip where the light falls.
 There, three things keep a part from going missing:
-**the thing's mask is made first**, before `BigWord::fit`, which takes what is left; **its size never comes from what is left**
+**the thing's mask is made first**, of at most three quarters of it, before `BigWord::fit`, which takes what is left; **its size never comes from what is left**
 (`Mask::left()` differs with every other tile on the page); and **it has a plain form** for when its mask was not made (`Mask::made()`):
 `sky.cpp` paints the same moon in rows, without its craters. `ui::card_color()` answers in the tile's own calls and not
 while the glass is drawn: read it in `create()` and `on_theme()` and keep it. A mask is no part of the manifest's `memory`,
