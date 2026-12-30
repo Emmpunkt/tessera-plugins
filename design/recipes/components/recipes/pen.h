@@ -352,6 +352,13 @@ class BigWord : public Drawing {
     drawn_ = drawn == theme::ROLE_COUNT ? role : drawn;
     Drawing::make(parent);
   }
+  // Another role from now on: quiet while the thing is off, INK again when it is on.
+  void ink(theme::Role role) {
+    if (role == role_ && role == drawn_) return;
+    role_ = drawn_ = role;
+    if (label_) ui::set_color(label_, role);
+    again();
+  }
   // Colours from the top of the word to its foot, instead of the role.
   void tint(Hue top, Hue foot) { tinted_ = true, top_ = top, foot_ = foot; }
   // Another cut of the same letters, before fit(): narrower ones (under 0.75 they are a poster's and no longer the screen's) or wide ones, and
