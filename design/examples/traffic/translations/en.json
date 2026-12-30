@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "name": "To work",
+    "min": "min",
+    "minutes": "{n} min",
+    "longer_all": "{n} min longer than usual",
+    "longer": "{n} min longer",
+    "longer_short": "+{n} min",
+    "shorter_all": "{n} min shorter than usual",
+    "shorter": "{n} min shorter",
+    "as_usual_all": "As long as usual",
+    "as_usual": "As usual",
+    "place": "{road} at {place}",
+    "queue_accident": "{n} km, after an accident",
+    "queue_all": "{n} km standing still",
+    "queue": "{n} km",
+    "clear": "Nothing stands still",
+    "clear_short": "No queue",
+    "usual": "Usual",
+    "leave_all": "If you leave at {time}",
+    "leave": "Leave at {time}"
+  },
+  "app": {
+    "name": "Traffic",
+    "summary": "The road to work, with the cars that stand still on it and how long you are on your way.",
+    "tile_name": "To work",
+    "tile_example": "47 min, 12 min longer than usual"
+  }
+}

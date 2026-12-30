@@ -79,5 +79,11 @@ Start here for the sky, a globe, something that travels over it; needs the dark 
 
 ![Iss overhead on four screens, light and dark](pictures/iss_overhead.png)
 
+### [traffic](traffic)
+
+Start here for a way from here to there with something on it: a road, a line, a delivery.
+
+![Traffic on four screens, light and dark](pictures/traffic.png)
+
 Not here on purpose: what looked like another time or another house (a boxing poster, an old concert programme), however well it was
 drawn. A tile hangs between a light and a clock of the screen itself, and belongs there.
