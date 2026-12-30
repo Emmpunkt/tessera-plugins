@@ -4,7 +4,8 @@
 //   cell       the badge, what and when; with the width, how long still at the right
 //   standing   what and when at the top, how long still large on the foot; with the width, the rows at the right
 //   tall       what and when with how long still at the right, the rows under them
-//   page       how long still as large as it goes, what and when under it, the rows to the foot
+//   page       standing: how long still as large as it goes, what and when under it, the rows to the foot; lying down on
+//              large glass: that at the left, the rows over the whole height at the right
 #include "recipes.h"
 
 namespace esphome::recipes {
@@ -20,18 +21,19 @@ class Next : public tessera::Tile {
   void create(const tessera::TileContext &c) override {
     w_ = c.width;
     h_ = c.height;
-    form_ = h_ < ui::mm(14)                       ? CELL
+    form_ = h_ < ui::mm(14) || (h_ < ui::mm(17) && w_ >= ui::mm(34) && w_ < ui::mm(55)) ? CELL
             : h_ < ui::mm(24) && (w_ < ui::mm(34) || w_ >= ui::mm(55)) ? STANDING
+            : h_ >= ui::mm(48) && w_ >= ui::mm(110) ? WIDE
             : h_ >= ui::mm(48) && w_ >= ui::mm(50) ? PAGE
                                                     : TALL;
-    const bool large = w_ >= ui::mm(40) && form_ >= TALL;
+    const bool large = w_ >= ui::mm(40) && (form_ >= TALL || (form_ == CELL && h_ >= ui::mm(14)));
     name_ = large ? Font::HEADLINE : Font::TITLE;
     quiet_ = large ? Font::BODY_LARGE : Font::BODY;
     badge_ = ui::badge(c.parent, 0xF00ED, Hue::INDIGO, h_ < ui::mm(10));
     title_ = ui::label(c.parent, name_);
     when_ = ui::label(c.parent, quiet_, theme::MUTED);
     wait_ = ui::value(c.parent, Font::VALUE);
-    row_face_ = w_ >= ui::mm(34) ? Font::BODY_LARGE : Font::BODY;  // a narrow tile keeps its words whole
+    row_face_ = form_ == WIDE ? Font::HEADLINE : w_ >= ui::mm(34) ? Font::BODY_LARGE : Font::BODY;  // a narrow tile keeps its words whole
     for (int i = 0; i < MOST; ++i) {
       rule_[i] = ui::block(c.parent, theme::LINE);
       what_[i] = ui::label(c.parent, row_face_);
@@ -41,7 +43,6 @@ class Next : public tessera::Tile {
 
   void on_state(JsonObjectConst) override {
     ui::set_text(title_, WHAT[0]);
-    ui::set_text(when_, "Today at 14:30");
     ui::set_value(wait_, "25", "min");
     const int disc = lv_obj_get_style_height(badge_, LV_PART_MAIN);
     switch (form_) {
@@ -57,6 +58,14 @@ class Next : public tessera::Tile {
         ui::put(wait_, 0, -1);
         return rows(x, w_ - x, two ? 0 : h_, false);
       }
+      case WIDE: {
+        // Two halves with one job each: what is next, and what comes after it.
+        const int left = w_ * 42 / 100, x = left + ui::mm(10);
+        head(0, left, disc / 2, false);
+        size_wait(left, h_ * 36 / 100);
+        ui::put(wait_, 0, -1);
+        return rows(x, w_ - x, 0, false);
+      }
       case TALL:
         head(0, w_, disc / 2, w_ >= ui::mm(34));
         return rows(0, w_, disc + ui::mm(3));
@@ -65,6 +74,7 @@ class Next : public tessera::Tile {
         int y = ui::put(wait_, 0, 0);
         lv_obj_set_pos(badge_, w_ - disc, 0);
         y = ui::put(title_, 0, y + ui::mm(3), w_);
+        ui::set_text(when_, "Today at 14:30");
         y = ui::put(when_, 0, y + ui::mm(1) + ui::px(3), w_);
         return rows(0, w_, y + ui::mm(4));
       }
@@ -77,7 +87,7 @@ class Next : public tessera::Tile {
   }
 
  private:
-  enum Form : uint8_t { CELL, STANDING, TALL, PAGE };
+  enum Form : uint8_t { CELL, STANDING, TALL, PAGE, WIDE };
   static constexpr int MOST = 7;
   static constexpr const char *WHAT[] = {"Dentist", "Football practice", "Dinner with Eva", "Bins out", "Train to Utrecht", "Piano lesson", "Haircut", "Parents' evening"};
   static constexpr const char *WHEN[] = {"14:30", "16:15", "19:00", "20:00", "Wed 8:04", "Wed 16:00", "Thu 9:30", "Thu 19:30"};
@@ -87,10 +97,14 @@ class Next : public tessera::Tile {
     const int disc = lv_obj_get_style_height(badge_, LV_PART_MAIN), text = x + disc + ui::mm(2), gap = ui::mm(1) + ui::px(3);
     const int wait = counts ? ui::value_width("25", "min", Font::VALUE) : 0;
     const int words = x + w - text - (counts ? wait + ui::mm(3) : 0);
+    // How long still is what one looks for: without room for it at the right it is the second line. The day goes before the
+    // hour does: a time cut with dots says nothing.
+    const bool apart = counts || form_ == STANDING || form_ == WIDE;
+    ui::set_text(when_, !apart ? "In 25 min" : ui::text_width("Today at 14:30", quiet_) < words ? "Today at 14:30" : "At 14:30");
     lv_obj_set_pos(badge_, x, middle - disc / 2);
     const int y = ui::put(title_, text, middle - (ui::cap_height(name_) + gap + ui::cap_height(quiet_)) / 2, words);
     ui::put(when_, text, y + gap, words);
-    ui::show(wait_, counts || form_ != CELL);
+    ui::show(wait_, apart);
     if (counts) ui::put(wait_, x + w - wait, middle - ui::cap_height(Font::VALUE) / 2);
   }
 
