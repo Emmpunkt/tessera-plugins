@@ -1,6 +1,6 @@
 {
  "format": 1,
- "generated": "2026-12-30T09:49:34Z",
+ "generated": "2026-12-30T09:50:48Z",
  "plugin_api": "0.39",
  "blocked": [],
  "featured": [
@@ -47,6 +47,11 @@
    "repo": "https://github.com/maxgramser/tessera-plugins",
    "repo_id": 1408945265,
    "path": "plugins/cinema"
+  },
+  "claude_sessions": {
+   "repo": "https://github.com/magicx78/tessera-bridge",
+   "repo_id": 1444154326,
+   "path": "tessera-plugin/claude_sessions"
   },
   "code_lock": {
    "repo": "https://github.com/mifricke/tessera-keypad",
@@ -8416,6 +8421,618 @@
    },
    "changelog": {
     "en": "# Changelog\n\n## 0.5.1 - 2026-12-24\n- A game pack that a team chooses for its own turn is now for that turn only. The next team plays the pack of the game again.\n- The scoreboard on a TV takes only numbers for the points, the rounds and the guesses. To have this too, copy `tv/charades-scoreboard.js` into Home Assistant again; the one you have keeps working.\n\n## 0.5.0 - 2026-12-23\n- First public release. The game on the screen is the same as in 0.4.0.\n- A guide for the scoreboard on a TV, with the steps for a Fire TV: `docs/tv-setup.md`.\n- Automation ideas, ready to paste: lights in the team's color, a voice that hosts, victory songs, a score button and more: `docs/automations.md`.\n\n## 0.4.0 - 2026-12-23\n- Art on the tile: four mime actors, one in each team's color, acting beside or above the words. During a game the tile shows the actor of the team whose turn it is. A tile too small for them keeps its icon.\n\n## 0.3.0 - 2026-12-23\n- A scoreboard for the guessers on a TV or any second screen, as a Home Assistant dashboard card: whose turn it is, a live countdown, the guesses, the points and the winner. Copy `tv/charades-scoreboard.js` into Home Assistant; the README has the steps.\n- Two new sensors feed it: \"Charades board\" and \"Charades team names\". The clue is in neither.\n\n## 0.2.0 - 2026-12-23\n- Game packs: themed sets of clues that live in one script in Home Assistant. Add or change a pack there and the screen has it at once, without a build.\n- Fourteen packs to start with, 560 clues: `packs/charades_packs.yaml`.\n- The category is now chosen from a page with every category and pack.\n\n## 0.1.0 - 2026-12-22\n- First version.\n"
+   },
+   "image": "store.png"
+  },
+  {
+   "id": "claude_sessions",
+   "repo": "https://github.com/magicx78/tessera-bridge",
+   "repo_id": 1444154326,
+   "path": "tessera-plugin/claude_sessions",
+   "label": "community",
+   "status": "ok",
+   "release": {
+    "version": "0.1.17",
+    "sha": "87daf9d371df47a604d974bdc2bffc4abd1f35e6",
+    "date": "2026-12-29",
+    "tag": "v0.4.0"
+   },
+   "manifest": {
+    "id": "claude_sessions",
+    "version": "0.1.17",
+    "api": "0.28",
+    "icon": "robot",
+    "maintainer": "magicx78",
+    "license": "MIT",
+    "stage": "beta",
+    "topics": [
+     "tech"
+    ],
+    "requires": {
+     "esphome": "2026.6.2"
+    },
+    "boards": "any",
+    "flash_kb": 24,
+    "permissions": {
+     "read_entities": [
+      "{sessions}"
+     ],
+     "ha_commands": [
+      "call_service:tessera_claude.get_overview",
+      "call_service:tessera_claude.get_question",
+      "call_service:tessera_claude.get_hint",
+      "call_service:tessera_claude.answer",
+      "call_service:tessera_claude.set_notify",
+      "call_service:tessera_claude.get_background"
+     ]
+    },
+    "inputs": [
+     {
+      "id": "sessions",
+      "kind": "entity",
+      "domains": [
+       "sensor"
+      ],
+      "scope": "screen",
+      "label": "input_sessions",
+      "hint": "input_sessions_hint"
+     }
+    ],
+    "tiles": [
+     {
+      "id": "overview",
+      "name": "tile_name",
+      "icon": "robot",
+      "sizes": {
+       "min": "1x1",
+       "max": "3x3"
+      },
+      "memory": 2200,
+      "domains": [
+       "sensor"
+      ],
+      "has_attributes": [
+       "h",
+       "states"
+      ],
+      "attributes": [
+       "rev",
+       "event",
+       "open",
+       "h",
+       "names",
+       "states",
+       "ctx",
+       "asks",
+       "q",
+       "l5h",
+       "l5h_at",
+       "lwk",
+       "lwk_at",
+       "lx_names",
+       "lx"
+      ],
+      "example": "tile_example",
+      "preview": {
+       "title": "{name}",
+       "value": "{state}"
+      }
+     },
+     {
+      "id": "activity",
+      "name": "tile_activity_name",
+      "icon": "robot",
+      "sizes": {
+       "min": "1x1",
+       "max": "2x3",
+       "full": true
+      },
+      "memory": 6000,
+      "domains": [
+       "sensor"
+      ],
+      "has_attributes": [
+       "h",
+       "states"
+      ],
+      "attributes": [
+       "rev",
+       "event",
+       "open",
+       "h",
+       "names",
+       "states",
+       "ctx",
+       "asks",
+       "q",
+       "l5h",
+       "l5h_at",
+       "lwk",
+       "lwk_at",
+       "active",
+       "active_since",
+       "last_active"
+      ],
+      "example": "tile_activity_example",
+      "preview": {
+       "title": "{name}",
+       "value": "{state}"
+      },
+      "options": [
+       {
+        "id": "motion",
+        "kind": "choice",
+        "label": "opt_motion",
+        "hint": "opt_motion_hint",
+        "default": "mosaic",
+        "choices": [
+         {
+          "value": "mosaic",
+          "label": "motion_mosaic"
+         },
+         {
+          "value": "chomper",
+          "label": "motion_chomper"
+         },
+         {
+          "value": "spark",
+          "label": "motion_spark"
+         },
+         {
+          "value": "none",
+          "label": "motion_none"
+         }
+        ]
+       },
+       {
+        "id": "instrument",
+        "kind": "toggle",
+        "default": false,
+        "label": "opt_instrument",
+        "hint": "opt_instrument_hint"
+       }
+      ]
+     },
+     {
+      "id": "limits",
+      "name": "tile_limits_name",
+      "icon": "gauge",
+      "sizes": {
+       "min": "1x1",
+       "max": "3x2"
+      },
+      "memory": 2700,
+      "domains": [
+       "sensor"
+      ],
+      "has_attributes": [
+       "l5h",
+       "lwk"
+      ],
+      "attributes": [
+       "l5h",
+       "l5h_at",
+       "lwk",
+       "lwk_at",
+       "lx_names",
+       "lx"
+      ],
+      "example": "tile_limits_example",
+      "preview": {
+       "title": "{name}",
+       "value": "{state}"
+      },
+      "options": [
+       {
+        "id": "window",
+        "kind": "choice",
+        "label": "opt_window",
+        "hint": "opt_window_hint",
+        "default": "both",
+        "choices": [
+         {
+          "value": "both",
+          "label": "window_both"
+         },
+         {
+          "value": "five",
+          "label": "window_five"
+         },
+         {
+          "value": "week",
+          "label": "window_week"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "background",
+      "name": "tile_background_name",
+      "icon": "progress-clock",
+      "sizes": {
+       "min": "1x1",
+       "max": "3x3",
+       "full": true
+      },
+      "memory": 4000,
+      "domains": [
+       "sensor"
+      ],
+      "has_attributes": [
+       "bg_titles"
+      ],
+      "attributes": [
+       "bg_titles",
+       "bg_kinds",
+       "bg_sess",
+       "bg_at",
+       "bg_hm",
+       "bg_done",
+       "bg_total",
+       "bg_calls",
+       "bg_names",
+       "bg_pct"
+      ],
+      "example": "tile_background_example",
+      "preview": {
+       "title": "{name}",
+       "value": "{state}"
+      },
+      "options": [
+       {
+        "id": "instrument",
+        "kind": "toggle",
+        "default": false,
+        "label": "opt_instrument",
+        "hint": "opt_instrument_hint"
+       }
+      ]
+     },
+     {
+      "id": "roadmap",
+      "name": "tile_roadmap_name",
+      "icon": "map-marker-outline",
+      "sizes": {
+       "min": "1x1",
+       "max": "3x3"
+      },
+      "memory": 4000,
+      "domains": [
+       "sensor"
+      ],
+      "has_attributes": [
+       "rm_names"
+      ],
+      "attributes": [
+       "rm_names",
+       "rm_done",
+       "rm_total",
+       "rm_run",
+       "rm_s1",
+       "rm_s2",
+       "rm_s3",
+       "rm_s4",
+       "rm_s5"
+      ],
+      "example": "tile_roadmap_example",
+      "preview": {
+       "title": "{name}",
+       "value": "{state}"
+      }
+     }
+    ],
+    "cards": [
+     {
+      "id": "sessions",
+      "name": "card_sessions"
+     },
+     {
+      "id": "question",
+      "name": "card_question"
+     },
+     {
+      "id": "background",
+      "name": "card_background"
+     }
+    ],
+    "bar_items": [
+     {
+      "id": "asks",
+      "label": "bar_asks",
+      "icon": "robot",
+      "example": "bar_example"
+     }
+    ],
+    "settings": [
+     {
+      "key": "claude_question_popup",
+      "label": "setting_question_popup",
+      "hint": "setting_question_popup_hint"
+     },
+     {
+      "key": "claude_hint_popup",
+      "label": "setting_hint_popup",
+      "hint": "setting_hint_popup_hint"
+     }
+    ]
+   },
+   "translations": {
+    "de": {
+     "_meta": {
+      "name": "Deutsch"
+     },
+     "screen": {
+      "title": "Claude",
+      "sessions": "1 Session | {n} Sessions",
+      "questions": "1 Frage | {n} Fragen",
+      "none": "Keine Sessions",
+      "choose_sensor": "Sessions-Sensor wählen",
+      "unavailable": "Home Assistant nicht erreichbar",
+      "state_idle": "bereit",
+      "state_work": "arbeitet",
+      "state_ask": "fragt",
+      "state_perm": "Freigabe",
+      "state_lost": "getrennt",
+      "state_end": "beendet",
+      "ctx": "Kontext {n}%",
+      "ctx_unknown": "Kontext –",
+      "limits": "5h {a} · Woche {b}",
+      "limit_unknown": "–",
+      "reset_in": "Reset {n}",
+      "page": "{a}/{b}",
+      "prev": "Zurück",
+      "next": "Weiter",
+      "on_pc": "Am PC",
+      "send": "Senden",
+      "done": "Fertig",
+      "loading": "Lädt",
+      "failed": "Keine Antwort von Home Assistant",
+      "sent": "Beantwortet",
+      "refused_answered": "Schon beantwortet",
+      "refused_stale": "Die Frage hat sich geändert",
+      "refused_cancelled": "Die Frage ist weg",
+      "refused_ended": "Die Session ist beendet",
+      "refused_unknown": "Unbekannte Frage",
+      "refused_bad": "Antwort nicht angenommen",
+      "gone": "Diese Frage ist vorbei",
+      "more": "Mehr ({a}/{b})",
+      "pick_several": "Eins oder mehrere wählen",
+      "asks_you": "Claude fragt",
+      "waits_pc": "Wartet auf Freigabe am PC",
+      "tap_to_answer": "Tippen zum Antworten",
+      "tap_to_close": "Tippen zum Schließen",
+      "bar_questions": "1 Frage | {n} Fragen",
+      "setting_question_popup": "Frage als Popup",
+      "setting_hint_popup": "Freigabe als Popup",
+      "setting_sessions": "Sessions",
+      "open_card": "Sessions öffnen",
+      "activity_title": "Claude aktiv",
+      "activity_rest": "Ruhe",
+      "activity_on": "aktiv",
+      "activity_asks": "Frage offen",
+      "activity_waits": "Freigabe wartet",
+      "active_for": "seit {n}",
+      "last_active": "zuletzt vor {n}",
+      "of_sessions": "von 1 Session | von {n} Sessions",
+      "span_now": "<1 min",
+      "span_min": "{n} min",
+      "span_hm": "{a} h {b} min",
+      "span_dh": "{a} T {b} h",
+      "background_title": "Im Hintergrund",
+      "background_none": "Nichts im Hintergrund",
+      "background_since": "seit {n}",
+      "background_runs": "läuft",
+      "background_more": "+1 weitere | +{n} weitere",
+      "choose_background_sensor": "Hintergrund-Sensor wählen",
+      "sleep_mark": "z",
+      "ask_mark": "?",
+      "limits_title": "Claude-Limits",
+      "limit_5h": "5 Stunden",
+      "limit_week": "Woche",
+      "limit_model": "Woche {n}",
+      "setting_notify": "Ansage",
+      "notify_speech": "Sprachausgabe",
+      "notify_tone": "Signalton",
+      "notify_none": "nichts",
+      "background_step": "{a} von {b} Schritten",
+      "background_no_progress": "kein Fortschritt gemeldet",
+      "background_calls": "1 Aktion | {n} Aktionen",
+      "background_percent": "{n} %",
+      "agent_done": "fertig",
+      "agent_failed": "Fehler",
+      "agent_stopped": "abgebrochen",
+      "agent_over": "beendet",
+      "fb_ok": "geprüft",
+      "fb_stuck": "hängt",
+      "fb_done": "kann ins Archiv",
+      "started_by": "von {n}",
+      "roadmap_title": "Fahrplan",
+      "roadmap_none": "Kein Fahrplan",
+      "choose_roadmap_sensor": "Fahrplan-Sensor wählen",
+      "roadmap_stages": "{a} von {b}",
+      "roadmap_complete": "Alles fertig"
+     },
+     "app": {
+      "name": "Claude-Sessions",
+      "summary": "Alle laufenden Claude-Sessions mit Zustand und Kontext; Claudes Fragen direkt am Screen beantworten.",
+      "tile_name": "Claude-Sessions",
+      "tile_example": "3 Sessions · 1 Frage",
+      "tile_activity_name": "Claude aktiv",
+      "tile_activity_example": "2 aktiv · seit 12 min",
+      "card_sessions": "Claude-Sessions",
+      "card_question": "Claude-Frage",
+      "bar_asks": "Claude-Fragen",
+      "bar_example": "2 Fragen",
+      "input_sessions": "Sessions-Sensor",
+      "input_sessions_hint": "Der Sessions-Sensor der Integration Tessera Claude, normalerweise sensor.claude_sessions.",
+      "setting_question_popup": "Frage als Popup",
+      "setting_question_popup_hint": "Eine neue Frage von Claude öffnet ein Popup auf dem Screen; ein Tipp darauf öffnet die Frage.",
+      "setting_hint_popup": "Freigabe als Popup",
+      "setting_hint_popup_hint": "Eine am PC wartende Freigabe-Anfrage öffnet ein Popup auf dem Screen (beantwortet wird sie am PC).",
+      "tile_background_name": "Claude im Hintergrund",
+      "tile_background_example": "2 Aufgaben · seit 14:05",
+      "opt_motion": "Animation",
+      "opt_motion_hint": "Was sich auf der Kachel bewegt: arbeitet, schläft, wartet auf dich. Ein Schritt pro Sekunde.",
+      "motion_mosaic": "Mosaik bauen",
+      "motion_chomper": "Mosaik-Fresser",
+      "motion_spark": "Claude-Funke",
+      "motion_none": "Keine",
+      "tile_limits_name": "Claude-Limits",
+      "tile_limits_example": "5 Stunden 44% · Woche 12%",
+      "opt_window": "Fenster",
+      "opt_window_hint": "Beide Balken, oder nur das 5-Stunden- oder das Wochenfenster groß wie eine Messwert-Kachel.",
+      "window_both": "Beide",
+      "window_five": "5 Stunden",
+      "window_week": "Woche",
+      "opt_instrument": "Instrument-Look",
+      "opt_instrument_hint": "Dunkler Grund im hellen und im dunklen Look, wie ein Messgerät: Texte, Balken und Animation leuchten darauf. Aus: Die Kachel folgt dem Look des Screens.",
+      "card_background": "Claude im Hintergrund",
+      "tile_roadmap_name": "Claude-Fahrplan",
+      "tile_roadmap_example": "Leitstand 4 von 8 · 50 %"
+     }
+    },
+    "en": {
+     "_meta": {
+      "name": "English"
+     },
+     "screen": {
+      "title": "Claude",
+      "sessions": "1 session | {n} sessions",
+      "questions": "1 question | {n} questions",
+      "none": "No sessions",
+      "choose_sensor": "Choose the sessions sensor",
+      "unavailable": "Home Assistant not reachable",
+      "state_idle": "idle",
+      "state_work": "working",
+      "state_ask": "asks",
+      "state_perm": "approval",
+      "state_lost": "lost",
+      "state_end": "ended",
+      "ctx": "ctx {n}%",
+      "ctx_unknown": "ctx –",
+      "limits": "5h {a} · week {b}",
+      "limit_unknown": "–",
+      "reset_in": "reset {n}",
+      "page": "{a}/{b}",
+      "prev": "Back",
+      "next": "Next",
+      "on_pc": "On the PC",
+      "send": "Send",
+      "done": "Done",
+      "loading": "Loading",
+      "failed": "No answer from Home Assistant",
+      "sent": "Answered",
+      "refused_answered": "Already answered",
+      "refused_stale": "The question changed",
+      "refused_cancelled": "The question is gone",
+      "refused_ended": "The session ended",
+      "refused_unknown": "Unknown question",
+      "refused_bad": "Answer not accepted",
+      "gone": "This question is over",
+      "more": "More ({a}/{b})",
+      "pick_several": "Pick one or more",
+      "asks_you": "Claude asks",
+      "waits_pc": "Waiting for approval on the PC",
+      "tap_to_answer": "Tap to answer",
+      "tap_to_close": "Tap to close",
+      "bar_questions": "1 question | {n} questions",
+      "setting_question_popup": "Question popup",
+      "setting_hint_popup": "Approval popup",
+      "setting_sessions": "Sessions",
+      "open_card": "Open sessions",
+      "activity_title": "Claude active",
+      "activity_rest": "Idle",
+      "activity_on": "active",
+      "activity_asks": "Question open",
+      "activity_waits": "Approval waits",
+      "active_for": "for {n}",
+      "last_active": "last {n} ago",
+      "of_sessions": "of 1 session | of {n} sessions",
+      "span_now": "<1 min",
+      "span_min": "{n} min",
+      "span_hm": "{a} h {b} min",
+      "span_dh": "{a} d {b} h",
+      "background_title": "In the background",
+      "background_none": "Nothing in the background",
+      "background_since": "since {n}",
+      "background_runs": "running",
+      "background_more": "+1 more | +{n} more",
+      "choose_background_sensor": "Choose the background sensor",
+      "sleep_mark": "z",
+      "ask_mark": "?",
+      "limits_title": "Claude limits",
+      "limit_5h": "5 hours",
+      "limit_week": "Week",
+      "limit_model": "Week {n}",
+      "setting_notify": "Announce",
+      "notify_speech": "Speech",
+      "notify_tone": "Tone",
+      "notify_none": "Nothing",
+      "background_step": "{a} of {b} steps",
+      "background_no_progress": "no progress reported",
+      "background_calls": "1 action | {n} actions",
+      "background_percent": "{n}%",
+      "agent_done": "done",
+      "agent_failed": "error",
+      "agent_stopped": "stopped",
+      "agent_over": "ended",
+      "fb_ok": "checked",
+      "fb_stuck": "stuck",
+      "fb_done": "can be archived",
+      "started_by": "from {n}",
+      "roadmap_title": "Roadmap",
+      "roadmap_none": "No roadmap",
+      "choose_roadmap_sensor": "Choose the roadmap sensor",
+      "roadmap_stages": "{a} of {b}",
+      "roadmap_complete": "All done"
+     },
+     "app": {
+      "name": "Claude sessions",
+      "summary": "Every running Claude session with its state and context; answer Claude's questions on the screen.",
+      "tile_name": "Claude sessions",
+      "tile_example": "3 sessions · 1 question",
+      "tile_activity_name": "Claude active",
+      "tile_activity_example": "2 active · for 12 min",
+      "card_sessions": "Claude sessions",
+      "card_question": "Claude question",
+      "bar_asks": "Claude questions",
+      "bar_example": "2 questions",
+      "input_sessions": "Sessions sensor",
+      "input_sessions_hint": "The sessions sensor of the Tessera Claude integration, usually sensor.claude_sessions.",
+      "setting_question_popup": "Question popup",
+      "setting_question_popup_hint": "A new question from Claude opens a popup on the screen; a tap on it opens the question.",
+      "setting_hint_popup": "Approval popup",
+      "setting_hint_popup_hint": "A permission prompt waiting on the PC opens a popup on the screen (it is answered on the PC).",
+      "tile_background_name": "Claude in the background",
+      "tile_background_example": "2 tasks · since 14:05",
+      "opt_motion": "Animation",
+      "opt_motion_hint": "What moves on the tile: at work, asleep, waiting for you. One step a second.",
+      "motion_mosaic": "Building a mosaic",
+      "motion_chomper": "Mosaic muncher",
+      "motion_spark": "Claude spark",
+      "motion_none": "None",
+      "tile_limits_name": "Claude limits",
+      "tile_limits_example": "5 hours 44% · week 12%",
+      "opt_window": "Window",
+      "opt_window_hint": "Both bars, or only the five-hour or the weekly window, large like a meter tile.",
+      "window_both": "Both",
+      "window_five": "5 hours",
+      "window_week": "Week",
+      "opt_instrument": "Instrument look",
+      "opt_instrument_hint": "A dark face in the light and the dark look, like a gauge: the words, bars and animation glow on it. Off: the tile follows the screen's look.",
+      "card_background": "Claude in the background",
+      "tile_roadmap_name": "Claude roadmap",
+      "tile_roadmap_example": "Leitstand 4 of 8 · 50%"
+     }
+    }
+   },
+   "readme": {
+    "de": "# Claude-Sessions\n\n> Braucht die Integration **Tessera Claude** in Home Assistant und den Mod **tessera-bridge** in Claude Code (Desktop-App oder Terminal). Beide liegen im selben Repository wie dieses Plugin.\n\nAlle laufenden Claude-Code-Sessions auf dem Screen: welche arbeiten, auf eine Antwort oder eine Freigabe warten, wie voll ihr Kontext ist, und die 5-Stunden- und Wochen-Limits des Kontos. Stellt Claude eine Auswahlfrage, zeigt der Screen sie, und ein Tipp beantwortet sie – in der richtigen Session, auch wenn sie am PC gerade nicht ausgewählt ist. Mehrere Sessions dürfen gleichzeitig fragen; jede Frage bleibt, bis sie beantwortet ist, am Screen oder am PC.\n\n## Was es mitbringt\n\n- **Claude-Sessions** (Kachel, 1×1 bis 3×3): die Sessions mit Zustand, die offenen Fragen als Badge, ab zwei Zeilen Höhe die Limits in der letzten Zeile. Ein Tipp öffnet die Sessions-Karte.\n- **Claude aktiv** (Kachel, 1×1 bis 2×3 oder die ganze Seite; Option **Instrument-Look** für einen Grund, der in beiden Looks dunkel bleibt): ob Claude arbeitet, seit wann und in wie vielen Sessions; wartet eine Frage, ist die ganze Kachel rot, und ein Tipp öffnet sie. Option **Animation**: ein kleines Bild, das arbeitet, schläft und auf dich wartet – *Mosaik bauen*, *Mosaik-Fresser*, *Claude-Funke* oder *Keine*. Auf einer breiten Kachel nimmt sie die rechte Hälfte ein; Zahl und Session-Namen bleiben links.\n- **Claude-Limits** (Kachel, 1×1 bis 3×2): 5-Stunden- und Wochenlimit als Balken, jeweils mit Tempo-Marke (wo ein gleichmäßiger Verbrauch stünde) und Reset; ab 70 % gelb, ab 90 % rot. Meldet Claude Code ein Fenster für ein Modell (etwa eine Fable- oder Opus-Woche), kommt es als eigener Balken dazu. Option **Fenster**: *Beide* (Standard), *5 Stunden* oder *Woche* – mit einem Fenster sieht die Kachel aus wie eine Messwert-Kachel: die Prozentzahl groß, der Balken unten, „Reset in …“ in der Ecke. Zwei 1×1-Kacheln nebeneinander zeigen beide Fenster groß.\n- **Claude im Hintergrund** (Kachel, 1×1 bis 3×3 oder die ganze Seite; Option **Instrument-Look**): was im Hintergrund der Sessions läuft (Shell, Agent, Monitor, Workflow), das Neueste zuerst, mit Startzeit und, wo eine Aufgabe ihren Fortschritt meldet, Prozent und Balken. Ein Agent steht mit Name und Aufgabe da; andere Aufgaben werden ab einer Stunde gelb, ab vier rot. Ein Tipp öffnet die Hintergrund-Karte. Liest `sensor.claude_background`.\n- **Claude-Fahrplan** (Kachel, 1×1 bis 3×3): wie weit jedes Projekt nach seiner `docs/roadmap.json` ist: fertige Etappen, Balken, die laufende Etappe und die nächsten, wie im Mod owl-leitstand am PC. In einer Zelle der Prozentwert des Projekts, an dem gearbeitet wird. Ein Projekt steht da, solange eine seiner Sessions meldet.\n- **Die Hintergrund-Karte**: jede Hintergrund-Aufgabe mit Session, seit wann, Fortschritt („2 von 5 Schritten · 40 %“) und der Notiz, die sie zuletzt gab. Mit dem Mod owl-leitstand sind es dieselben Agenten wie auf seinen Karten am PC, mit Zustand; beendete bleiben bis zu 30 Minuten stehen.\n- **Die Sessions-Karte**: jede Session mit Rechner, Kontext und dem, worauf sie wartet, seitenweise. Ein Tipp auf eine Session mit Frage öffnet die Frage. Mit dem Mod **owl-leitstand** (zur Wahl, siehe unten) zeigt jede Session dazu den Befund des Hausmeisters (*hängt*, *kann ins Archiv*, *geprüft*) und welche Session sie gestartet hat (*von router*).\n- **Die Frage-Karte**: die Frage, ihre Optionen als Tasten (mehrere Teile nacheinander; Mehrfachauswahl mit Senden-Taste) und **Am PC**, um sie dem Rechner zu überlassen. Home Assistant bestätigt die Antwort: genau eine zählt, wer auch immer zuerst war.\n- **Ein Popup** bei einer neuen Frage (Tipp öffnet sie) und wenn eine Session am PC auf eine Freigabe wartet (dort wird sie beantwortet). Beides mit Schalter unter Einstellungen; die Schalter wirken sofort: aus schließt ein offenes Popup dieser Art. Die Zeile **Ansage** wählt, was Home Assistant bei einer neuen Frage oder einem Hinweis abspielt: *Sprachausgabe*, *Signalton* oder *nichts*.\n- **Ein Element für die obere Leiste** mit der Zahl offener Fragen.\n\n## Einrichten\n\n1. In Home Assistant die Integration Tessera Claude installieren (HACS, eigenes Repository `https://github.com/magicx78/tessera-bridge`, oder `custom_components/tessera_claude` nach `/config/custom_components/` kopieren), neu starten, unter Einstellungen → Integrationen hinzufügen. Player, Gong und Sprachausgabe dort sind optional (Chime TTS).\n2. In Claude Code den Mod tessera-bridge installieren (`/plugin marketplace add magicx78/tessera-bridge`, dann `/plugin install tessera-bridge@tessera-bridge`) und in dessen Optionen die Home-Assistant-URL und ein langlebiges Zugriffstoken setzen. Jede Session, die den Mod lädt, meldet sich selbst. Das Token:\n   - Am besten für einen eigenen Home-Assistant-Benutzer **ohne Administratorrechte** anlegen (Einstellungen → Personen → Benutzer → Benutzer hinzufügen, *Administrator* aus lassen): ein Token darf alles, was sein Benutzer darf. Sind in den Optionen der Integration **Erlaubte Nutzer** eingetragen, diesen Benutzer dort ergänzen.\n   - Als dieser Benutzer anmelden, das Profil öffnen (dein Name unten links) → **Sicherheit** → **Langlebige Zugriffstoken** → **Token erstellen**, und kopieren: Home Assistant zeigt es nur einmal.\n   - Das Token liegt in den Optionen des Mods, auf jedem PC, den du einrichtest. Nimm ein Token je PC; fällt ein PC weg, lösche sein Token auf derselben Seite.\n3. Dieses Plugin in Tessera zu einem Screen hinzufügen: Plugins → **Mit Link hinzufügen** → `https://github.com/magicx78/tessera-bridge/tree/main/tessera-plugin/claude_sessions`. Als Sessions-Sensor `sensor.claude_sessions` wählen. Der Screen wird einmal gebaut.\n4. Im Layout die gewünschten Kacheln platzieren (Gruppe Plugins): **Claude-Sessions**, **Claude aktiv**, **Claude-Limits** mit `sensor.claude_sessions`, **Claude im Hintergrund** mit `sensor.claude_background`, **Claude-Fahrplan** mit `sensor.claude_roadmap`; optional **Claude-Fragen** in einer oberen Leiste. Die Animation von **Claude aktiv** und das Fenster von **Claude-Limits** wählst du in den Einstellungen der Kachel.\n5. Einstellungen → Plugins → Claude-Sessions: ob eine neue Frage oder eine wartende Freigabe ein Popup öffnet, und was angesagt wird (**Ansage**: Sprachausgabe, Signalton oder nichts; braucht die Integration 0.2.5).\n6. Für Fortschritt im Hintergrund die Integration 0.2.5 und den Mod 0.2.4; für Agenten wie am PC die Integration 0.3.0, den Mod 0.3.0 mit Option **owl-leitstand** und owl-leitstand 0.7.0. Für den Fahrplan die Integration 0.4.0, den Mod 0.4.0 mit derselben Option und owl-leitstand 0.8.0.\n7. Nur wenn du in Claude Code auch den Mod **owl-leitstand** nutzt: in Claude Code `/plugin` → Installed → tessera-bridge, die Option **owl-leitstand** auf `on` stellen (auf jedem Rechner, der den Leitstand hat), dann `/reload-plugins`. Die Sessions-Karte zeigt dann je Session den Befund und wer sie gestartet hat. Braucht die Integration 0.2.9 und den Mod 0.2.11. Bleibt sie auf `off` (Standard), liest der Mod nichts vom Leitstand, und die Karte sieht aus wie bisher.\n\n## Gut zu wissen\n\n- Freitext wird am Screen nicht getippt: so eine Frage zeigt nur ihre Auswahl, **Am PC** überlässt sie dem Rechner.\n- Eine Freigabe-Anfrage („darf ich diesen Befehl ausführen?“) wird nie am Screen beantwortet: das Popup ist ein Hinweis.\n- „getrennt“ steht bei einer Session, deren Bridge nicht mehr meldet (PC schläft, Netz weg); nach zehn Minuten verschwindet sie.\n- Die Limits gehören dem Konto: für jede Session dieselben, nie aufsummiert. Ein Modellfenster erscheint erst, wenn Claude Code eines meldet; bis dahin zeigt die Limits-Kachel den 5-Stunden- und den Wochenbalken.\n- Die Animation macht einen Schritt pro Sekunde mit der Uhr der Kachel: dafür läuft kein eigener Timer auf dem Screen.\n- Texte am Screen sind durch den Transport begrenzt: eine Frage reist in Zeilen zu höchstens 48 Bytes, höchstens sechs; eine lange Optionsbeschreibung wird gekürzt.\n\n## Erprobte Boards\n\n- Waveshare ESP32-P4-Module-DEV-KIT mit 7\"-DSI-Touchdisplay, 800x480.\n\nAlle anderen Boards: nur als Bilder der Vorschau, nicht auf einem echten Screen.\n\n## Datenschutz\n\nNichts verlässt dein Zuhause: der Screen spricht nur mit Home Assistant, und der Mod auf deinen Rechnern auch. Das Plugin nutzt keinen Webdienst. Was Claude auf deinem PC tut, wird aber im Haus sichtbar. Darum solltest du wissen, was du einrichtest:\n\n- **Was der Mod an Home Assistant schickt:** Name und vollen Pfad des Projektordners, den Namen des Rechners (Option **Computer name**, falls ausgefüllt), das Modell, den Kontext und die Limits des Kontos; Claudes Fragen mit allen Optionen; die Titel der Hintergrund-Aufgaben (bei einer Shell ohne Beschreibung ihren gekürzten Befehl) und die Notizen eines Agents; und bei einer wartenden Freigabe die **Befehlszeile, den Dateipfad oder die URL**, um die es geht. Mit der Option **owl-leitstand** auch Titel und Ordner der anderen Sitzungen der Desktop-App sowie Name, Aufgabe und Ausgang der Agenten dieser Sitzung und der Titel und bis zu fünf Etappen aus der `docs/roadmap.json` des Projekts.\n- **Wohin dieser Text geht:** die Zeile einer Freigabe steht auf jedem Screen mit diesem Plugin. Sie und der Text einer Frage gehen außerdem auf den Event-Bus von Home Assistant (`tessera_claude_hint`, `tessera_claude_question`), Session-Namen und Aufgabentitel stehen in den Attributen der Sensoren. Die Datenbank von Home Assistant speichert das alles wie jedes andere Ereignis und jeden anderen Zustand. **Ein Befehl kann ein Passwort oder einen Schlüssel enthalten**, und dann steht auch das in der Datenbank.\n- **Weniger schicken:** die Option **Permission hints** des Mods auf `off` stellen, dann wird keine Zeile einer Freigabe geschickt. Sollen die Ereignisse nicht in die Datenbank, die beiden Namen in der `configuration.yaml` unter `recorder:` → `exclude:` → `event_types:` eintragen.\n- **Wer einen Screen berühren kann, kann Claudes Fragen beantworten**, und die Session arbeitet mit dieser Antwort weiter. Nimm das Plugin nicht auf einen Screen in einem Raum, in dem das nicht in Ordnung ist. Freigaben werden nie am Screen beantwortet.\n",
+    "en": "# Claude sessions\n\n> Needs the **Tessera Claude** integration in Home Assistant and the **tessera-bridge** mod in Claude Code (Desktop app or terminal). Both are in the same repository as this plugin.\n\nEvery running Claude Code session on the screen: which ones work, wait for an answer or for an approval, how full their context is, and the account's 5-hour and weekly limits. When Claude asks a question with choices, the screen shows it and a tap answers it — in the right session, also one that is not selected on the PC. Several sessions may ask at once; each question stays until it is answered, on the screen or on the PC.\n\n## What it adds\n\n- **Claude sessions** (tile, 1x1 to 3x3): the sessions and their states, the open questions as a badge, the limits on the last line (from 2 rows up). A tap opens the sessions card.\n- **Claude active** (tile, 1x1 to 2x3, or the whole page; option **Instrument look** for a face that stays dark in both looks): whether Claude works, since when and in how many sessions; red as a whole while a question waits, and a tap opens it. Option **Animation**: a small picture that works, sleeps and waits with you — *Building a mosaic*, *Mosaic muncher*, *Claude spark* or *None*. On a wide tile it takes the right half; the number and the session names stay at the left.\n- **Claude limits** (tile, 1x1 to 3x2): the 5-hour and the weekly limit as bars, each with a mark where an even pace would stand and when it starts anew; amber from 70 %, red from 90 %. A window of one model that Claude Code reports (a Fable or Opus week, say) comes as a further bar. Option **Window**: *Both* (default), *5 hours* or *Week* — with one window the tile looks like a meter tile: the percent big, the bar at the bottom, \"reset in ...\" in the corner. Two 1x1 tiles side by side show both windows large.\n- **Claude in the background** (tile, 1x1 to 3x3, or the whole page; option **Instrument look**): what runs in the background of the sessions (shells, agents, monitors, workflows), newest first, with its start time and, where a task says how far it is, its percent and a bar. An agent shows its name and what it does; other tasks turn amber from one hour, red from four. A tap opens the background card. Reads `sensor.claude_background`.\n- **Claude roadmap** (tile, 1x1 to 3x3): how far each project is by its `docs/roadmap.json`: how many stages are done, a bar, the stage at work and the ones that come next, as the owl-leitstand mod shows it on the PC. In one cell, the percent of the project at work. A project shows while one of its sessions reports.\n- **The background card**: every background task with its session, since when, its progress (\"2 of 5 steps · 40%\") and the note it gave last. With the owl-leitstand mod the agents are the ones its cards show on the PC, with their state; those that ended stay for up to 30 minutes.\n- **The sessions card**: every session with its computer, context and what it waits for, a page at a time. A tap on a session with a question opens that question. With the **owl-leitstand** mod (a choice, below), each session also shows its Hausmeister's finding (*stuck*, *can be archived*, *checked*) and which session started it (*from router*).\n- **The question card**: the question, its options as keys (several parts one after another; a multi-select with a Send key), and **On the PC** to leave it to the computer. The answer is confirmed by Home Assistant: exactly one answer counts, whoever was first.\n- **A popup** when a new question arrives (a tap opens it) and when a session waits for a permission on the PC (which is answered there). Each has a switch under Settings, and the switches take effect at once: off closes an open popup of that kind. The row **Announce** chooses what Home Assistant plays for a new question or hint: *Speech*, *Tone* or *Nothing*.\n- **A top bar item** with the number of open questions.\n\n## Set up\n\n1. In Home Assistant, install the Tessera Claude integration (HACS, custom repository `https://github.com/magicx78/tessera-bridge`, or copy `custom_components/tessera_claude` into `/config/custom_components/`), restart, add it under Settings → Integrations. A sound player, chime and speech engine there are optional (Chime TTS).\n2. In Claude Code, install the tessera-bridge mod (`/plugin marketplace add magicx78/tessera-bridge`, then `/plugin install tessera-bridge@tessera-bridge`) and set the Home Assistant URL and a long-lived access token in its options. Every session that loads the mod reports itself. The token:\n   - Best make it for a Home Assistant user of its own that is **not an administrator** (Settings → People → Users → Add user, leave *Administrator* off): a token can do everything its user can. If you filled **Allowed users** in the integration's options, add that user there.\n   - Log in as that user, open the profile (your name at the bottom left) → **Security** → **Long-lived access tokens** → **Create token**, and copy it: Home Assistant shows it once.\n   - The token is kept in the mod's options, on each PC you set it up on. Make one token per PC; when a PC goes, delete its token on the same page.\n3. Add this plugin to a screen in Tessera: Plugins → **Add with a link** → `https://github.com/magicx78/tessera-bridge/tree/main/tessera-plugin/claude_sessions`. When asked for the sessions sensor, choose `sensor.claude_sessions`. The screen builds once.\n4. In Layout, place the tiles you want (Plugins group): **Claude sessions**, **Claude active**, **Claude limits** with `sensor.claude_sessions`, **Claude in the background** with `sensor.claude_background`, **Claude roadmap** with `sensor.claude_roadmap`; optionally the **Claude questions** item in a top bar. The animation of **Claude active** and the window of **Claude limits** are chosen in the tile's settings.\n5. Settings → Plugins → Claude sessions: whether a new question or a waiting permission opens a popup, and what is announced (**Announce**: Speech, Tone or Nothing; needs the integration 0.2.5).\n6. For progress in the background, the integration 0.2.5 and the mod 0.2.4; for agents as on the PC, the integration 0.3.0, the mod 0.3.0 with its option **owl-leitstand** on, and owl-leitstand 0.7.0. For the roadmap, the integration 0.4.0, the mod 0.4.0 with the same option on, and owl-leitstand 0.8.0.\n7. Only if you also use the **owl-leitstand** mod in Claude Code: in Claude Code, `/plugin` → Installed → tessera-bridge, set the option **owl-leitstand** to `on` (on every computer that has the leitstand), then `/reload-plugins`. The sessions card then shows each session's finding and who started it. Needs the integration 0.2.9 and the mod 0.2.11. Left `off` (the default), nothing of the leitstand is read and the card looks as before.\n\n## Good to know\n\n- Free text is not typed on the screen: such a question shows its choices only, and **On the PC** leaves it there.\n- A permission prompt (\"may I run this command?\") is never answered on the screen: the popup is a hint.\n- The screen shows \"lost\" for a session whose bridge stopped reporting (the PC sleeps, the network is away); it goes after ten minutes.\n- The account's limits are the account's: the same for every session, never added up. A model window shows only once Claude Code reports one; until then the limits tile shows the 5-hour and the weekly bar.\n- The animation moves one step a second with the tile's clock: no timer runs on the screen for it.\n- Texts on the screen are bounded by the transport: a question travels as lines of up to 48 bytes, at most six lines; a long option description is cut.\n\n## Boards tried\n\n- Waveshare ESP32-P4-Module-DEV-KIT with a 7\" 800x480 DSI touch screen.\n\nEvery other board: only as pictures of the bench, not on a real screen.\n\n## Privacy\n\nNothing leaves your home: the screen talks to Home Assistant only, and the mod on your computers talks to Home Assistant only. The plugin uses no web service. But what Claude does on your PC becomes visible in the house, so know what you set up:\n\n- **What the mod sends to Home Assistant:** the project folder's name and its full path, the computer's name (the option **Computer name**, if you fill it), the model, the context and the account's limits; Claude's questions with all their options; the titles of background tasks (a shell without a description: its shortened command) and an agent's progress notes; and for a permission prompt that waits, the **command line, file path or URL** it is about. With the option **owl-leitstand** on, also the titles and folders of the other sessions in the Desktop app, the names, tasks and outcome of this session's agents, and the title and up to five stages of the project's `docs/roadmap.json`.\n- **Where that text goes:** a permission prompt's line shows on every screen with this plugin. It and the text of a question also go on Home Assistant's event bus (`tessera_claude_hint`, `tessera_claude_question`), and session names and task titles are attributes of the sensors. Home Assistant's database keeps all of these like any other event and state. **A command can hold a password or a key**, and then that is in the database too.\n- **To send less:** set the mod's option **Permission hints** to `off`, and no line of a permission prompt is sent. To keep the events out of the database, name the two events under `recorder:` → `exclude:` → `event_types:` in Home Assistant's `configuration.yaml`.\n- **Anyone who can touch a screen can answer Claude's questions**, and the session goes on with that answer. Do not put the plugin on a screen in a room where that is not all right. Permission prompts are never answered on the screen.\n"
+   },
+   "changelog": {
+    "en": "# Changelog\n\n## 0.1.17\n- A new tile \"Claude roadmap\" (1x1 to 3x3): how far each project is, with a bar (\"4 of 8 · 50%\"), the stage at work and the ones that come next, as the **owl-leitstand** mod shows it on the PC. The stages come from `docs/roadmap.json` in the project's folder; a project shows while one of its sessions runs. Needs the integration 0.4.0, the tessera-bridge mod 0.4.0 with its option **owl-leitstand** on, and owl-leitstand 0.8.0.\n- To use it: place the tile in the layout editor and choose `sensor.claude_roadmap`. The other tiles stay as they were.\n\n## 0.1.16\n- The tiles \"Claude active\" and \"Claude in the background\" can be the whole page: pick the size \"Whole page\" in the layout editor. On a grid of three by three cells or more the page is laid out anew, not stretched: \"Claude active\" writes the number, the time and the title larger, lists every session (not only the active ones) with its context fill and state, puts the account's limits on the last line, and gives the animation the whole right half; \"Claude in the background\" writes each task larger, with a second line (its session and \"2 of 3 steps · 67%\" or \"5 actions\") and a thicker bar. On a smaller grid the whole page looks like a tile of those cells. The smaller sizes stay as they were.\n- A new option \"Instrument look\" on both tiles, off at first: the card is dark in the light and the dark look, like a gauge, and the words, bars and animation are drawn in the instrument's colours (the working colour is its green glow; amber for an approval and the red ground for a question stay). Nothing changes while it is off.\n- Needs plugin API 0.28 (Tessera 0.4.98, firmware 0.61.0, or newer): update the screen's firmware first. The tiles keep their places; nothing to re-add.\n\n## 0.1.15\n- The background tile and card show an agent as the **owl-leitstand** mod shows it on the PC: its name and what it does, its state (at work, done, error, stopped), how long, and its progress in the same words, \"2 of 5 steps · 40%\". Agents that ended stay on the card for up to 30 minutes, three at most. Needs the integration 0.3.0, the tessera-bridge mod 0.3.0 with its option **owl-leitstand** on, and owl-leitstand 0.7.0.\n- A bar only where a task says how far it is. Before, a task without a report had a bar that filled with its age and looked like progress.\n\n## 0.1.14\n- The README says what the mod sends to Home Assistant, where that text is kept, who can answer Claude's questions, how to make the access token, and which boards the plugin ran on. Worth reading once if you already use the plugin.\n- The sessions tile names the layout memory it really takes (2200 instead of 1600 bytes). Nothing to do.\n\n## 0.1.13\n- For people who also use the **owl-leitstand** mod (planning and session management in Claude Code): the sessions card shows what the leitstand knows of a session, on its second line: its Hausmeister's finding first (\"stuck\", \"can be archived\", \"checked\"; a stuck session's line in full ink) and the session that started it last (\"from router\"). It is a choice: turn on the option **owl-leitstand** of the tessera-bridge mod (`/plugin` → Installed → tessera-bridge) on each computer that has the leitstand. Off (the default), the card looks exactly as before. Needs the integration 0.2.9 and the mod 0.2.11.\n- The sessions card keeps a session's computer (and its permission detail, while its state stays the same) when the tile's data arrives between two overviews (before they went missing for a moment).\n\n## 0.1.12\n- The bar under a background task now FILLS as the task goes: at \"Step 1 of 3\" it is one third full (before it showed what was left, two thirds). Without steps it fills with the task's age over eight hours (before it shrank). Colours (accent, amber from one hour, red from four) are unchanged; the tile and the card \"Claude in the background\" both follow. Nothing to do.\n- The animation of the activity tile uses at most two lanes on every tile size (the muncher had up to six on a tall tile), so a 2x3 tile looks calmer. Nothing to do.\n\n## 0.1.11\n- The activity tile can be 2x3 (and 1x3), and its animation grows with the tile: on a wide tile the picture fills the whole right half from under the head to the bottom edge. The mosaic lays as many square stones as the room holds (more rows on a tall tile), the muncher gets a lane for each stretch of height, and the spark takes the height (two sparks on a tall tile). 1x1, 2x1 and narrow tiles look as before. Nothing to do; place the tile as 2x3 in the layout editor if you want it taller.\n- The card \"Claude in the background\" shows how many actions (tool calls) an agent has made so far, \"5 actions\", when it reports neither steps nor a note, instead of \"no progress reported\". Shells, and agents with steps or a note, look as before. Needs the integration 0.2.6 (the sensor's `bg_calls`); with an older integration the card looks as before.\n\n## 0.1.10\n- The two popup switches (\"Popup on a question\", \"Popup on a permission hint\") take effect at once, whether switched on the glass or in Home Assistant: off closes a popup of that kind that is open and drops a request still on its way, so no popup opens a moment later; on shows what waits right now (a question only while one is open, even after a later hint). Nothing to do.\n- A new settings row \"Announce\" (\"Ansage\"): Speech, Tone or Nothing, for a new question or permission hint. The choice is kept by the integration and shows at once on every screen. Needs the integration 0.2.5 (service `set_notify`, the sensor's `notify` attribute); with an older integration the row shows \"Speech\" and a choice does nothing.\n- The limits tile has an option \"Window\" in the editor: \"Both\" (default, as before), \"5 hours\" or \"Week\". With one window the tile looks like a meter tile: the percent big, the window's name under it, the bar along the bottom and \"reset in ...\" in the top corner where there is room (else under the bar). Pick it per tile, e.g. two 1x1 tiles side by side.\n- The background tile draws a bar under each task, coloured by how long it runs (the accent in the first hour, amber from one hour, red from four). The bar shows what is left: by the task's steps when it reports them (\"2/5\" at the right), else it shrinks over eight hours. A tap opens a new card \"Claude in the background\": every task with its session, since when, its bar, \"Step 2 of 5\" and the note it gave last (\"no progress reported\" where it gives none). Real steps need the integration 0.2.5 (`bg_done`/`bg_total`, service `get_background`) and the tessera-bridge mod 0.2.4; with older ones the bars go by age and the card shows the sensor's rows without notes.\n- The activity tile's animation takes the whole right half of a wide tile, down to the bottom; the number, the words and (on 2x2) the session names keep the left half.\n- Re-add nothing: the tiles keep their places. Update the integration to 0.2.5 and the mod to 0.2.4 for the Announce row and real progress.\n\n## 0.1.9\n- A second permission hint of the same session opens its popup again: the sensor's `event` keeps its text for the same session (`hint:<handle>`), so the screen now follows the event counter (`event_rev`) too, and a counter that moves without a new text is a new event. The two values of one event arriving a moment apart are still one event.\n\n## 0.1.8\n- The activity tile moves: a small picture that works while Claude works, sleeps at rest, waits with an approval (amber) and points at a question (on the red ground). One step a second, with the tile's clock. Each tile picks its own in the editor, option \"Animation\": \"Building a mosaic\" (default: a 5x3 mosaic laid stone by stone), \"Mosaic muncher\" (eats a row of stones), \"Claude spark\" (a wave runs round eight arms) or \"None\". Beside the words on a wide tile, above the number on 1x1; hidden where the tile has no room for it. Blocks and labels only, so every screen draws it.\n- A fourth tile, `limits` (\"Claude limits\", 1x1 to 3x2): the account's windows as bars, five hours and the week, each with its percent (amber from 70 %, red from 90 %), a mark where an even pace through the window would stand (a fill past the mark spends ahead) and, where there is room, when it starts anew. Any window of one model the sessions report (`seven_day_<model>`, the sensor's `lx_names`/`lx`) comes as a further bar by itself, so a Fable or Opus week shows the day Claude Code reports one; today it reports only five hours and the week. A tap opens the sessions card.\n\n## 0.1.7\n- A third tile, `background` (\"Claude in the background\", 1x1 to 3x3): what runs in the background of the sessions (shells started with `run_in_background`, background agents, monitors, workflows), newest first, each with its kind, its title and when it started (\"14:05\", on two columns or more also \"· 12 min\"); a badge with the number. On 1x1 the number big and \"since\" the oldest. Needs the integration 0.2.4 (`sensor.claude_background`) and the mod 0.2.2, which reports each session's background tasks.\n\n## 0.1.6\n- A second tile, `activity` (\"Claude active\", 1x1 to 2x2): the number of sessions working, asking or waiting for approval, since when the oldest of them has been at it (\"for 12 min\") or, at rest, when the last one was (\"last 1 h ago\"), \"of N sessions\", and a badge with the open questions. The tile turns red while a question waits and amber while an approval waits at the PC; a tap opens the first open question, else the sessions card; on 2x2 it lists the active sessions. Needs the integration 0.2.3 (the sensor's new attributes `q`, `active`, `active_since`, `last_active`).\n- The overview tile takes `q` too, so both tiles on one screen fill the same data.\n- While a question waits, the whole activity tile turns red, its words white, so it is seen from across the room.\n- A question answered on another screen or at the PC now closes its popup and its question card on every screen, after a moment.\n\n## 0.1.5\n- A single choice is marked by a tap and sent with the Send key (Next for a part before the last), as a multi-select already was: on the first hardware tests one tap answered the model before the person had read the question. The chosen option is lit in the accent on every part.\n\n## 0.1.4\n- A question or hint request the app did not answer is sent again every 10 s, up to six times: after a start the first event was handled while the screen still waited for the app, the request could not be sent, and nothing asked again, so the open question got no popup (seen on hardware after a reboot).\n\n## 0.1.3\n- A question asked while the screen was off, rebooting or away from Home Assistant gets its popup once the screen is back: the first `event` value after a start was treated as history and skipped, so a question open at that moment never showed (seen on hardware after a Home Assistant restart). The registry's reply still decides: a popup only for a question that is open, a hint only while it waits.\n\n## 0.1.2\n- The tile shows the context fill of every session, idle ones too (before only a working one's). Needs the tessera-bridge mod 0.2.1 and the integration 0.2.1 for steady limits: the account's limits come from the session that measured them last, not from the idle session whose heartbeat arrived last, so the limits line no longer flips between old readings and \"–\".\n\n## 0.1.1\n- The open question card asks for its question again at most every 1.5 s: the registry's `rev` moves with every report of every session, and a request per change sent `get_question` several times a second while sessions were polling (seen on the first hardware test).\n- Debug log lines (tag `claude_sessions`): tile created, tile data taken, every reply from Home Assistant, every answer sent, so a screen's log shows the plugin at work.\n- Limits line: the reset time is formatted without printf warnings on the ESP32-P4 toolchain (uint32_t is unsigned long there). First build on real hardware (Waveshare ESP32-P4 DEV-KIT, 7\" 800x480, ESPHome 2026.10.2).\n\n## 0.1.0\n- First version: a tile with every Claude session and its state, a sessions card with pages, a question card that answers Claude's questions on the screen (several parts, multi-select, On the PC), a popup for a new question or a waiting permission, a top bar item with the open questions, and the account's limits. Needs the Tessera Claude integration and the tessera-bridge mod.\n"
    },
    "image": "store.png"
   },
