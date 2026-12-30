@@ -813,7 +813,7 @@ class Headline {
  private:
   static constexpr int MOST = 3;
   static constexpr float LEAD = 1.4f;  // from line to line, in heights of a capital
-  struct Break { int n = 0; size_t from[MOST + 1]{}; float cap = 0, wide = 0; };
+  struct Break { int n = 0; size_t from[MOST + 1]{}; float cap = 0, wide = 0, all = 0; };  // the widest line, and all lines together
   int lead() const { return std::lround(cap() * LEAD); }
   static std::string part(const std::string &text, const Break &b, int i) {
     return text.substr(b.from[i], b.from[i + 1] - b.from[i] - (i + 1 < b.n));  // without the space it broke at
@@ -831,7 +831,8 @@ class Headline {
       if (last || left > 1) {
         Break next = now;
         next.from[++next.n] = last ? text.size() : space + 1;
-        next.wide = std::max(next.wide, float(ui::text_width(text.substr(from, (last ? text.size() : space) - from), Font::VALUE)));
+        const float line = ui::text_width(text.substr(from, (last ? text.size() : space) - from), Font::VALUE);
+        next.wide = std::max(next.wide, line), next.all += line;
         if (last) {
           const bool tail = text.find_first_of("gjpqy,", from) != std::string::npos;
           next.cap = std::min(float(w) / std::max(next.wide, 1.0f) * ui::cap_height(Font::VALUE), h / (1 + (next.n - 1) * LEAD + (tail ? 0.28f : 0)));
@@ -846,7 +847,7 @@ class Headline {
   // The highest capitals there is memory for.
   static float memory(const Break &b) {
     const float value = ui::cap_height(Font::VALUE);
-    return value * 0.88f * std::sqrt(float(Mask::left()) / std::max(1.0f, b.wide * value * 1.3f * b.n));
+    return value * 0.88f * std::sqrt(float(Mask::left()) / std::max(1.0f, b.all * value * 1.3f));
   }
   void draw(const std::string &text, const Break &b, float cap) {
     for (auto &l : lines_) l.away();

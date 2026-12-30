@@ -862,14 +862,14 @@ def examples_of(entry, spec):
 
 
 def layout_of(entry, examples, grid):
-    """(record, compiled tiles, [(example, span)] by tile index, bars, left out) of the bench's layout on this grid:
+    """(record, compiled tiles, [(example, span)] by tile index, bars, left out with whether only the pages were full) of the bench's layout on this grid:
     every example at every span this grid takes, packed in order."""
     wanted, left = [], []
     for example in examples:
         for span in example['spans']:
             name = 'full' if span in ('full', 'takeover') else size_name(*(int(n) for n in span.split('x')), grid, example['kind'].get('full'))
             if not name:
-                left.append((example, span))
+                left.append((example, span, False))
                 continue
             options = {'size': name, 'plugin': dict(example.get('options') or {})}
             if example.get('entity'):
@@ -880,7 +880,7 @@ def layout_of(entry, examples, grid):
     kept = []
     for (tile, origin), slot in zip(wanted, slots):
         if grid.footprint(slot, core.tile_size(tile))[-1] >= grid.max_slots:
-            left.append(origin)
+            left.append((*origin, True))
             continue
         kept.append((dict(tile, slot=slot), origin))
     title = 'Home'
@@ -1373,9 +1373,13 @@ class Bench(run.Run):
                 'pages': [], 'taps': [], 'cards': [], 'bar': None, 'settings': []}
         self.views.append(view)
         record, compiled, origins, bars, left = layout_of(self.entry, examples, grid)
-        for example, span in left:
-            self.find('info', f'{example["name"]} {span}', f'not on a {grid.columns} x {grid.rows} grid: it does not take '
-                      'that size there, or the pages are full (--tile shows one tile alone)')
+        for example, span, full in left:
+            if full:
+                self.find('advice', f'{example["name"]} {span}', 'not drawn: the pages are full. Put what matters first in '
+                          'preview.yaml, or see this one with --tile')
+            else:
+                self.find('info', f'{example["name"]} {span}', f'not on a {grid.columns} x {grid.rows} grid: it does not take '
+                          'that size there')
         if not compiled:
             if self.entry.manifest['tiles']:
                 self.find('warning', 'tiles', f'no tile of the plugin fits a {grid.columns} x {grid.rows} grid')
