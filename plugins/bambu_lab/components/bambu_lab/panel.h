@@ -49,6 +49,10 @@ class Panel {
   bool light_here() const { return !room_.page && printer_->state() > Printer::OFFLINE && !printer_->light.empty(); }
   bool camera_here() const { return !room_.page && printer_->can_look(); }
   void corner_key(int x, int y, int side);
+  // Something is wrong, or wants a look, and its words do not stand there: a sign in the colour of it. Returns what it takes of the line.
+  bool alarm() const { return !noted_ && (printer_->state() == Printer::FAILED || printer_->state() == Printer::NEEDS_YOU || (work() && printer_->pressing)); }
+  tessera::Tone alarm_tone() const { return printer_->state() == Printer::FAILED ? tessera::Tone::ALERT : tessera::Tone::BUSY; }
+  int sign(int x, int middle);
   void keys(int y, int h, bool wide, int x = 0);
   void key(KeyId id, int x, int y, int w, int h, const std::string &word, uint32_t icon, lv_color_t ground);
   void track(int x, int y, int w, int h);

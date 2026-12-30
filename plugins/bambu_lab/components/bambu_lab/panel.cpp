@@ -23,11 +23,12 @@ void Panel::make(BambuLab *plugin, lv_obj_t *in, Printer *printer, const std::st
   word_.make(in);
   when_ = ui::label(in, Font::BODY_LARGE);
   left_ = ui::label(in, Font::BODY, theme::MUTED);
+  sign_ = ui::label(in, Font::ICON_SMALL);
   line_ = ui::level(in, Hue::BLUE);
   if (room.h >= ui::mm(20) || room.keys)
     for (Fact &f : fact_) f = {ui::label(in, Font::BODY, theme::MUTED), ui::label(in, Font::TITLE), ui::label(in, Font::BODY, theme::MUTED)};
   if (room.all) {
-    sign_ = ui::label(in, Font::ICON_SMALL), note_ = ui::text(in, Font::BODY_LARGE), code_ = ui::label(in, Font::BODY, theme::MUTED);
+    note_ = ui::text(in, Font::BODY_LARGE), code_ = ui::label(in, Font::BODY, theme::MUTED);
     for (auto &g : graph_) g = ui::graph(in, Hue::BLUE);
     for (Reel &r : reel_) {
       r = {ui::block(in, theme::CARD), ui::label(in, Font::BODY), ui::label(in, Font::BODY, theme::MUTED)};
@@ -102,9 +103,11 @@ void Panel::flat() {
   const bool share = !said_.unit.empty(), over = foot >= small + ui::mm(2) + ui::cap_height(Font::HEADLINE), wide = right - x >= ui::mm(38);
   const std::string second = !share && !said_.when.empty() ? fitting({said_.when}, Font::BODY, right - x) : fitting({said_.left, said_.brief}, Font::BODY, right - x);
   int top = 0;
-  if (over && !second.empty()) {
+  const int mark = over && alarm() ? sign(x, small / 2) : 0;
+  if (mark) top = small + ui::mm(2);
+  if (over && !second.empty() && ui::text_width(second, Font::BODY) <= right - x - mark) {
     text(left_, Font::BODY, second);
-    top = ui::put(left_, x, 0, right - x) + ui::mm(2);
+    top = ui::put(left_, x + mark, 0, right - x - mark) + ui::mm(2);
   }
   const std::string beside = !share ? "" : !over ? second : wide ? said_.when : "";
   int room = right - x;
@@ -161,7 +164,7 @@ void Panel::tall() {
   if (no_picture_) line(0, foot - high, w, high), foot -= high + gap;
   if (stands) {
     // The model over the words, as large as they leave it.
-    const int own = no_picture_ ? foot : narrow ? std::min(foot * 40 / 100, int(ui::mm(16))) : std::min(foot * 45 / 100, int(ui::mm(26)));
+    const int own = no_picture_ ? foot : narrow ? std::min(foot * 33 / 100, int(ui::mm(14))) : std::min(foot * 45 / 100, int(ui::mm(26)));
     const int side = std::min(w, foot - own - ui::mm(2));
     if (!no_picture_) model((w - side) / 2, 0, side);
     const Font quiet = w >= ui::mm(44) ? Font::BODY_LARGE : Font::BODY;
@@ -254,10 +257,14 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   if (keyed) corner_key(x + w - side, y, side);
   const int right = keyed ? w - side - ui::mm(2) : corner_ ? w - corner_ - ui::mm(2) : w;
   int top = y, bottom = y + h;
+  // The sign stands before the name, or where it would stand; a narrow tile has no line for it, and says what helps in its colour.
+  const bool tinted = alarm() && h < tight + small + air + ui::mm(6);
+  const int mark = alarm() && !tinted ? sign(x, y + small / 2) : 0;
+  if (mark) top = y + small + air;
   // The name goes first when the answer would get small, or when the key leaves it no room.
-  if (h >= tight + small + air + ui::mm(9) && !said_.name.empty() && (ui::text_width(said_.name, quiet) <= right || right >= ui::mm(18))) {
+  if (h >= tight + small + air + ui::mm(9) && !said_.name.empty() && (ui::text_width(said_.name, quiet) <= right - mark || right - mark >= ui::mm(18))) {
     text(name_, quiet, said_.name);
-    top = ui::put(name_, x, y, right) + air;
+    top = ui::put(name_, x + mark, y, right - mark) + air;
   }
   const auto stand = [&](lv_obj_t *label, Font f, const std::string &says, theme::Role role) {
     text(label, f, says, role);
@@ -273,11 +280,12 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   if (!layer.empty() && ui::text_width(layer, quiet) <= w && h >= tight + 2 * (small + air) + ui::mm(5)) stand(fact_[0].name, quiet, layer, theme::MUTED);
   if (!left.empty() && h >= tight + ui::mm(9)) {
     stand(left_, quiet, left, theme::MUTED);
-    if (more) ui::set_tone(left_, printer_->state() == Printer::FAILED ? tessera::Tone::ALERT : tessera::Tone::BUSY, theme::INK);
+    if (more) ui::set_tone(left_, alarm_tone(), theme::INK);
   }
   if (!said_.when.empty()) {
     const Font f = ui::text_width(said_.when, under) <= w ? under : ui::text_width(said_.when, Font::BODY_LARGE) <= w ? Font::BODY_LARGE : Font::BODY;
     stand(when_, f, said_.when, theme::INK);
+    if (tinted) ui::set_tone(when_, alarm_tone(), theme::INK);
   }
   // Beside the key it may be as high as the room; under it as wide. The larger of the two.
   const int foot = bottom - ui::px(3), below = y + side + air;
@@ -310,16 +318,22 @@ int Panel::note(int x, int y, int w, int room, bool from_foot) {
     ui::set_text(note_, words);
     lv_obj_set_pos(note_, x + in, top);
     lv_obj_set_size(note_, w - in, own);
-    ui::set_text(sign_, ui::icon(ICON_TROUBLE));
-    ui::set_tone(sign_, printer_->state() == Printer::FAILED ? tessera::Tone::ALERT : tessera::Tone::BUSY, theme::INK);
-    lv_obj_set_pos(sign_, x, top + (line - ui::line_height(Font::ICON_SMALL)) / 2);
-    for (lv_obj_t *o : {note_, sign_}) ui::show(o, true);
+    sign(x, top + line / 2);
+    ui::show(note_, true);
     text(code_, Font::BODY, trouble.code);
     if (below) ui::put(code_, x + in, top + own + air, w - in);
     noted_ = true;
     return own + below;
   }
   return 0;
+}
+
+int Panel::sign(int x, int middle) {
+  ui::set_text(sign_, ui::icon(ICON_TROUBLE));
+  ui::set_tone(sign_, alarm_tone(), theme::INK);
+  lv_obj_set_pos(sign_, x, middle - ui::line_height(Font::ICON_SMALL) / 2);
+  ui::show(sign_, true);
+  return ui::text_width(ui::icon(ICON_TROUBLE), Font::ICON_SMALL) + ui::mm(2);
 }
 
 // The answer, a number in the screen's digits or a few words, standing on `foot` or hanging from it. Returns where it ends.
