@@ -7,6 +7,7 @@ draw something of your own.
 |---|---|
 | Labels placed by their box: uneven air over and under | `ui::put`: by the top of the capitals and their foot |
 | A number and its unit in one font | `ui::value`: the unit smaller, quieter, on the same foot or at the top |
+| A large number a little further in than the name over it, its unit floating off | A digit has air at both sides, up to 10 px at the largest step. `ui::value` takes it off and sets the unit at the right gap; a `ui::label` of digits does not |
 | Numbers that jump when a digit changes | Their right edge fixed: `ui::put(part, w_ - ui::text_width(text, font), y)`; the digits of Tessera's fonts are equally wide |
 | `lv_chart` with its grid, its ticks and its dots | `ui::graph`, `ui::bars` |
 | A line of `lv_line` with beads at its joints | `ui::graph`, one mask, soft edges |
