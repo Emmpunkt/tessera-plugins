@@ -2,8 +2,9 @@
 // For a tile that is the thing itself (design/scene.md). Copy this file whole into your plugin and change its namespace.
 //   Drawing   one object that paints itself: discs, strokes, arcs
 //   Mask      a picture worked out once, pixel by pixel, in one colour: a moon, a cloud, water
+//   Strips    the same without a mask, for flat shapes: a silhouette, or the plain form of a mask that was not made
 //   BigWord   a word larger than the largest font, in one colour or running from one to another
-// sky.cpp shows all three.
+// sky.cpp shows Drawing, Mask and BigWord.
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -187,6 +188,54 @@ class Mask {
   uint8_t *pixels_ = nullptr;
   int w_ = 0, h_ = 0;
   lv_image_dsc_t band_[BANDS]{};
+};
+
+// The same drawing without a mask: shade(x, y) as strips of one pixel high, each of one strength. A flat shape (a cat, a
+// basket, a plain moon) takes a fifth of its mask this way and is as smooth; a soft one would take more. Up to 255 pixels, as
+// every drawing is on a board without PSRAM. Every strip is a rectangle to paint, so not for a drawing that moves.
+class Strips {
+ public:
+  Strips() = default;
+  Strips(const Strips &) = delete;
+  Strips &operator=(const Strips &) = delete;
+  ~Strips() { roomy::release(all_); }
+  template <class Shade> void fill(int w, int h, Shade shade) {
+    roomy::release(all_);
+    all_ = nullptr;
+    n_ = 0;
+    if (w > 255 || h > 255) return;
+    int n = 0;
+    each(w, h, shade, [&](const Strip &) { ++n; });
+    if (!n) return;
+    all_ = static_cast<Strip *>(roomy::allocate(n * sizeof(Strip)));
+    if (all_) each(w, h, shade, [&](const Strip &s) { if (n_ < n) all_[n_++] = s; });
+  }
+  void draw(const Pen &pen, int x, int y, lv_color_t c) const {
+    const lv_area_t clip = pen.layer->_clip_area;  // the glass is painted in bands: only what lies in this one
+    for (int i = 0; i < n_; ++i) {
+      const Strip &s = all_[i];
+      if (pen.oy + y + s.y < clip.y1 || pen.oy + y + s.y > clip.y2) continue;
+      pen.rect(x + s.x, y + s.y, s.w, 1, 0, c, s.level * 255 / LEVELS);
+    }
+  }
+
+ private:
+  static constexpr int LEVELS = 15;
+  struct Strip { uint8_t x, y, w, level; };
+  template <class Shade, class Take> static void each(int w, int h, Shade &shade, Take take) {
+    for (int y = 0; y < h; ++y) {
+      Strip s{};
+      for (int x = 0; x < w; ++x) {
+        const uint8_t level = uint8_t(std::clamp(shade(x + 0.5f, y + 0.5f), 0.0f, 1.0f) * LEVELS + 0.5f);
+        if (level == s.level) { ++s.w; continue; }
+        if (s.level) take(s);
+        s = {uint8_t(x), uint8_t(y), 1, level};
+      }
+      if (s.level) take(s);
+    }
+  }
+  Strip *all_ = nullptr;
+  int n_ = 0;
 };
 
 // A word or a number as large as its room. The screen's largest letters are Font::VALUE, a few millimetres high, and its
