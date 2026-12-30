@@ -281,7 +281,8 @@ void Panel::words(int x, int y, int w, int h, Font quiet, Font under) {
   }
   // Beside the key it may be as high as the room; under it as wide. The larger of the two.
   const int foot = bottom - ui::px(3), below = y + side + air;
-  const bool beside = !keyed || said_.unit.empty() || ui::cap_height(ui::fit(said_.hero, right, foot - top, said_.unit)) >= ui::cap_height(ui::fit(said_.hero, w, foot - below, said_.unit));
+  const auto high = [&](int wide, int room) { return said_.unit.empty() ? Headline::cap(said_.hero, wide, room * 86 / 100, 2) : ui::cap_height(ui::fit(said_.hero, wide, room, said_.unit)); };
+  const bool beside = !keyed || high(right, foot - top) >= high(w, foot - below);
   hero(x, foot, beside ? right : w, foot - (beside ? top : below));
 }
 
