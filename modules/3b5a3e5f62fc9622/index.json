@@ -1,7 +1,7 @@
 {
  "abi": "3b5a3e5f62fc9622",
  "builder": "9609656fc3dde882",
- "built": "2026-12-30T17:51:11Z",
+ "built": "2026-12-31T09:57:25Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
@@ -51,6 +51,10 @@
    "0.1.18": {
     "bytes": 223798,
     "sha256": "d8de2505436c7341b51915d4b248990b9515c981f9b2fc042c6f01d1cf59d97a"
+   },
+   "0.1.19": {
+    "bytes": 224051,
+    "sha256": "33facc81298f5e54268a405be1bfb2979be08fc35f269f68f3d296911da70823"
    }
   },
   "code_lock": {
@@ -377,10 +381,12 @@
    "0.1.0": "guition_relays draws nothing: no tile, card, top bar item or screensaver."
   },
   "recover_screensaver": {
-   "0.1.0": "recover_screensaver: __init__.py line 27: plugin.yaml has no entity 'gpio_backlight_pwm' the preview knows."
+   "0.1.0": "recover_screensaver: __init__.py line 27: plugin.yaml has no entity 'gpio_backlight_pwm' the preview knows.",
+   "0.2.0": "recover_screensaver: __init__.py line 27: plugin.yaml has no entity 'gpio_backlight_pwm' the preview knows."
   },
   "screen_camera": {
-   "0.9.0": "screen_camera needs or brings hardware (camera, camera_sensor): it shows on a screen only."
+   "0.9.0": "screen_camera needs or brings hardware (camera, camera_sensor): it shows on a screen only.",
+   "0.9.1": "screen_camera needs or brings hardware (camera, camera_sensor): it shows on a screen only."
   },
   "sd_photos": {
    "0.2.0": "sd_photos needs or brings hardware (sd_card): it shows on a screen only."
@@ -395,5 +401,5 @@
    "0.1.1": "wifi_qr: plugin.yaml: lvgl has no stand-in in the preview."
   }
  },
- "tessera": "93c99d341172a7d84ae54a18dff3f381f66aa826"
+ "tessera": "34b644fb61905a31cf53453fd4b43395c44c7f2b"
 }
