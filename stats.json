@@ -11,7 +11,7 @@
    "likes": 18,
    "rating": 4.6,
    "ratings": 66,
-   "homes": 55
+   "homes": 57
   },
   "av_wall_panel_controls": {
    "likes": 6,
@@ -23,7 +23,7 @@
    "likes": 0,
    "rating": null,
    "ratings": 0,
-   "homes": 3
+   "homes": 4
   },
   "birthdays": {
    "likes": 3,
@@ -131,7 +131,7 @@
    "likes": 61,
    "rating": 4.6,
    "ratings": 267,
-   "homes": 143
+   "homes": 145
   },
   "guition_relays": {
    "likes": 14,
@@ -161,7 +161,7 @@
    "likes": 4,
    "rating": null,
    "ratings": 1,
-   "homes": 10
+   "homes": 11
   },
   "new_music": {
    "likes": 9,
@@ -214,8 +214,8 @@
   "plane_radar": {
    "likes": 16,
    "rating": 4.3,
-   "ratings": 72,
-   "homes": 51
+   "ratings": 73,
+   "homes": 52
   },
   "pollen": {
    "likes": 4,
@@ -239,7 +239,7 @@
    "likes": 3,
    "rating": 4.8,
    "ratings": 4,
-   "homes": 19
+   "homes": 20
   },
   "pv_overview": {
    "likes": 9,
@@ -248,7 +248,7 @@
    "homes": 32
   },
   "radio": {
-   "likes": 7,
+   "likes": 8,
    "rating": 4.7,
    "ratings": 18,
    "homes": 34
@@ -269,7 +269,7 @@
    "likes": 43,
    "rating": 4.7,
    "ratings": 207,
-   "homes": 145
+   "homes": 146
   },
   "sd_photos": {
    "likes": 3,
@@ -280,13 +280,13 @@
   "select_buttons": {
    "likes": 6,
    "rating": 4.6,
-   "ratings": 15,
-   "homes": 40
+   "ratings": 16,
+   "homes": 41
   },
   "status_tile": {
    "likes": 20,
    "rating": 4.7,
-   "ratings": 100,
+   "ratings": 101,
    "homes": 88
   },
   "str_presets": {
@@ -335,7 +335,7 @@
    "likes": 19,
    "rating": 4.6,
    "ratings": 72,
-   "homes": 72
+   "homes": 73
   },
   "toothbrush": {
    "likes": 6,
