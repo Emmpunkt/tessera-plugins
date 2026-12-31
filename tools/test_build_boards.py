@@ -53,6 +53,13 @@ class TheList(unittest.TestCase):
         self.assertEqual(out['boards'][0]['waits'], {'tessera': '0.4.139'})
         out, _ = self.after(board(NEW, '0.2'), 'success', out)
         self.assertEqual((out['boards'][0].get('waits'), out['boards'][0]['release']['version'], out['tries']), (None, '0.2', {}))
+        self.assertEqual(out['boards'][0]['since'], {'tessera': '0.4.139'})
+        out, _ = self.after(board(NEW, '0.2'), 'success', out, tessera='0.4.140')
+        self.assertEqual(out['boards'][0]['since'], {'tessera': '0.4.139'})
+
+    def test_a_new_release_for_the_same_tessera_asks_nothing_of_who_has_the_old_one(self):
+        out, _ = self.after(board(NEW, '0.2'), 'success', listed(BUILT), tessera='0.4.138')
+        self.assertNotIn('since', out['boards'][0])
 
     def test_a_build_that_was_stopped_says_nothing_of_the_board(self):
         for ended in (None, 'cancelled', 'timed_out'):

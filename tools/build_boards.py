@@ -189,7 +189,7 @@ def publish(planned, results, old, entries, blocked):
             continue
         release = found['release']
         if ended == 'success':
-            boards.append({**found, 'built': {'tessera': version, 'at': at}})
+            boards.append({**found, 'built': {'tessera': version, 'at': at}, **since(before, release, version)})
             tries.pop(ident, None)
             continue
         same = bool(before) and before['release']['sha'] == release['sha']
@@ -210,6 +210,14 @@ def publish(planned, results, old, entries, blocked):
     claims = {**(old.get('claims') or {}), **{b['id']: {key: b[key] for key in ('repo', 'repo_id', 'path')} for b in boards}}
     return {'format': 1, 'tessera': version, 'blocked': blocked, 'boards': boards, 'claims': dict(sorted(claims.items())),
             'tries': {ident: tries[ident] for ident in sorted(tries) if ident in entries}}, news
+
+
+def since(before, release, version):
+    """{'since': {'tessera'}}: from that Tessera on only this release is known to build, so a screen on an older one takes the
+    board and the new Tessera together (the app: community_boards.CommunityBoards.held)."""
+    if before and before['release']['sha'] != release['sha'] and before['built']['tessera'] != version:
+        return {'since': {'tessera': version}}
+    return {'since': before['since']} if before and before.get('since') else {}
 
 
 def told(found, version, before, same):
