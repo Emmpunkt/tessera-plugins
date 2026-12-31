@@ -1,0 +1,164 @@
+# community-boards.json, the boards other people keep up (docs/BOARDS.md): read, built and listed. After a push that
+# changes boards/, and every hour for the makers' new releases and for a new Tessera. Each release is built once for each
+# Tessera (tools/build_boards.py). Three jobs, because a board file is someone else's work:
+#   plan     reads every entry and checks it; can write nothing
+#   build    compiles one board with Tessera on it; can write nothing and has no secret
+#   publish  runs no maker's file: it takes how the builds ended from GitHub itself, writes the list and tells a maker
+#            whose board does not build
+# A pull request runs the first two for the entries it changes.
+name: boards
+on:
+  push:
+    branches: [main, dev]
+    paths: ["boards/**", "boards.yaml", "tools/build_boards.py", ".github/workflows/boards.yml"]
+  pull_request:
+    paths: ["boards/**", "boards.yaml", "tools/build_boards.py", ".github/workflows/boards.yml"]
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: boards-${{ github.event.pull_request.number || github.ref_name }}
+permissions:
+  contents: read
+env:
+  # Each branch lists what the Tessera its app builds can build: main the released one, dev Tessera's dev.
+  TESSERA_REF: ${{ (github.base_ref || github.ref_name) == 'dev' && 'dev' || 'main' }}
+  TESSERA: https://github.com/MaxGramser/homeassistant_espscreen.git
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml jinja2 pillow
+      - run: python3 tools/test_build_boards.py
+      - run: git clone -q --depth 1 --branch "$TESSERA_REF" "$TESSERA" "$RUNNER_TEMP/tessera"
+      - name: Only a maker lists their own board
+        if: github.event_name == 'pull_request'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only --no-renames --diff-filter=AM "$BASE" HEAD -- 'boards/*.yaml' > "$RUNNER_TEMP/changed"
+          while read -r entry; do
+            owner=$(python3 -c "import sys, yaml; print(str(yaml.safe_load(open(sys.argv[1]))['maintainer']).lower())" "$entry")
+            if [ "$owner" != "$(echo "$AUTHOR" | tr 'A-Z' 'a-z')" ] && [ "$AUTHOR" != "MaxGramser" ]; then
+              echo "$entry: only the maintainer ($owner) lists their own board"; exit 1
+            fi
+          done < "$RUNNER_TEMP/changed"
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # GitHub's API without its hourly limit; it can only read
+          PULL: ${{ github.event_name == 'pull_request' }}
+        run: |
+          echo '{"boards": {}, "build": [], "problems": {}, "gone": []}' > plan.json
+          if [ "$PULL" != true ]; then
+            python3 tools/build_boards.py plan --tessera "$RUNNER_TEMP/tessera"
+          elif [ -s "$RUNNER_TEMP/changed" ]; then
+            xargs python3 tools/build_boards.py plan --tessera "$RUNNER_TEMP/tessera" --entries < "$RUNNER_TEMP/changed"
+          fi
+          echo "build=$(python3 -c "import json; print(json.dumps(json.load(open('plan.json'))['build']))")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: plan.json
+  build:
+    needs: plan
+    if: needs.plan.outputs.build != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    name: build ${{ matrix.board }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        board: ${{ fromJSON(needs.plan.outputs.build) }}
+    env:
+      BOARD: ${{ matrix.board }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: git clone -q --depth 1 --branch "$TESSERA_REF" "$TESSERA" "$RUNNER_TEMP/tessera"
+      - name: The ESPHome of this Tessera
+        run: |
+          version=$(sed -n 's|^FROM ghcr.io/esphome/esphome:\([0-9][0-9.]*\).*|\1|p' "$RUNNER_TEMP/tessera/screen_manager/Dockerfile")
+          pip install "esphome==$version" pyyaml jinja2 pillow
+      - name: The board at its release, with Tessera on it
+        run: |
+          python3 tools/build_boards.py fetch --plan plan.json --id "$BOARD" --out "$RUNNER_TEMP/board"
+          python3 "$RUNNER_TEMP/tessera/tools/own_board.py" try "$RUNNER_TEMP/board" "$RUNNER_TEMP/try" --ref "$TESSERA_REF"
+          printf 'wifi_ssid: "nowhere"\nwifi_password: "not a password"\n' > "$RUNNER_TEMP/try/secrets.yaml"
+      # Twice: a download that breaks off is not the board's fault.
+      - run: esphome compile "$RUNNER_TEMP/try/test.yaml" || esphome compile "$RUNNER_TEMP/try/test.yaml"
+  publish:
+    needs: [plan, build]
+    if: always() && needs.plan.result == 'success' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+    steps:
+      # The branch as it is now: the index workflow may have pushed meanwhile.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: ${{ runner.temp }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - name: How each build ended, and the list
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name | startswith("build ")) | {(.name[6:]): .conclusion}' | jq -s 'add // {}' > "$RUNNER_TEMP/results.json"
+          python3 tools/build_boards.py publish --plan "$RUNNER_TEMP/plan.json" --results "$RUNNER_TEMP/results.json" --news "$RUNNER_TEMP/news.json"
+      - name: Commit community-boards.json when it changed
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add -N community-boards.json
+          git diff --quiet community-boards.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add community-boards.json
+          git commit -qm "Boards: the list of community boards"
+          for try in 1 2 3; do
+            git push -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull -q --rebase origin "$GITHUB_REF_NAME"
+          done
+          exit 1
+      - name: Tell the makers whose board does not build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jq -c '.[]' "$RUNNER_TEMP/news.json" | while read -r item; do
+            title=$(jq -r '.[1]' <<< "$item")
+            { jq -r '.[2]' <<< "$item"; echo; echo "$RUN"; } > "$RUNNER_TEMP/body.md"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          done

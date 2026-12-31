@@ -11,6 +11,7 @@
 | [PREVIEW.md](PREVIEW.md) | You want to see it on every kind of screen, without one: the bench. |
 | [TESTING.md](TESTING.md) | You want it on a screen. |
 | [PUBLISHING.md](PUBLISHING.md) | Others should get it. |
+| [BOARDS.md](BOARDS.md) | You have a screen Tessera does not know, and want to share its board. |
 | [LIMITS.md](LIMITS.md) | You wonder whether your idea fits. |
 
 For AI assistants: [../AGENTS.md](../AGENTS.md) has the rules and the order to read these in, and
