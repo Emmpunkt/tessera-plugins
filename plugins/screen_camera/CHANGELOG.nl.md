@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.9.1 - 2026-12-31
+- **Het stipje gaat uit als er niemand meer kijkt.** Op een scherm met weinig geheugen over, zoals de reTerminal D1001
+  met de spraakassistent naast de camera, kon de video voorgoed stoppen terwijl het geluid doorging. Home Assistant
+  hield de camera dan open terwijl er niemand keek, en losse foto's mislukten. Nu gaat de video na een moment vanzelf
+  verder, en laat het scherm een kijker die het niet kan bedienen na tien seconden los. Je hoeft niets in te stellen.
+
 ## 0.9.0 - 2026-12-27
 - **De helderheid van het scherm kan het licht in de kamer volgen.** Nieuwe instelling **Automatische helderheid**, op
   het scherm, in Tessera en in Home Assistant: In screensaver, When awake of Always, en Off om mee te beginnen. In een

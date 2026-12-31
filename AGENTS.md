@@ -8,6 +8,9 @@ plugin is done.
 done. It has the rules of a beautiful tile, window and popup, which drawing fits which data, recipes that build, and the
 critique you go through with your own pictures after every bench.
 
+A **board** (making Tessera run on a screen it does not know) is no plugin: read [docs/BOARDS.md](docs/BOARDS.md) and work in the
+board helper of the Tessera app, not here.
+
 ## From one sentence to a plugin
 
 "Make me a tile for my plants" is all a person has to say. You do the rest; ask only what you cannot look up or choose well yourself

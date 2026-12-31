@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 - 2026-12-31
+- **The dot goes out when nobody watches any more.** On a screen with little memory to spare, such as the reTerminal
+  D1001 with the voice assistant beside the camera, the video could stop for good while its sound went on. Home
+  Assistant then kept the camera open with nobody watching, and stills failed. Now the video goes on by itself after a
+  moment, and a viewer the screen cannot serve is let go after ten seconds. Nothing to set.
+
 ## 0.9.0 - 2026-12-27
 - **The screen's brightness can follow the light in the room.** New setting **Auto brightness**, on the screen, in
   Tessera and in Home Assistant: In screensaver, When awake or Always, and Off to start with. In a dark room the screen

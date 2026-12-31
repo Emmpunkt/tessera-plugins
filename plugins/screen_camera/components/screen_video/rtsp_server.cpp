@@ -190,20 +190,30 @@ void ScreenVideo::serve_() {
     const uint32_t now = millis();
     let_go_();
     if (!anyone_playing_()) {
+      memory_.rest();
       if (out_ != nullptr && now - rested_since_ > REST_MS) give_room_();
       continue;
     }
     // Every access unit the encoder finished, to every viewer that plays; the sound first (a picture late is a
     // picture dropped, a sound late is a gap).
-    // Room in internal RAM first (INTERNAL_LOW): heap_caps_get_free_size reads a counter, it walks nothing.
+    // Room in internal RAM first (memory_room.h): heap_caps_get_free_size reads a counter, it walks nothing.
     const size_t internal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
-    if (!holding_ && internal < INTERNAL_LOW) {
-      holding_ = true;
-      ESP_LOGW(TAG, "Internal RAM low (%u bytes free): the video skips frames until there is room", (unsigned) internal);
-    } else if (holding_ && internal >= INTERNAL_AGAIN) {
-      holding_ = false;
-      want_idr_ = true;  // the frames in between are gone: a key frame to start from
-      ESP_LOGI(TAG, "Room again in internal RAM: the video goes on");
+    switch (memory_.read(internal, now)) {
+      case MemoryRoom::Turn::NONE:
+        break;
+      case MemoryRoom::Turn::HOLD:
+        ESP_LOGW(TAG, "Internal RAM low (%u bytes free): the video skips frames until there is room", (unsigned) internal);
+        break;
+      case MemoryRoom::Turn::GO_ON:
+        want_idr_ = true;  // the frames in between are gone: a key frame to start from
+        ESP_LOGI(TAG, "Room again in internal RAM: the video goes on");
+        break;
+      case MemoryRoom::Turn::GIVE_UP:
+        ESP_LOGW(TAG, "No room in internal RAM for %u s (%u bytes free): the viewers are let go",
+                 (unsigned) (MemoryRoom::GIVE_UP_MS / 1000), (unsigned) internal);
+        for (auto &v : viewers_)
+          if (v.playing) drop_(v);
+        continue;
     }
     int index;
     while (xQueueReceive(ready_, &index, 0) == pdTRUE) {
@@ -212,7 +222,7 @@ void ScreenVideo::serve_() {
 #endif
       Slot &slot = slots_[index];
       slot.state = 2;
-      if (holding_) {
+      if (memory_.holding()) {
         held_++;
       } else {
         // A viewer whose connection is full gets no picture until it has room again, and then a key frame first: the

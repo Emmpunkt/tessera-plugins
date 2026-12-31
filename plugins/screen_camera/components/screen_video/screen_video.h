@@ -10,6 +10,7 @@
 #include "esphome/core/defines.h"
 #include "esphome/components/esp_video_camera/esp_video_camera.h"
 #include "esphome/components/screen_camera/screen_camera.h"
+#include "memory_room.h"
 #ifdef USE_SCREEN_VIDEO_SOUND
 #include "esphome/components/microphone/microphone_source.h"
 #include <freertos/stream_buffer.h>
@@ -67,9 +68,8 @@ class ScreenVideo : public Component, public esp_video_camera::RawVideoFrameCons
   static constexpr size_t OUT_BYTES = 64 * 1024;
   // What a viewer's connection holds unsent (lwIP's send buffer, 64 KB with Tessera's P4 setting) lives in internal
   // RAM, and so does every packet the Wi-Fi chip hands over: with three viewers, live camera tiles on the glass and the
-  // voice assistant, internal RAM ran out and the Wi-Fi driver's next packet aborted the chip. Below this much free the
-  // video skips frames, and starts again with a key frame once there is room.
-  static constexpr size_t INTERNAL_LOW = 80 * 1024, INTERNAL_AGAIN = 110 * 1024;
+  // voice assistant, internal RAM ran out and the Wi-Fi driver's next packet aborted the chip. With little free the video
+  // skips frames, and starts again with a key frame once there is room (memory_room.h).
 
   struct Slot {
     uint8_t *data{nullptr};
@@ -175,7 +175,7 @@ class ScreenVideo : public Component, public esp_video_camera::RawVideoFrameCons
 
   // What the tasks count, for the loop's line every minute while someone watches.
   std::atomic<uint32_t> frames_{0}, bytes_{0}, dropped_{0}, failed_{0}, held_{0};
-  bool holding_{false};  // the server's task: internal RAM is low, frames are skipped
+  MemoryRoom memory_;  // the server's task: internal RAM is low, frames are skipped
   uint32_t reported_ms_{0}, reported_frames_{0}, reported_bytes_{0};
 
 #ifdef USE_SCREEN_VIDEO_SOUND

@@ -863,8 +863,8 @@ def place(url):
     return f'https://github.com/{match.group(1).lower()}/{match.group(2).lower()}', normal_path(match.group(3))
 
 
-def check_entry(path):
-    """An entry of community/<id>.yaml: a public GitHub repository of the maintainer, the plugin's folder in it, and
+def check_entry(path, named=True):
+    """An entry of community/<id>.yaml (`named`; tools/build_boards.py has the names of boards/): a public GitHub repository of the maintainer, the plugin's folder in it, and
     optionally the release tag to list (the newest release when left out). SystemExit with what is wrong."""
     path = Path(path)
     try:
@@ -873,7 +873,7 @@ def check_entry(path):
         fail(path.name, str(error))
     if not isinstance(entry, dict) or set(entry) - ENTRY_FIELDS or not {'repo', 'maintainer'} <= set(entry):
         fail(path.name, f'an entry has repo and maintainer, and may have {", ".join(sorted(ENTRY_FIELDS - {"repo", "maintainer"}))}')
-    if not re.fullmatch(r'[a-z][a-z0-9_]{0,31}', path.stem):
+    if named and not re.fullmatch(r'[a-z][a-z0-9_]{0,31}', path.stem):
         fail(path.name, 'the file is named after the plugin\'s id: community/<id>.yaml')
     match = re.fullmatch(r'https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)', str(entry['repo']))
     if not match:

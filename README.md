@@ -25,6 +25,7 @@ This repository holds:
 | [`design/`](design) | How a plugin looks good: the guide, [examples](design/examples/README.md) with their code, and recipes. |
 | [`docs/`](docs) | How plugins work and how to make one, step by step. |
 | [`tools/`](tools) | `check.py` (check a plugin), `preview.py` (the bench: see it on every kind of screen), `new_plugin.py` (start one, from an example too), `syntax.py` (does it compile, in seconds), `store_image.py` (its picture on the Plugins page; `test_store_image.py` tests it), `build_index.py` (write the index), `build_likes.py` (copy the likes, ratings and homes). |
+| [`boards/`](boards) | Boards other people made and keep up, one file each ([docs/BOARDS.md](docs/BOARDS.md)); `boards.yaml` has the few things decided by hand, and `tools/build_boards.py` writes `community-boards.json`, the list the app reads. |
 | `index.json` | The list the Tessera app reads. Written by `tools/build_index.py`, never by hand. |
 | `blocked.yaml` | Plugin versions the app refuses to build. |
 | `featured.yaml` | The plugins Tessera recommends to start with. |

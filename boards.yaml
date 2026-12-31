@@ -1,0 +1,13 @@
+# What is decided by hand about the boards of boards/ (docs/BOARDS.md). tools/build_boards.py reads it.
+#
+# blocked: a board nobody may build, with the reason people read; `sha` for one release, without it the whole board.
+#   - board: some-board
+#     sha: 0123456789abcdef0123456789abcdef01234567
+#     reason: Its backlight pin drives the battery charger.
+# transfers: an id that moved to another repository or folder, with the consent of who had it.
+#   - board: some-board
+#     from: https://github.com/someone/tessera-board-some-board
+#     to: https://github.com/someone-else/boards/tree/main/some-board
+#     reason: The maker handed it over in the pull request.
+blocked: []
+transfers: []
