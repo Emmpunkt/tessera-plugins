@@ -11,7 +11,7 @@
    "likes": 18,
    "rating": 4.6,
    "ratings": 66,
-   "homes": 57
+   "homes": 56
   },
   "av_wall_panel_controls": {
    "likes": 6,
@@ -38,9 +38,9 @@
    "homes": 43
   },
   "buienradar": {
-   "likes": 15,
+   "likes": 16,
    "rating": 4.1,
-   "ratings": 77,
+   "ratings": 78,
    "homes": 60
   },
   "charades": {
@@ -161,7 +161,7 @@
    "likes": 4,
    "rating": null,
    "ratings": 1,
-   "homes": 13
+   "homes": 14
   },
   "new_music": {
    "likes": 9,
@@ -266,10 +266,10 @@
    "homes": 16
   },
   "screen_camera": {
-   "likes": 44,
+   "likes": 45,
    "rating": 4.7,
-   "ratings": 210,
-   "homes": 146
+   "ratings": 211,
+   "homes": 145
   },
   "sd_photos": {
    "likes": 3,
@@ -287,7 +287,7 @@
    "likes": 20,
    "rating": 4.7,
    "ratings": 101,
-   "homes": 88
+   "homes": 89
   },
   "str_presets": {
    "likes": 0,
