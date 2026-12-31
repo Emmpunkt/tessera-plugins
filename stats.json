@@ -5,7 +5,7 @@
    "likes": 0,
    "rating": null,
    "ratings": 0,
-   "homes": 3
+   "homes": 4
   },
   "air_quality": {
    "likes": 18,
@@ -23,7 +23,7 @@
    "likes": 1,
    "rating": null,
    "ratings": 0,
-   "homes": 4
+   "homes": 5
   },
   "birthdays": {
    "likes": 3,
@@ -40,7 +40,7 @@
   "buienradar": {
    "likes": 15,
    "rating": 4.1,
-   "ratings": 75,
+   "ratings": 77,
    "homes": 60
   },
   "charades": {
@@ -128,10 +128,10 @@
    "homes": 1
   },
   "flip_clock": {
-   "likes": 61,
+   "likes": 62,
    "rating": 4.6,
    "ratings": 268,
-   "homes": 145
+   "homes": 144
   },
   "guition_relays": {
    "likes": 14,
@@ -249,8 +249,8 @@
   },
   "radio": {
    "likes": 10,
-   "rating": 4.6,
-   "ratings": 19,
+   "rating": 4.5,
+   "ratings": 21,
    "homes": 34
   },
   "samsung_washer": {
@@ -268,7 +268,7 @@
   "screen_camera": {
    "likes": 44,
    "rating": 4.7,
-   "ratings": 208,
+   "ratings": 210,
    "homes": 146
   },
   "sd_photos": {
@@ -328,14 +328,14 @@
   "thermo_dial": {
    "likes": 22,
    "rating": 4.6,
-   "ratings": 73,
+   "ratings": 75,
    "homes": 84
   },
   "timers": {
    "likes": 19,
    "rating": 4.6,
    "ratings": 72,
-   "homes": 72
+   "homes": 73
   },
   "toothbrush": {
    "likes": 6,
@@ -376,7 +376,7 @@
   "waste_overview": {
    "likes": 15,
    "rating": 4.7,
-   "ratings": 77,
+   "ratings": 78,
    "homes": 45
   },
   "waze_traveltime": {
@@ -395,7 +395,7 @@
    "likes": 19,
    "rating": 4.6,
    "ratings": 51,
-   "homes": 38
+   "homes": 39
   },
   "wordclock": {
    "likes": 0,
