@@ -1,7 +1,7 @@
 {
  "abi": "3b5a3e5f62fc9622",
  "builder": "9609656fc3dde882",
- "built": "2026-12-31T09:57:25Z",
+ "built": "2026-12-31T14:49:07Z",
  "emscripten": "6.0.10",
  "format": 1,
  "modules": {
@@ -21,6 +21,10 @@
    "0.1.2": {
     "bytes": 62627,
     "sha256": "a067f960171e992bc5c7e2679bae034e0c56d1eb4625ac24ba50f4b8c8d34656"
+   },
+   "0.1.3": {
+    "bytes": 62627,
+    "sha256": "b70019e0e0d07f9a69d6eaf33a8b323aab09872e6ad59d3517cac5d291b03937"
    }
   },
   "bambu_lab": {
@@ -394,6 +398,9 @@
   "tap_sound": {
    "0.2.1": "tap_sound needs or brings hardware (speaker): it shows on a screen only."
   },
+  "upcoming_events": {
+   "1.3.2": "upcoming_events: plugin.yaml: text has no stand-in in the preview."
+  },
   "voice_assist": {
    "0.6.0": "voice_assist needs or brings hardware (media_player, microphone, speaker): it shows on a screen only."
   },
@@ -401,5 +408,5 @@
    "0.1.1": "wifi_qr: plugin.yaml: lvgl has no stand-in in the preview."
   }
  },
- "tessera": "34b644fb61905a31cf53453fd4b43395c44c7f2b"
+ "tessera": "2408744171451e6cf2cbe0fdc2e9538f4c84bfba"
 }
